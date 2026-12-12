@@ -1,0 +1,106 @@
+# 3D+2D 跨学科示例 8（地球科学与自然地理）：三维火山岛地貌与等高线高程剖面
+
+md(r"""
+# 地球科学：三维火山岛地貌与高程剖面图
+
+测绘与地质学中常用**地形剖面图**把三维起伏地貌投影为二维高程曲线，配合海平面变化判断海岸线退缩与鞍部山口位置：
+- 拖动红色测线纬度 $y_{\text{cut}}$，在左侧 3D 双峰火山岛地貌上沿南北平移剖面线，实时查看右侧 2D 地形剖面；
+- 调节海平面高度 $h_{\text{sea}}$，观察蓝色海水淹没低洼山谷、把单一岛屿切割为双岛的海岸线演化！
+""")
+
+sc = scene(title="三维火山岛地貌与二维地形高程剖面")
+y_cut = sc.input(0.2, min=-2.2, max=2.2, step=0.05, ui=slider("测线位置 y"))
+sea_lvl = sc.input(0.55, min=0.10, max=1.45, step=0.05, ui=slider("海平面高度"))
+
+v3 = sc.view(
+    title="3D 双峰火山岛地形与蓝色海平面（可拖拽旋转）",
+    x=(-3.0, 3.0), y=(-3.0, 3.0), z=(0.0, 2.8),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 沿测线 y 的地形高程剖面（红=地形，蓝=海平面）",
+    x=(-3.0, 3.0), y=(-0.1, 3.3),
+    axes=True,
+    x_label="东西距离 x",
+    y_label="海拔 h",
+)
+
+# 双峰火山岛地貌：西侧主火山（带中心火山口凹陷）+ 东侧次峰 + 中央鞍部
+def terrain_h(x, y):
+    r1_sq = (x + 1.0) * (x + 1.0) + (y - 0.3) * (y - 0.3)
+    peak1 = 2.35 * exp(-0.55 * r1_sq) - 0.65 * exp(-3.2 * r1_sq)
+    r2_sq = (x - 1.15) * (x - 1.15) + (y + 0.45) * (y + 0.45)
+    peak2 = 1.85 * exp(-0.68 * r2_sq)
+    ridge = 0.52 * exp(-0.35 * (x * x + 1.4 * y * y))
+    return peak1 + peak2 + ridge
+
+# 静态 3D 地形曲面（0 状态依赖 -> 命中 dep_cache！）
+v3.draw(surface(
+    fn=terrain_h,
+    x=(-2.8, 2.8),
+    y=(-2.8, 2.8),
+    steps=(36, 36),
+    cmap="viridis",
+    opacity=0.88,
+))
+
+# 半透明蓝色海平面
+v3.draw(polygon(
+    pts=[(-2.8, -2.8, sea_lvl), (2.8, -2.8, sea_lvl), (2.8, 2.8, sea_lvl), (-2.8, 2.8, sea_lvl)],
+    fill=Color.blue,
+    stroke=Color.blue,
+    opacity=0.28,
+))
+
+# 3D 红色测线与可拖拽标记点
+v3.draw(curve(
+    fn=lambda x: (x, y_cut, terrain_h(x, y_cut) + 0.05),
+    t=(-2.8, 2.8),
+    steps=90,
+    color=Color.red,
+    weight=Weight.bold,
+))
+v3.draw(sphere(
+    at=(0.0, y_cut, terrain_h(0.0, y_cut) + 0.12),
+    r=0.14,
+    color=Color.red,
+    fill=Color.red,
+    label="测线",
+).on_drag(vary("y_cut", min=-2.2, max=2.2)))
+
+# 2D 地形高程剖面 + 海平面阴影填充对比
+v2.draw(fill_between(
+    upper=lambda x: sea_lvl,
+    lower=lambda x: 0.0,
+    x=(-2.8, 2.8),
+    steps=60,
+    color=Color.blue,
+    opacity=0.18,
+))
+v2.draw(fill_between(
+    upper=lambda x: terrain_h(x, y_cut),
+    lower=lambda x: 0.0,
+    x=(-2.8, 2.8),
+    steps=100,
+    color=Color.green,
+    opacity=0.28,
+))
+v2.draw(plot(fn=lambda x: terrain_h(x, y_cut), x=(-2.8, 2.8), color=Color.red, weight=Weight.bold, label="地形剖面"))
+v2.draw(segment(a=(-2.8, sea_lvl), b=(2.8, sea_lvl), stroke=Color.blue, line_style=LineStyle.dashed, weight=Weight.bold, label="海平面"))
+
+# 统计该剖面最高海拔
+max_h = 0.0
+max_x = 0.0
+for i in range(57):
+    xi = -2.8 + 0.1 * i
+    hi = terrain_h(xi, y_cut)
+    if hi > max_h:
+        max_h = hi
+        max_x = xi
+v2.draw(segment(a=(max_x, 0.0), b=(max_x, max_h), stroke=Color.amber, line_style=LineStyle.dotted))
+v2.draw(point(at=(max_x, max_h), fill=Color.amber, stroke=Color.white, size=Size.md, label="最高点"))
+v2.draw(tex(
+    tex=rf"h_{{\max}} = {round(max_h, 2)},\; h_{{\text{{sea}}}} = {round(sea_lvl, 2)}",
+    at=(0.0, 3.02),
+    color=Color.green,
+))

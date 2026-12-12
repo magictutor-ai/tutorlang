@@ -1,0 +1,74 @@
+# 交互演示：Rush Hour（华容道堵车）
+# 纯交互教具（无旁白），演示网格碰撞检测动态生成每辆车的合法滑动轨道（between）
+
+sc = scene(title="Dragology：华容道堵车（Rush Hour）")
+v = sc.view(x=(0, 12), y=(0, 10), axes=False)
+# 4x4 迷你棋盘：红车横向在 row=2（x=r_x, len=2），蓝车竖向在 col=2（y=b_y, len=2），绿车横向在 row=0（x=g_x, len=2）
+r_x, b_y, g_x = sc.input(0), sc.input(1), sc.input(1)
+
+escaped = r_x >= 2
+v.draw(text(
+    text="红车成功驶出出口！" if escaped else "先挪开蓝车与绿车，再把红色目标车滑到右侧出口",
+    at=(6.0, 9.1),
+    fill=Color.green if escaped else Color.gray,
+))
+
+# 4x4 棋盘底板与右侧出口缺口
+v.draw(rect(at=(2.4, 1.4), w=6.4, h=6.4, rx=0.25, fill=Color.white, stroke=Color.gray))
+v.draw(rect(at=(8.7, 4.65), w=0.35, h=1.5, fill=Color.green, stroke=Color.green))
+v.draw(text(text="出口", at=(9.65, 5.4), size=Size.sm, fill=Color.green))
+
+# 网格辅助线
+for k in range(1, 4):
+    v.draw(segment(a=(2.4 + k * 1.6, 1.4), b=(2.4 + k * 1.6, 7.8), stroke=Color.gray, weight=Weight.thin, key=k))
+    v.draw(segment(a=(2.4, 1.4 + k * 1.6), b=(8.8, 1.4 + k * 1.6), stroke=Color.gray, weight=Weight.thin, key=k))
+
+# 蓝车（col=2, 占 y 和 y+1）：检查 row=2 是否被红车占，row=0 是否被绿车占
+b_cands = [
+    {"r_x": r_x, "b_y": by_cand, "g_x": g_x}
+    for by_cand in [0, 1, 2]
+    if by_cand == b_y
+    or (by_cand == 0 and g_x == 0)
+    or by_cand == 1
+    or (by_cand == 2 and r_x < 1)
+]
+
+car_b = rect(
+    at=(2.4 + 2 * 1.6 + 0.12, 1.4 + b_y * 1.6 + 0.12),
+    w=1.36,
+    h=2.96,
+    rx=0.24,
+    fill=Color.blue,
+    stroke=Color.blue,
+    label="蓝",
+).on_drag(between(b_cands).drop_transition(0.18))
+v.draw(car_b)
+
+# 绿车（row=0, 占 x 和 x+1）：若蓝车在 b_y==0 则 col=2 被挡
+g_max = 0 if b_y == 0 else 2
+g_cands = [{"r_x": r_x, "b_y": b_y, "g_x": gx} for gx in range(g_max + 1)]
+car_g = rect(
+    at=(2.4 + g_x * 1.6 + 0.12, 1.4 + 0.12),
+    w=2.96,
+    h=1.36,
+    rx=0.24,
+    fill=Color.green,
+    stroke=Color.green,
+    label="绿",
+).on_drag(between(g_cands).drop_transition(0.18))
+v.draw(car_g)
+
+# 红车（row=2, 占 x 和 x+1）：若蓝车占 row=2（即 b_y == 1 或 b_y == 2）则 col=2 被挡，只能停在 x=0
+r_blocked = b_y == 1 or b_y == 2
+r_max = 0 if r_blocked else 2
+r_cands = [{"r_x": rx, "b_y": b_y, "g_x": g_x} for rx in range(r_max + 1)]
+car_r = rect(
+    at=(2.4 + r_x * 1.6 + 0.12, 1.4 + 2 * 1.6 + 0.12),
+    w=2.96,
+    h=1.36,
+    rx=0.24,
+    fill=Color.red,
+    stroke=Color.red,
+    label="红车 →",
+).on_drag(between(r_cands).drop_transition(0.18))
+v.draw(car_r)

@@ -1,0 +1,14 @@
+md("# 舞台特效与提示层对齐测试")
+sc = scene()
+v = sc.view(title="舞台特效与提示层对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+A = point(at=(-3.0, 1.2), fill=Color.blue, size=Size.lg, label="A")
+v.draw(A)
+B = point(at=(3.0, 1.2), fill=Color.red, size=Size.lg, label="B")
+v.draw(B)
+seg = segment(a=A, b=B, stroke=Color.green, weight=Weight.bold, label="AB")
+v.draw(seg)
+circ = circle(at=(0, -1.0), r=1.5, stroke=Color.purple, fill=Fill.light, label="目标圆")
+v.draw(circ)
+
+md("先观察点 A 与点 B，再依次显露连线与目标圆。").say().at("连线", [seg.show()]).at("目标圆", [circ.show()])

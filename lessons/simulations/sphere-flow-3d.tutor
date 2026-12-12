@@ -1,0 +1,69 @@
+# 3D 标杆课 3：三维风洞绕球流线与中截面速度切片（统一 2D/3D `fluid_3d` + `streamlines` + `heatmap(slice=...)`）
+
+md(r"""
+# 三维流体：绕球风洞流线与中截面速度场
+
+左侧 3D 视口调用 `fluid_3d(flow, ...)` 进入真三维不可压缩流体与 3D 示踪流线管求解；右侧 2D 视口通过 `heatmap(flow.speed, slice=("z", 0.0))` 实时截取 $z=0$ 中截面速度分布，并用 `flow.measure("drag", on=ball, reduce="surface_wrench")` 读出三维绕流阻力估算：
+- 拖动三维测试球或右侧滑块改变球体位置，观察三维流线管实时绕流分叉；
+- 拖拽旋转左侧三维坐标系，从迎风面、侧视与尾流视角观察立体绕流。
+""")
+
+sc = scene(title="三维绕球风洞流线与中截面速度场")
+bx = sc.input(-0.5, min=-2.0, max=1.6, step=0.1, ui=slider("球心 x"))
+by = sc.input(0.0, min=-1.1, max=1.1, step=0.1, ui=slider("球心 y"))
+u_in = sc.input(1.8, min=0.6, max=2.8, step=0.1, ui=slider("来流速度 U"))
+
+v_3d = sc.view(
+    title="三维绕球流线管（可拖拽旋转）",
+    x=(-4.0, 4.0), y=(-2.4, 2.4), z=(-2.4, 2.4),
+    box3d=True,
+)
+v_slice = sc.view(
+    title="z = 0 中截面速度切片",
+    x=(-4.0, 4.0), y=(-2.4, 2.4),
+    axes=True,
+)
+
+ball = sphere(
+    at=(bx, by, 0.0),
+    r=0.72,
+    fill=Color.slate,
+    opacity=0.80,
+    label="测试球",
+).on_drag(vary("bx", min=-2.0, max=1.6), vary("by", min=-1.1, max=1.1))
+
+flow = sc.state(
+    domain.grid((36, 22, 22), x=(-4.0, 4.0), y=(-2.4, 2.4), z=(-2.4, 2.4), edges="clamp"),
+    vel=(1.8, 0.0, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_3d(
+        flow,
+        nu=0.015,
+        iters=24,
+        boundaries=[inlet("xmin", velocity=(u_in, 0.0, 0.0)), no_slip(ball)],
+    ),
+    dt=0.025,
+)
+
+drag = flow.measure("drag", on=ball, reduce="surface_wrench")
+
+v_3d.draw(
+    ball,
+    streamlines(flow, count=42, cmap="viridis"),
+)
+
+v_slice.draw(
+    heatmap(flow.speed, slice=("z", 0.0), cmap="viridis", portal_label="z=0 切片"),
+    circle(
+        at=(bx, by),
+        r=0.72,
+        fill=Color.slate,
+        stroke=Color.white,
+        weight=Weight.bold,
+        opacity=0.88,
+    ),
+    tex(tex=rf"F_D = {round(drag.val, 2)}", at=(2.4, 1.95), color=Color.teal),
+)

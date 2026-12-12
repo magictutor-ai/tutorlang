@@ -1,0 +1,28 @@
+md("# 贝塞尔曲线样式对齐测试")
+sc = scene()
+v = sc.view(title="贝塞尔曲线样式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+cx, cy = sc.input(-1.0), sc.input(2.8)
+
+p0x, p0y = -4.8, -1.5
+p2x, p2y = 2.2, -2.4
+p3x, p3y = 4.8, 1.8
+
+v.draw(polyline(pts=[(p0x, p0y), (cx, cy), (p2x, p2y), (p3x, p3y)], stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+pts = [
+    (
+        (1.0 - i / 60.0) * (1.0 - i / 60.0) * (1.0 - i / 60.0) * p0x
+        + 3.0 * (1.0 - i / 60.0) * (1.0 - i / 60.0) * (i / 60.0) * cx
+        + 3.0 * (1.0 - i / 60.0) * (i / 60.0) * (i / 60.0) * p2x
+        + (i / 60.0) * (i / 60.0) * (i / 60.0) * p3x,
+        (1.0 - i / 60.0) * (1.0 - i / 60.0) * (1.0 - i / 60.0) * p0y
+        + 3.0 * (1.0 - i / 60.0) * (1.0 - i / 60.0) * (i / 60.0) * cy
+        + 3.0 * (1.0 - i / 60.0) * (i / 60.0) * (i / 60.0) * p2y
+        + (i / 60.0) * (i / 60.0) * (i / 60.0) * p3y,
+    )
+    for i in range(61)
+]
+v.draw(polyline(pts=pts, stroke=Color.blue, weight=Weight.bold, label="三次贝塞尔"))
+v.draw(point(at=(p0x, p0y), fill=Color.slate, label="P0"))
+v.draw(point(at=(cx, cy), fill=Color.red, size=Size.lg, label="P1").on_drag(vary(["cx", "cy"], min=-4.0, max=4.0)))
+v.draw(point(at=(p2x, p2y), fill=Color.orange, label="P2"))
+v.draw(point(at=(p3x, p3y), fill=Color.slate, label="P3"))

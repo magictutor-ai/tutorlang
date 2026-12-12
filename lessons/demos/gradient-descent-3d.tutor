@@ -1,0 +1,100 @@
+# 计算机科学教学案例：机器学习非凸损失地形与梯度下降优化轨迹
+# 左图 2D 展示 5 层静态损失等高线（全部命中 dep_cache，拖拽零重算）+ 35 步实时梯度下降路径
+# 右图 3D 展示双谷非凸损失曲面（静态命中 dep_cache）+ 空间下降轨迹 + 自动滚落优化小球
+# 拖动蓝色「初始点」探索不同局部极小值，或拖动「学习率 η」观察收敛速度与过冲震荡
+
+md("# 机器学习：非凸损失曲面与梯度下降")
+
+sc = scene(title="梯度下降 2D 等高线与 3D 地形联动")
+x0, y0, lr = sc.input(-2.35), sc.input(1.85), sc.input(0.14)
+step_t = sc.input(0.0, min=0.0, max=34.0, play=True, period=4200)
+
+v2 = sc.view(title="2D 损失等高线与优化路径", x=(-3.2, 3.2), y=(-2.8, 2.8), axes=True, grid=Grid.cartesian)
+v3 = sc.view(title="3D 双谷损失曲面", x=(-3.0, 3.0), y=(-2.6, 2.6), z=(-0.8, 3.8), box3d=True, xy_plane3d=True)
+
+# 非凸双谷损失函数 L(x, y) 与解析梯度 (dL/dx, dL/dy)
+def loss_fn(x, y):
+    t = x * x - 2.0
+    return 0.22 * t * t + 0.36 * y * y + 0.28 * sin(1.3 * x) * cos(1.1 * y) + 0.12 * x
+
+def grad_x(x, y):
+    return 0.88 * x * (x * x - 2.0) + 0.364 * cos(1.3 * x) * cos(1.1 * y) + 0.12
+
+def grad_y(x, y):
+    return 0.72 * y - 0.308 * sin(1.3 * x) * sin(1.1 * y)
+
+# 1. 左画板静态等高线地形（0 状态依赖 -> 全部命中 dep_cache，拖拽初始点/学习率零重算！）
+v2.draw(inequality(
+    fn=lambda x, y: loss_fn(x, y) - 0.35,
+    x=(-2.9, 2.9),
+    y=(-2.4, 2.4),
+    steps=(24, 22),
+    color=Color.teal,
+    opacity=0.28,
+))
+for lv in [0.35, 0.75, 1.35, 2.15, 3.1]:
+    v2.draw(implicit(
+        fn=lambda x, y: loss_fn(x, y) - lv,
+        x=(-3.0, 3.0),
+        y=(-2.5, 2.5),
+        steps=(28, 26),
+        color=Color.slate,
+        weight=Weight.thin,
+        opacity=0.55,
+    ))
+
+# 2. 右画板静态 3D 双谷曲面（0 状态依赖 -> 命中 dep_cache，拖拽与动画全程零重算！）
+v3.draw(surface(
+    fn=loss_fn,
+    x=(-2.7, 2.7),
+    y=(-2.3, 2.3),
+    steps=(44, 40),
+    color=Color.blue,
+    opacity=0.88,
+))
+
+# 3. 35 步实时梯度下降迭代辅助函数（轨迹仅依赖 x0, y0, lr -> 动画小球滚动时轨迹本身命中 dep_cache！）
+def gd_run(sx, sy, rate):
+    out = [(sx, sy, loss_fn(sx, sy) + 0.06)]
+    cx = sx
+    cy = sy
+    for _ in range(34):
+        nx = cx - rate * grad_x(cx, cy)
+        ny = cy - rate * grad_y(cx, cy)
+        cx = -2.85 if nx < -2.85 else (2.85 if nx > 2.85 else nx)
+        cy = -2.45 if ny < -2.45 else (2.45 if ny > 2.45 else ny)
+        out.append((cx, cy, loss_fn(cx, cy) + 0.06))
+    return out
+
+def gd_interp(path, t_val):
+    i0 = int(t_val)
+    i1 = i0 + 1 if i0 + 1 < len(path) else i0
+    f = t_val - i0
+    p0 = path[i0]
+    p1 = path[i1]
+    bx = p0[0] + (p1[0] - p0[0]) * f
+    by = p0[1] + (p1[1] - p0[1]) * f
+    return (bx, by, loss_fn(bx, by) + 0.14)
+
+pts_2d = [(p[0], p[1]) for p in gd_run(x0, y0, lr)]
+v2.draw(polyline(pts=pts_2d, stroke=Color.orange, weight=Weight.bold, label="下降轨迹"))
+
+ball_2d = gd_interp(gd_run(x0, y0, lr), step_t)
+v2.draw(point(at=(ball_2d[0], ball_2d[1]), fill=Color.red, size=Size.lg, label="当前步"))
+
+pts_3d = gd_run(x0, y0, lr)
+v3.draw(polyline(pts=pts_3d, stroke=Color.orange, weight=Weight.bold))
+
+ball_3d = gd_interp(gd_run(x0, y0, lr), step_t)
+v3.draw(sphere(at=(x0, y0, loss_fn(x0, y0) + 0.14), r=0.18, color=Color.blue, fill=Color.blue, label="初始点") \
+    .on_drag(vary(["x0", "y0"], min=-2.6, max=2.6)))
+v3.draw(sphere(at=ball_3d, r=0.16, color=Color.red, fill=Color.red))
+
+# 可拖拽初始点 (x0, y0) 与底部学习率滑块点 η
+v2.draw(point(at=(x0, y0), fill=Color.blue, size=Size.lg, label="初始点") \
+    .on_drag(vary(["x0", "y0"], min=-2.6, max=2.6)))
+
+v2.draw(segment(a=(-2.4, -2.5), b=(2.4, -2.5), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+lr_x = -2.4 + (lr - 0.03) / 0.37 * 4.8
+v2.draw(point(at=(lr_x, -2.5), fill=Color.purple, size=Size.lg, label="学习率 η") \
+    .on_drag(vary("lr", min=0.03, max=0.40)))

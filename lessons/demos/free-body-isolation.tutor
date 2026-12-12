@@ -1,0 +1,79 @@
+# MagicTutor 物理教具：力学叠放木块 A/B 隔离体拆装与受力分析
+# 纯交互教具（无旁白），演示整体法 ↔ 隔离体法（between）与连续外力调节（vary）共存
+
+sc = scene(title="物理实验：叠放木块隔离体受力分析")
+v = sc.view(x=(0, 16), y=(0, 10), axes=False)
+mode, force = sc.input("stacked"), sc.input(6.0)
+
+isolated = mode == "isolated"
+f_max = 8.0
+slipping = force > f_max
+f_ab = force if force <= f_max else f_max
+n_a = 20.0
+n_g = 60.0
+
+title_txt = "隔离体法：内力成对显现 (牛顿第三定律)" if isolated else "整体法：向上拖动木块 A 拆开隔离体"
+status_txt = f"相对滑动！f = {int(f_max)} N" if slipping else f"静摩擦平衡：f = {int(f_ab * 10) / 10.0} N"
+v.draw(text(text=f"{title_txt}   |   {status_txt}", at=(8.0, 9.2), fill=Color.red if slipping else Color.green))
+
+# 地面
+v.draw(segment(a=(1.5, 1.6), b=(14.5, 1.6), stroke=Color.gray, weight=Weight.bold))
+
+bx, by = 5.2, 1.6
+ax = 5.9
+ay = 5.4 if isolated else 3.3
+
+# 隔离体虚线对齐参考
+if isolated:
+    v.draw(segment(a=(ax + 0.4, ay), b=(ax + 0.4, by + 1.7), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+    v.draw(segment(a=(ax + 2.4, ay), b=(ax + 2.4, by + 1.7), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+
+# 下方木块 B (4 kg)
+block_b = rect(at=(bx, by), w=4.2, h=1.7, rx=0.18, fill=Color.blue, stroke=Color.blue, label="B (4 kg)")
+v.draw(block_b)
+
+# 上方木块 A (2 kg)：抓住向上拉开拆成隔离体
+block_a = rect(
+    at=(ax, ay),
+    w=2.8,
+    h=1.5,
+    rx=0.18,
+    fill=Color.orange,
+    stroke=Color.orange,
+    label="A (2 kg)",
+).on_drag(
+    between([
+        {"mode": "stacked", "force": force},
+        {"mode": "isolated", "force": force},
+    ]).drop_transition(0.22)
+)
+v.draw(block_a)
+
+# 隔离态成对内力（支持力 N/N'、摩擦力 f/f'：拉开隔离体时从木块接触面平滑长出）
+if isolated:
+    v.draw(vector(a=(ax + 1.4, ay), b=(ax + 1.4, ay + 1.35), stroke=Color.green, weight=Weight.bold).emerge_from(block_a))
+    v.draw(text(text="N=20N", at=(ax + 2.15, ay + 1.25), size=Size.sm, fill=Color.green).emerge_from(block_a))
+    v.draw(vector(a=(ax + 1.4, by + 1.7), b=(ax + 1.4, by + 0.35), stroke=Color.green, weight=Weight.bold).emerge_from(block_b))
+    v.draw(text(text="N'=20N", at=(ax + 2.2, by + 0.45), size=Size.sm, fill=Color.green).emerge_from(block_b))
+
+f_len = f_ab * 0.22
+if isolated and f_len > 0.15:
+    v.draw(vector(a=(ax + 1.4, ay), b=(ax + 1.4 - f_len, ay), stroke=Color.red, weight=Weight.bold).emerge_from(block_a))
+    v.draw(text(text=f"f={int(f_ab * 10) / 10.0}N", at=(ax + 1.4 - f_len * 0.5, ay - 0.38), size=Size.sm, fill=Color.red).emerge_from(block_a))
+    v.draw(vector(a=(ax + 1.4, by + 1.7), b=(ax + 1.4 + f_len, by + 1.7), stroke=Color.red, weight=Weight.bold).emerge_from(block_b))
+    v.draw(text(text=f"f'={int(f_ab * 10) / 10.0}N", at=(ax + 1.4 + f_len * 0.5, by + 2.05), size=Size.sm, fill=Color.red).emerge_from(block_b))
+
+# 地面给 B 的支持力与静摩擦力
+v.draw(vector(a=(bx + 2.1, by), b=(bx + 2.1, by + 1.5), stroke=Color.blue))
+v.draw(text(text=f"N地={int(n_g)}N", at=(bx + 2.95, by + 1.25), size=Size.sm, fill=Color.blue))
+if f_len > 0.15:
+    v.draw(vector(a=(bx + 2.1, by), b=(bx + 2.1 - f_len, by), stroke=Color.purple))
+    v.draw(text(text=f"f地={int(f_ab * 10) / 10.0}N", at=(bx + 2.1 - f_len * 0.5, by - 0.42), size=Size.sm, fill=Color.purple))
+
+# 水平拉力 F（连续可拖手柄）
+tip_x = ax + 2.8 + force * 0.22
+fy = ay + 0.75
+v.draw(vector(a=(ax + 2.8, fy), b=(tip_x, fy), stroke=Color.orange, weight=Weight.bold))
+v.draw(text(text=f"F = {int(force * 10) / 10.0} N", at=((ax + 2.8 + tip_x) * 0.5, fy + 0.45), fill=Color.orange))
+handle = circle(at=(tip_x, fy), r=0.32, fill=Color.orange, stroke=Color.white).on_drag(vary("force", min=0.5, max=22.0))
+v.draw(handle)

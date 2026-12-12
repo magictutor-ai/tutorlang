@@ -1,0 +1,93 @@
+# 解锁场景 2：洛伦兹蝴蝶吸引子 3D+2D 实时演化与可拖拽蝴蝶效应
+
+md(r"""
+# 非线性动力学：洛伦兹蝴蝶吸引子 3D 飞行与蝴蝶效应
+
+大气对流简化模型（Lorenz 1963）仅由 3 行确定性微分方程组成：
+$$\dot{x} = \sigma(y - x), \qquad \dot{y} = x(\rho - z) - y, \qquad \dot{z} = xy - \beta z$$
+- 左侧 3D 实时绘制双翼蝴蝶吸引子骨架与正在盘旋飞行的**红色状态球**；
+- 右侧 2D 展示实时 $(x, z)$ 相平面投影——**直接伸手把红点拖到另一侧翼瓣或任意位置再松手**，观察系统如何立刻被吸入混沌双翼并切换轨道！
+""")
+
+sc = scene(title="洛伦兹蝴蝶吸引子：3D 实时飞行与可拖拽相平面")
+rho = sc.input(28.0, min=12.0, max=40.0, step=1.0, ui=slider("瑞利数 ρ"))
+
+v3 = sc.view(
+    title="3D 洛伦兹双翼空间与实时飞行状态球",
+    x=(-22.0, 22.0),
+    y=(-26.0, 26.0),
+    z=(0.0, 48.0),
+    box3d=True,
+    camera=(38.0, 24.0),
+)
+v2 = sc.view(
+    title="2D 实时 (x, z) 蝴蝶相图（拖动红点重置飞行起点）",
+    x=(-22.0, 22.0),
+    y=(0.0, 50.0),
+    axes=True,
+    x_label="x（对流强度）",
+    y_label="z（垂直温差）",
+)
+
+# 3 行微分法则直接驱动 0D 状态 lorenz (lx, ly, lz)
+lorenz = sc.state(domain.scalar(), lx=1.0, ly=1.0, lz=18.0)
+
+def lorenz_rate(s):
+    return {
+        "lx": 10.0 * (s.ly - s.lx),
+        "ly": s.lx * (rho - s.lz) - s.ly,
+        "lz": s.lx * s.ly - (8.0 / 3.0) * s.lz,
+    }
+
+sc.evolve(rule.rate(lorenz, lorenz_rate, integrator="rk45"), dt=0.03)
+xz_ph = lorenz.measure(lorenz.lz, vs=lorenz.lx, history=900)
+
+# 两个非平凡平衡点 C± = (±sqrt(beta*(rho-1)), ±sqrt(beta*(rho-1)), rho-1)
+c_xy = sqrt(max(0.01, (8.0 / 3.0) * (rho - 1.0)))
+c_z = rho - 1.0
+
+# 预积分一条当前 ρ 对应的 3D 蝴蝶吸引子骨架（仅随 ρ 滑块更新，供 3D 空间参照）
+_rx, _ry, _rz = 1.0, 1.0, 18.0
+_dt = 0.012
+_sig = 10.0
+_bet = 8.0 / 3.0
+lorenz_ribbon = []
+for _k in range(720):
+    _k1x = _sig * (_ry - _rx)
+    _k1y = _rx * (rho - _rz) - _ry
+    _k1z = _rx * _ry - _bet * _rz
+    _mx = _rx + 0.5 * _dt * _k1x
+    _my = _ry + 0.5 * _dt * _k1y
+    _mz = _rz + 0.5 * _dt * _k1z
+    _k2x = _sig * (_my - _mx)
+    _k2y = _mx * (rho - _mz) - _my
+    _k2z = _mx * _my - _bet * _mz
+    _rx = _rx + _dt * _k2x
+    _ry = _ry + _dt * _k2y
+    _rz = _rz + _dt * _k2z
+    if _k >= 40:
+        lorenz_ribbon.append((_rx, _ry, _rz))
+
+# 左图 3D：完整 3D 蝴蝶吸引子骨架、双翼平衡中心、实时飞行红球与地面投影
+v3.draw(
+    polyline(pts=lorenz_ribbon, stroke=Color.purple, weight=Weight.thin, opacity=0.55),
+    sphere(at=(c_xy, c_xy, c_z), r=1.1, color=Color.teal, fill=Color.teal, label="C⁺"),
+    sphere(at=(-c_xy, -c_xy, c_z), r=1.1, color=Color.blue, fill=Color.blue, label="C⁻"),
+    segment(a=(0.0, 0.0, 0.0), b=(0.0, 0.0, 46.0), color=Color.slate, line_style=LineStyle.dashed),
+    segment(a=(lorenz.lx, lorenz.ly, 0.0), b=(lorenz.lx, lorenz.ly, lorenz.lz), color=Color.amber, line_style=LineStyle.dotted),
+    sphere(at=(lorenz.lx, lorenz.ly, lorenz.lz), r=1.55, color=Color.red, fill=Color.red, label="状态球"),
+)
+
+# 右图 2D：实时蝴蝶相轨线 + 双翼平衡点 + 可直接拖拽的红色飞行球
+v2.draw(
+    polyline(pts=xz_ph.pts, color=Color.purple, weight=Weight.bold, label="蝴蝶轨线"),
+    point(at=(c_xy, c_z), fill=Color.teal, stroke=Color.white, size=Size.sm, label="C⁺"),
+    point(at=(-c_xy, c_z), fill=Color.blue, stroke=Color.white, size=Size.sm, label="C⁻"),
+    point(at=(lorenz.lx, lorenz.lz), fill=Color.red, stroke=Color.white, size=Size.lg, label="当前态")
+      .on_drag(vary([lorenz.lx, lorenz.lz])),
+    tex(
+        tex=rf"\rho = {round(rho, 0)},\; x = {round(lorenz.lx, 1)},\; z = {round(lorenz.lz, 1)}",
+        at=(0.0, 46.2),
+        color=Color.purple,
+    ),
+)

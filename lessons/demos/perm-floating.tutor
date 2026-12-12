@@ -1,0 +1,40 @@
+# 交互演示：Perm Floating（浮起式排列重排）
+# 纯交互教具（无旁白），演示 Group + closest + with_floating(ghost) + drop_transition
+
+sc = scene(title="Dragology：排列重排（Perm Floating）")
+v = sc.view(x=(-1, 13), y=(-3, 3), axes=False)
+order = sc.input(["A", "B", "C", "D"])
+
+colors = {
+    "A": (Color.blue, Color.blue),
+    "B": (Color.orange, Color.orange),
+    "C": (Color.green, Color.green),
+    "D": (Color.purple, Color.purple),
+}
+
+v.draw(text(text="拖起任意卡片左右换位（带幽灵残影与松手缓动）", at=(6.0, 2.2), fill=Color.gray))
+
+for i in range(4):
+    sx = 1.5 + i * 3.0
+    v.draw(rect(at=(sx - 1.1, -1.2), w=2.2, h=2.4, rx=0.2, fill=Color.white, stroke=Color.gray, line_style=LineStyle.dashed, key=i))
+
+for idx in range(4):
+    item = order[idx]
+    cx = 1.5 + idx * 3.0
+    c_stroke, c_fill = colors[item]
+    cands = []
+    for target in range(4):
+        rest = [x for x in order if x != item]
+        next_order = rest[:target] + [item] + rest[target:]
+        cands.append({"order": next_order})
+    card = rect(
+        at=(cx - 1.0, -1.1),
+        w=2.0,
+        h=2.2,
+        rx=0.22,
+        fill=c_fill,
+        stroke=c_stroke,
+        label=item,
+        key=item,
+    ).on_drag(closest(cands).floating(ghost=0.35).drop_transition(0.22))
+    v.draw(card)

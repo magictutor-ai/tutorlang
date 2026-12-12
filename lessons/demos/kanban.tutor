@@ -1,0 +1,43 @@
+# 交互演示：Kanban（多列任务看板跨列重排）
+# 纯交互教具（无旁白），演示二维列表跨列拖放与自动重排（closest + floating + drop_transition）
+
+sc = scene(title="Dragology：任务看板（Kanban Board）")
+v = sc.view(x=(0, 15), y=(0, 10), axes=False)
+cols = sc.input([["设计稿", "写测试"], ["开发核心"], ["上线验收"]])
+
+col_titles = ["待办 Todo", "进行中 Doing", "已完成 Done"]
+col_colors = [(Color.gray, Color.white), (Color.blue, Color.blue), (Color.green, Color.green)]
+col_xs = [2.6, 7.5, 12.4]
+
+v.draw(text(text="拖动任意任务卡片跨列或同列重排", at=(7.5, 9.3), fill=Color.gray))
+
+for ci in range(3):
+    scol, fcol = col_colors[ci]
+    v.draw(rect(at=(col_xs[ci] - 2.1, 1.0), w=4.2, h=7.4, rx=0.3, fill=fcol, stroke=scol, line_style=LineStyle.dashed, key=ci))
+    v.draw(text(text=col_titles[ci], at=(col_xs[ci], 8.0), fill=Color.gray, key=ci))
+
+for ci in range(3):
+    items = cols[ci]
+    for ri in range(len(items)):
+        task = items[ri]
+        cx = col_xs[ci]
+        cy = 6.7 - ri * 1.45
+        cands = []
+        for dst_c in range(3):
+            base = [list(c) for c in cols]
+            base[ci] = [t for t in base[ci] if t != task]
+            for dst_r in range(len(base[dst_c]) + 1):
+                nxt = [list(c) for c in base]
+                nxt[dst_c] = nxt[dst_c][:dst_r] + [task] + nxt[dst_c][dst_r:]
+                cands.append({"cols": nxt})
+        card = rect(
+            at=(cx - 1.8, cy - 0.52),
+            w=3.6,
+            h=1.04,
+            rx=0.22,
+            fill=Color.white,
+            stroke=Color.blue,
+            label=task,
+            key=task,
+        ).on_drag(closest(cands).floating(ghost=0.35).drop_transition(0.2))
+        v.draw(card)

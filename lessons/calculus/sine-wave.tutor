@@ -1,0 +1,29 @@
+# 强类型 D2 课例：正弦函数 — 从相量圆到周期波（双视图共享相位 θ）
+md("# 正弦函数：从相量圆到周期波")
+md("看似波动的正弦曲线，其实来自圆周上的匀速转动。拖动相量圆上的橙色点观察联动投影。").say()
+
+md("## 1. 相量圆与正弦波联动投影")
+sc = scene()
+theta = sc.input(0.8, min=0.0, max=6.2832, play=True, period=5200)
+
+v1 = sc.view(title="1. 相量圆（拖动橙色点 P）", x=(-3.0, 3.0), y=(-3.0, 3.0), axes=True)
+v2 = sc.view(title="2. 正弦函数展开 y = 2 sin(θ)", x=(0.0, 6.5), y=(-3.0, 3.0), axes=True)
+
+r = 2.0
+px, py = r * cos(theta), r * sin(theta)
+v1.draw(circle(at=(0, 0), r=r, stroke=Color.blue, fill=Fill.none))
+v1.draw(vector(a=(0, 0), b=(px, py), stroke=Color.orange, weight=Weight.bold))
+v1.draw(segment(a=(px, 0), b=(px, py), stroke=Color.green, weight=Weight.thin, line_style=LineStyle.dashed))
+v1.draw(point(at=(px, py), size=Size.lg, fill=Color.orange, stroke=Color.white, label="P") \
+  .on_drag(vary("theta", min=0.0, max=6.28)))
+
+pts = [(i * 0.16, r * sin(i * 0.16)) for i in range(41)]
+v2.draw(polyline(pts=pts, stroke=Color.blue, weight=Weight.normal))
+v2.draw(segment(a=(theta, 0), b=(theta, py), stroke=Color.green, weight=Weight.thin, line_style=LineStyle.dashed))
+v2.draw(point(at=(theta, py), size=Size.lg, fill=Color.orange, stroke=Color.white, label="M") \
+  .on_drag(vary("theta", min=0.0, max=6.28)))
+
+md(r"$$y = A\sin(\omega t),\quad T = \frac{2\pi}{\omega}$$")
+md("随着旋转点 P 逆时针转动，右侧点 M 的纵坐标时刻与左侧相量高度同步。").say().at("同步", [
+    v1.to(theta=4.2, duration=2200),
+])

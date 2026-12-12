@@ -1,0 +1,34 @@
+# 强类型 D2 3D 课例：正方体截面与内切球
+md("# 正方体截面与内切球 (3D)")
+md("切开一个正方体，截面能出现什么图形？它的内切球又有多大？拖动 3D 画板旋转观察。").say()
+
+md("## 1. 正方体与相邻顶点正三角形截面")
+sc1 = scene()
+v1 = sc1.view(title="1. 正三角形截面（可拖拽旋转）", x=(-2.4, 2.4), y=(-2.4, 2.4), z=(-2.4, 2.4), axes=True)
+show_sec = sc1.input(False)
+
+v1.draw(box(at=(0, 0, 0), size=2.0, color=Color.blue, fill=Fill.light))
+v1.draw(segment(a=(1, -1, -1), b=(-1, 1, -1), stroke=Color.green, weight=Weight.bold))
+v1.draw(segment(a=(1, -1, -1), b=(-1, -1, 1), stroke=Color.green, weight=Weight.bold))
+v1.draw(segment(a=(-1, 1, -1), b=(-1, -1, 1), stroke=Color.green, weight=Weight.bold))
+v1.draw(polygon(pts=[(1, -1, -1), (-1, 1, -1), (-1, -1, 1)], stroke=Color.orange, fill=Fill.light, opacity=1.0 if show_sec else 0.0))
+v1.draw(point(at=(1, -1, -1), size=Size.md, fill=Color.orange, label="B"))
+v1.draw(point(at=(-1, 1, -1), size=Size.md, fill=Color.orange, label="C"))
+v1.draw(point(at=(-1, -1, 1), size=Size.md, fill=Color.orange, label="D"))
+
+md(r"$$\triangle BCD \text{ 为边长 } 2\sqrt{2} \text{ 的正三角形}$$")
+md("观察棱长为 2 的正方体，三条面对角线围成正三角形截面 BCD。").say().at("正三角形截面", [
+    v1.to(show_sec=True, duration=800),
+])
+
+md("## 2. 正方体内切球与体积对比")
+sc2 = scene()
+v2 = sc2.view(title="2. 内切球对比（可拖拽旋转）", x=(-2.4, 2.4), y=(-2.4, 2.4), z=(-2.4, 2.4), axes=True)
+r_sphere = sc2.input(1.0)
+
+v2.draw(box(at=(0, 0, 0), size=2.0, color=Color.blue, fill=Fill.light))
+v2.draw(sphere(at=(0, 0, 0), r=r_sphere, color=Color.red, fill=Fill.light))
+v2.draw(point(at=(0, 0, 0), size=Size.sm, fill=Color.black, label="O"))
+
+md(r"$$V_{\text{球}} = \frac{4}{3}\pi r^3,\quad S_{\text{球}} = 4\pi r^2$$")
+md("放入恰好与六个面相切的内切球，半径 r = 1，体积略大于正方体体积的一半。").say()

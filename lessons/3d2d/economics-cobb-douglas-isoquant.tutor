@@ -1,0 +1,99 @@
+# 3D+2D 跨学科示例 7（微观经济学）：柯布-道格拉斯生产曲面、等产量线与成本最优化
+
+md(r"""
+# 微观经济学：柯布-道格拉斯生产曲面与等产量最优化
+
+经典生产函数 $Q(K, L) = K^\alpha L^{1-\alpha}$ 在三维空间中是一张凹生产山坡；在总预算约束 $rK + wL = C$（红色等成本线）下，利润最大化点必位于等成本线与等产量线的**相切点**：
+$$\frac{K^*}{L^*} = \frac{\alpha}{1-\alpha}\cdot\frac{w}{r}$$
+- 拖动右侧 2D 要素平面中的橙色点 $(K, L)$，观察左侧 3D 曲面上产出高度 $Q$ 的实时升降；
+- 调节资本弹性 $\alpha$ 与总预算 $C$，观察最优投入组合 $(K^*, L^*)$（绿点）如何自动沿等成本线迁移。
+""")
+
+sc = scene(title="微观经济学：3D 生产曲面与 2D 等产量-等成本最优化")
+alpha = sc.input(0.45, min=0.20, max=0.80, step=0.05, ui=slider("资本弹性 α"))
+budget = sc.input(6.0, min=3.0, max=8.0, step=0.2, ui=slider("预算约束 C"))
+k_cur = sc.input(1.6, min=0.4, max=5.5, step=0.1, ui=slider("资本投入 K"))
+l_cur = sc.input(3.8, min=0.4, max=5.5, step=0.1, ui=slider("劳动投入 L"))
+
+v3 = sc.view(
+    title="3D 生产函数曲面 Q(K, L) = K^α L^(1-α)",
+    x=(0.0, 6.2), y=(0.0, 6.2), z=(0.0, 6.2),
+    box3d=True,
+    xy_plane3d=True,
+)
+v2 = sc.view(
+    title="2D 要素平面 (K, L)：等产量线与预算约束线",
+    x=(0.0, 6.2), y=(0.0, 6.2),
+    axes=True,
+    x_label="资本 K",
+    y_label="劳动 L",
+)
+
+def prod_q(k, l):
+    kk = max(k, 0.05)
+    ll = max(l, 0.05)
+    return exp(alpha * log(kk) + (1.0 - alpha) * log(ll))
+
+# 3D 生产曲面
+v3.draw(surface(
+    fn=prod_q,
+    x=(0.2, 5.8),
+    y=(0.2, 5.8),
+    steps=(24, 24),
+    color=Color.teal,
+    opacity=0.78,
+))
+
+# 要素价格 r=1.0, w=1.0 下的解析最优组合 (K*, L*)
+k_opt = alpha * budget
+l_opt = (1.0 - alpha) * budget
+q_opt = prod_q(k_opt, l_opt)
+q_cur = prod_q(k_cur, l_cur)
+
+# 3D 预算约束在曲面上的脊线（K + L = C）
+v3.draw(curve(
+    fn=lambda t: (t, budget - t, prod_q(t, budget - t) + 0.08),
+    t=(0.25, budget - 0.25),
+    steps=60,
+    color=Color.red,
+    weight=Weight.bold,
+))
+v3.draw(sphere(at=(k_opt, l_opt, q_opt + 0.14), r=0.18, color=Color.green, fill=Color.green, label="最优 Q*"))
+v3.draw(sphere(at=(k_cur, l_cur, q_cur + 0.14), r=0.16, color=Color.orange, fill=Color.orange, label="当前"))
+
+# 2D 要素平面：绘制多条等产量线（含最优等产量线）
+for q_lv in [1.5, 2.5, 3.5, 4.5]:
+    # L = (Q / K^alpha)^(1 / (1 - alpha))
+    pts_iso = []
+    for i in range(60):
+        kk = 0.3 + 5.5 * i / 59.0
+        ll = exp((log(q_lv) - alpha * log(kk)) / (1.0 - alpha))
+        if ll <= 6.0:
+            pts_iso.append((kk, ll))
+    if len(pts_iso) >= 2:
+        v2.draw(polyline(pts=pts_iso, stroke=Color.slate, weight=Weight.thin, opacity=0.55, key=f"iso_{q_lv}"))
+
+# 最优产量等产量线（高亮绿）
+pts_opt = []
+for i in range(70):
+    kk = 0.3 + 5.5 * i / 69.0
+    ll = exp((log(q_opt) - alpha * log(kk)) / (1.0 - alpha))
+    if ll <= 6.0:
+        pts_opt.append((kk, ll))
+if len(pts_opt) >= 2:
+    v2.draw(polyline(pts=pts_opt, stroke=Color.green, weight=Weight.bold, label="Q*"))
+
+# 红色等成本线 K + L = C
+c_hi = min(budget, 6.0)
+c_lo = max(0.0, budget - 6.0)
+v2.draw(segment(a=(c_lo, budget - c_lo), b=(c_hi, budget - c_hi), stroke=Color.red, weight=Weight.bold, label="预算线"))
+
+v2.draw(point(at=(k_opt, l_opt), fill=Color.green, stroke=Color.white, size=Size.lg, label="最优"))
+v2.draw(point(at=(k_cur, l_cur), fill=Color.orange, stroke=Color.white, size=Size.lg, label="当前") \
+    .on_drag(vary(["k_cur", "l_cur"], min=0.4, max=5.5)))
+
+v2.draw(tex(
+    tex=rf"Q = {round(q_cur, 2)},\; Q^* = {round(q_opt, 2)}",
+    at=(3.1, 5.6),
+    color=Color.green,
+))

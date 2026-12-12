@@ -1,0 +1,88 @@
+# 地球物理 / 大气科学（`fluid_3d` + Boussinesq 浮力 + 3D `volume(...)`）：3D 热浮力喷柱与火山/热液羽流
+
+md(r"""
+# 地球物理：3D 热浮力羽流（海底黑烟囱 / 火山喷柱）
+
+本课用 4 行第一性原理方程在 `sc.state(domain.grid)` 上驱动三维 Boussinesq 浮力对流（`vz += buoy * heat` + 速度平流 + 最终不可压缩压力投影 + 热量场平流）并通过 `volume(plume.heat, cmap="inferno")` 直连三维体积光渲染：
+- 底部喷口持续注入高温热流，Boussinesq 浮力驱动高温气体沿 $+z$ 高速上升并在横风中弯折；
+- **拖动右侧喷口位置或横向洋流/风速滑块**，实时观察羽流在横风中弯折与涡旋翻滚！
+""")
+
+sc = scene(title="实时 3D 热浮力羽流（Boussinesq 浮力 + 体积光渲染）")
+crosswind = sc.input(0.35, min=-1.5, max=1.5, step=0.1, ui=slider("横向洋流 / 高空风速"))
+vx_src = sc.input(0.0, min=-1.6, max=1.6)
+vy_src = sc.input(0.0, min=-1.4, max=1.4)
+
+v3 = sc.view(
+    title="3D 热浮力体积羽流（拖拽旋转）",
+    x=(-2.6, 2.6),
+    y=(-2.2, 2.2),
+    z=(0.0, 4.8),
+    axes=True,
+    box3d=True,
+    xy_plane3d=False,
+    bg=rgb(5, 8, 16),
+    camera=(32.0, 14.0),
+)
+v2 = sc.view(
+    title="2D 海底喷口平面 (x, y)（拖动炽红喷口移动 3D 羽流源）",
+    x=(-2.2, 2.2),
+    y=(-2.0, 2.0),
+    axes=True,
+    x_label="x (m)",
+    y_label="y (m)",
+    bg=rgb(6, 10, 20),
+)
+
+vent_src = sphere(at=(vx_src, vy_src, 0.45), r=0.48, fill=Color.amber, opacity=0.0)
+
+plume = sc.state(
+    domain.grid(
+        (32, 26, 32),
+        x=(-2.6, 2.6),
+        y=(-2.2, 2.2),
+        z=(0.0, 4.8),
+        edges="clamp",
+        regions=[region(vent_src, heat=1.0)],
+    ),
+    vel=(0.0, 0.0, 0.0),
+    heat=0.0,
+    p=unknown(0.0),
+    bounds={"heat": (0.0, 1.2)},
+)
+
+def plume_rate(s):
+    return {
+        "vz": 3.4 * s.heat,
+        "heat": 0.008 * s.heat.lap() - 0.14 * s.heat,
+    }
+
+sc.evolve(
+    plan.split(
+        rule.rate(plume, plume_rate),
+        fluid_3d(
+            plume,
+            nu=0.004,
+            iters=20,
+            boundaries=[inlet("xmin", velocity=(crosswind, 0.0, 0.0))],
+            scalars=[("heat", 0.985)],
+        ),
+    ),
+    dt=0.039,
+)
+
+v3.draw(
+    sphere(at=(vx_src, vy_src, 0.25), r=0.28, color=Color.red, fill=Color.amber),
+    volume(plume.heat, cmap="inferno", range=(0.0, 1.0), opacity=0.82),
+)
+
+v2.draw(
+    circle(at=(vx_src, vy_src), r=0.45, fill=Color.orange, stroke=Color.amber, opacity=0.35),
+    point(at=(vx_src, vy_src), fill=Color.red, stroke=Color.white, size=Size.lg, label="热液喷口")
+      .on_drag(vary(["vx_src", "vy_src"])),
+    tex(
+        tex=rf"u_{{\text{{wind}}}} = {round(crosswind, 1)},\; (x_0, y_0) = ({round(vx_src, 1)}, {round(vy_src, 1)})",
+        at=(0.0, 1.68),
+        color=Color.amber,
+    ),
+)

@@ -1,0 +1,80 @@
+# 群体涌现（`domain.points` + `rule.step` + `i.neighbors(r_cut)`）：Boids / Vicsek 鸟群集群与相变
+
+md(r"""
+# 群体涌现：Boids / Vicsek 鸟群同步与序参量相变
+
+本课完全用 **12 行第一性原理局域规则** 在 `rule.step(flock, boid_step)` 中表达 Reynolds Boids 与 Vicsek 集群动力学，内核零硬编码任何集群逻辑：
+- **对齐（Alignment）**：每个个体读取半径 $r_{\text{align}}$ 内邻域平均速度 `i.neighbors(1.15).mean(lambda j: j.vx)`；
+- **凝聚（Cohesion）**：向邻域质心 `i.neighbors(1.15).mean(lambda j: j.dx)` 轻微偏转；
+- **分离（Separation）**：在近距 $r_{\text{sep}}$ 内施加反比排斥避免碰撞；
+- **角噪声相变**：拖动噪声滑块 $\eta$，观察鸟群在低噪声下自发涌现宏观一致性（局部对齐序参量 $\Phi \to 1$），高噪声下退化为无序气态！
+""")
+
+sc = scene(title="Boids / Vicsek 集群涌现（可编程粒子 SSA 规则）")
+w_align = sc.input(2.6, min=0.0, max=6.0, step=0.2, ui=slider("对齐权重 w_align"))
+w_coh = sc.input(0.9, min=0.0, max=3.0, step=0.1, ui=slider("凝聚权重 w_coh"))
+noise = sc.input(0.08, min=0.0, max=1.4, step=0.04, ui=slider("转向噪声 η"))
+
+v_flock = sc.view(
+    title="2D 鸟群集群演化（轨迹投影）",
+    x=(-4.0, 4.0), y=(-2.6, 2.6),
+    axes=True, bg=rgb(8, 13, 24),
+)
+v_order = sc.view(
+    title="实时集群对齐序参量 Φ(t)",
+    x=(0.0, 20.0), y=(-0.1, 1.15),
+    axes=True, x_label="时间 t", y_label="局部对齐度 Φ",
+)
+
+bird = species(sigma=0.13, mass=1.0, color=Color.cyan, label="Boid")
+
+flock = sc.state(
+    domain.points(
+        140,
+        x=(-4.0, 4.0),
+        y=(-2.6, 2.6),
+        species=[bird],
+        init_T=1.2,
+        restitution=1.0,
+    ),
+    align=0.0,
+)
+
+def boid_step(i):
+    # 1. 邻域对齐（平均速度）与凝聚（指向局部质心）
+    avg_vx = i.neighbors(1.15).mean(lambda j: j.vx, default=i.vx)
+    avg_vy = i.neighbors(1.15).mean(lambda j: j.vy, default=i.vy)
+    coh_x = i.neighbors(1.15).mean(lambda j: j.dx)
+    coh_y = i.neighbors(1.15).mean(lambda j: j.dy)
+    # 2. 近距排斥分离
+    sep_x = i.neighbors(0.36).sum(lambda j: -j.dx / (j.dist * j.dist + 0.03))
+    sep_y = i.neighbors(0.36).sum(lambda j: -j.dy / (j.dist * j.dist + 0.03))
+    # 3. 合成转向力 + 噪声 + 恒速自驱动归一化（Vicsek 机制）
+    nx_rnd = noise * (i.rand() - 0.5)
+    ny_rnd = noise * (i.rand() - 0.5)
+    vx1 = i.vx + i.dt * (w_align * (avg_vx - i.vx) + w_coh * coh_x + 0.35 * sep_x) + nx_rnd
+    vy1 = i.vy + i.dt * (w_align * (avg_vy - i.vy) + w_coh * coh_y + 0.35 * sep_y) + ny_rnd
+    spd = sqrt(vx1 * vx1 + vy1 * vy1 + 1e-6)
+    vx_n = 1.85 * vx1 / spd
+    vy_n = 1.85 * vy1 / spd
+    # 4. 局部速度方向一致性（cos θ）写入自定义属性 align 供 .measure 统计
+    avg_spd = sqrt(avg_vx * avg_vx + avg_vy * avg_vy + 1e-6)
+    align_val = (vx_n * avg_vx + vy_n * avg_vy) / (1.85 * avg_spd)
+    return {
+        "vx": vx_n,
+        "vy": vy_n,
+        "align": align_val,
+    }
+
+sc.evolve(rule.step(flock, boid_step), dt=0.04)
+
+phi = flock.measure("align", reduce="mean", ema=0.25, history=160)
+
+v_flock.draw(
+    points(flock, trails=10),
+)
+
+v_order.draw(
+    polyline(pts=phi.pts, color=Color.teal, weight=Weight.bold),
+    tex(tex=rf"\Phi = {round(phi.val, 2)}", at=(14.0, 0.95), color=Color.teal),
+)

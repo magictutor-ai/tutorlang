@@ -1,0 +1,5984 @@
+{
+  "numpy_version": "2.5.3",
+  "case_count": 389,
+  "cases": [
+    {
+      "fn": "np.array",
+      "category": "basic",
+      "expr": "np.array([1, 2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.array",
+      "category": "shape",
+      "expr": "np.array([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.array",
+      "category": "edge",
+      "expr": "np.array([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.zeros",
+      "category": "basic",
+      "expr": "np.zeros(4)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.zeros",
+      "category": "shape",
+      "expr": "np.zeros((2, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.zeros",
+      "category": "edge",
+      "expr": "np.zeros(0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.ones",
+      "category": "basic",
+      "expr": "np.ones(3)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.ones",
+      "category": "shape",
+      "expr": "np.ones((2, 2))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.ones",
+      "category": "edge",
+      "expr": "np.ones((0, 2))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0,
+          2
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.full",
+      "category": "basic",
+      "expr": "np.full(3, 7.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          7.5,
+          7.5,
+          7.5
+        ]
+      }
+    },
+    {
+      "fn": "np.full",
+      "category": "shape",
+      "expr": "np.full((2, 3), -2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          -2.0,
+          -2.0,
+          -2.0,
+          -2.0,
+          -2.0,
+          -2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.full",
+      "category": "edge",
+      "expr": "np.full(0, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.eye",
+      "category": "basic",
+      "expr": "np.eye(3)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          3
+        ],
+        "data": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.eye",
+      "category": "shape",
+      "expr": "np.eye(2, 3, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.eye",
+      "category": "edge",
+      "expr": "np.eye(0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0,
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.arange",
+      "category": "basic",
+      "expr": "np.arange(5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.arange",
+      "category": "shape",
+      "expr": "np.arange(1.0, 5.0, 1.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.arange",
+      "category": "edge",
+      "expr": "np.arange(5, 1, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.arange",
+      "category": "edge",
+      "expr": "np.arange(0, 5, 0)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linspace",
+      "category": "basic",
+      "expr": "np.linspace(0, 1, 5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linspace",
+      "category": "shape",
+      "expr": "np.linspace(-2, 2, 4, False)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          -2.0,
+          -1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linspace",
+      "category": "edge",
+      "expr": "np.linspace(3, 9, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1
+        ],
+        "data": [
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linspace",
+      "category": "edge",
+      "expr": "np.linspace(0, 1, 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.meshgrid",
+      "category": "basic",
+      "expr": "np.meshgrid([1, 2], [10, 20, 30])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3,
+              2
+            ],
+            "data": [
+              1.0,
+              2.0,
+              1.0,
+              2.0,
+              1.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3,
+              2
+            ],
+            "data": [
+              10.0,
+              10.0,
+              20.0,
+              20.0,
+              30.0,
+              30.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.meshgrid",
+      "category": "shape",
+      "expr": "np.meshgrid(np.linspace(-1, 1, 3), np.linspace(0, 2, 2))",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              -1.0,
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              0.0,
+              0.0,
+              0.0,
+              2.0,
+              2.0,
+              2.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.meshgrid",
+      "category": "edge",
+      "expr": "np.meshgrid([5], [6])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              1,
+              1
+            ],
+            "data": [
+              5.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1,
+              1
+            ],
+            "data": [
+              6.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.reshape",
+      "category": "basic",
+      "expr": "np.reshape([1, 2, 3, 4, 5, 6], (2, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.reshape",
+      "category": "shape",
+      "expr": "np.reshape([1, 2, 3, 4, 5, 6], (3, -1))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          2
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.reshape",
+      "category": "edge",
+      "expr": "np.reshape([1, 2, 3], (2, 2))",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.transpose",
+      "category": "basic",
+      "expr": "np.transpose([[1, 2, 3], [4, 5, 6]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          2
+        ],
+        "data": [
+          1.0,
+          4.0,
+          2.0,
+          5.0,
+          3.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.transpose",
+      "category": "shape",
+      "expr": "np.transpose([1, 2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.transpose",
+      "category": "edge",
+      "expr": "np.transpose([[7]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1,
+          1
+        ],
+        "data": [
+          7.0
+        ]
+      }
+    },
+    {
+      "fn": "np.concatenate",
+      "category": "basic",
+      "expr": "np.concatenate(([1, 2], [3, 4]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.concatenate",
+      "category": "shape",
+      "expr": "np.concatenate(([[1, 2], [3, 4]], [[5, 6], [7, 8]]), 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          4
+        ],
+        "data": [
+          1.0,
+          2.0,
+          5.0,
+          6.0,
+          3.0,
+          4.0,
+          7.0,
+          8.0
+        ]
+      }
+    },
+    {
+      "fn": "np.concatenate",
+      "category": "edge",
+      "expr": "np.concatenate(())",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.stack",
+      "category": "basic",
+      "expr": "np.stack(([1, 2], [3, 4]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.stack",
+      "category": "shape",
+      "expr": "np.stack(([1, 2], [3, 4]), 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          3.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.stack",
+      "category": "edge",
+      "expr": "np.stack(([1, 2], [3, 4, 5]))",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.where",
+      "category": "basic",
+      "expr": "np.where([1, 0, 1], [10, 20, 30], [-1, -2, -3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          10.0,
+          -2.0,
+          30.0
+        ]
+      }
+    },
+    {
+      "fn": "np.where",
+      "category": "shape",
+      "expr": "np.where([[1, 0], [0, 1]], 5.0, [[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          5.0,
+          2.0,
+          3.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "fn": "np.where",
+      "category": "edge",
+      "expr": "np.where([0, 0], 1, 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sin",
+      "category": "basic",
+      "expr": "np.sin(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.479425538604203
+      }
+    },
+    {
+      "fn": "np.sin",
+      "category": "shape",
+      "expr": "np.sin([[0.0, np.pi / 2], [np.pi, -np.pi / 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.0,
+          1.0,
+          1.2246467991473532e-16,
+          -1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sin",
+      "category": "edge",
+      "expr": "np.sin([0.0, np.nan])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          0.0,
+          "nan"
+        ]
+      }
+    },
+    {
+      "fn": "np.cos",
+      "category": "basic",
+      "expr": "np.cos(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.cos",
+      "category": "shape",
+      "expr": "np.cos([0.0, np.pi / 3, np.pi])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          0.5000000000000001,
+          -1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.cos",
+      "category": "edge",
+      "expr": "np.cos(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.tan",
+      "category": "basic",
+      "expr": "np.tan(0.25)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.25534192122103627
+      }
+    },
+    {
+      "fn": "np.tan",
+      "category": "shape",
+      "expr": "np.tan([-0.5, 0.0, 0.5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -0.5463024898437905,
+          0.0,
+          0.5463024898437905
+        ]
+      }
+    },
+    {
+      "fn": "np.tan",
+      "category": "edge",
+      "expr": "np.tan(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.arcsin",
+      "category": "basic",
+      "expr": "np.arcsin(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.5235987755982988
+      }
+    },
+    {
+      "fn": "np.arcsin",
+      "category": "shape",
+      "expr": "np.arcsin([-1.0, 0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.5707963267948966,
+          0.0,
+          1.5707963267948966
+        ]
+      }
+    },
+    {
+      "fn": "np.arcsin",
+      "category": "edge",
+      "expr": "np.arcsin(2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.arccos",
+      "category": "basic",
+      "expr": "np.arccos(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0471975511965976
+      }
+    },
+    {
+      "fn": "np.arccos",
+      "category": "shape",
+      "expr": "np.arccos([-1.0, 0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          3.141592653589793,
+          1.5707963267948966,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.arccos",
+      "category": "edge",
+      "expr": "np.arccos(-2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.arctan",
+      "category": "basic",
+      "expr": "np.arctan(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.7853981633974483
+      }
+    },
+    {
+      "fn": "np.arctan",
+      "category": "shape",
+      "expr": "np.arctan([-1.0, 0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -0.7853981633974483,
+          0.0,
+          0.7853981633974483
+        ]
+      }
+    },
+    {
+      "fn": "np.arctan",
+      "category": "edge",
+      "expr": "np.arctan(np.inf)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.5707963267948966
+      }
+    },
+    {
+      "fn": "np.arctan2",
+      "category": "basic",
+      "expr": "np.arctan2(1.0, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.7853981633974483
+      }
+    },
+    {
+      "fn": "np.arctan2",
+      "category": "shape",
+      "expr": "np.arctan2([[1.0], [-1.0]], [1.0, -1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.7853981633974483,
+          2.356194490192345,
+          -0.7853981633974483,
+          -2.356194490192345
+        ]
+      }
+    },
+    {
+      "fn": "np.arctan2",
+      "category": "edge",
+      "expr": "np.arctan2(0.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.sinh",
+      "category": "basic",
+      "expr": "np.sinh(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.1752011936438014
+      }
+    },
+    {
+      "fn": "np.sinh",
+      "category": "shape",
+      "expr": "np.sinh([-1.0, 0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.1752011936438014,
+          0.0,
+          1.1752011936438014
+        ]
+      }
+    },
+    {
+      "fn": "np.sinh",
+      "category": "edge",
+      "expr": "np.sinh(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.cosh",
+      "category": "basic",
+      "expr": "np.cosh(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.5430806348152437
+      }
+    },
+    {
+      "fn": "np.cosh",
+      "category": "shape",
+      "expr": "np.cosh([-1.0, 0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.5430806348152437,
+          1.0,
+          1.5430806348152437
+        ]
+      }
+    },
+    {
+      "fn": "np.cosh",
+      "category": "edge",
+      "expr": "np.cosh(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.tanh",
+      "category": "basic",
+      "expr": "np.tanh(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.46211715726000974
+      }
+    },
+    {
+      "fn": "np.tanh",
+      "category": "shape",
+      "expr": "np.tanh([-2.0, 0.0, 2.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -0.9640275800758169,
+          0.0,
+          0.9640275800758169
+        ]
+      }
+    },
+    {
+      "fn": "np.tanh",
+      "category": "edge",
+      "expr": "np.tanh(np.inf)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.exp",
+      "category": "basic",
+      "expr": "np.exp(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.718281828459045
+      }
+    },
+    {
+      "fn": "np.exp",
+      "category": "shape",
+      "expr": "np.exp([[0.0, 1.0], [-1.0, 2.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          2.718281828459045,
+          0.36787944117144233,
+          7.38905609893065
+        ]
+      }
+    },
+    {
+      "fn": "np.exp",
+      "category": "edge",
+      "expr": "np.exp(-np.inf)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.log",
+      "category": "basic",
+      "expr": "np.log(np.e)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.log",
+      "category": "shape",
+      "expr": "np.log([1.0, 2.0, 10.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.6931471805599453,
+          2.302585092994046
+        ]
+      }
+    },
+    {
+      "fn": "np.log",
+      "category": "edge",
+      "expr": "np.log(-1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.log10",
+      "category": "basic",
+      "expr": "np.log10(100.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.0
+      }
+    },
+    {
+      "fn": "np.log10",
+      "category": "shape",
+      "expr": "np.log10([1.0, 10.0, 1000.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.log10",
+      "category": "edge",
+      "expr": "np.log10(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "-inf"
+      }
+    },
+    {
+      "fn": "np.sqrt",
+      "category": "basic",
+      "expr": "np.sqrt(9.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.sqrt",
+      "category": "shape",
+      "expr": "np.sqrt([[0.0, 4.0], [9.0, 16.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sqrt",
+      "category": "edge",
+      "expr": "np.sqrt(-1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.power",
+      "category": "basic",
+      "expr": "np.power(2.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 8.0
+      }
+    },
+    {
+      "fn": "np.power",
+      "category": "shape",
+      "expr": "np.power([[1.0, 2.0], [3.0, 4.0]], [2.0, 3.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          8.0,
+          9.0,
+          64.0
+        ]
+      }
+    },
+    {
+      "fn": "np.power",
+      "category": "edge",
+      "expr": "np.power([0.0, 4.0], [0.0, 0.5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.abs",
+      "category": "basic",
+      "expr": "np.abs(-3.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.5
+      }
+    },
+    {
+      "fn": "np.abs",
+      "category": "shape",
+      "expr": "np.abs([[-1.0, 0.0], [2.5, -4.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          0.0,
+          2.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.abs",
+      "category": "edge",
+      "expr": "np.abs([-np.inf, np.nan])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          "inf",
+          "nan"
+        ]
+      }
+    },
+    {
+      "fn": "np.sign",
+      "category": "basic",
+      "expr": "np.sign(-4.2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -1.0
+      }
+    },
+    {
+      "fn": "np.sign",
+      "category": "shape",
+      "expr": "np.sign([-2.0, 0.0, 3.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sign",
+      "category": "edge",
+      "expr": "np.sign(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.floor",
+      "category": "basic",
+      "expr": "np.floor(2.7)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.0
+      }
+    },
+    {
+      "fn": "np.floor",
+      "category": "shape",
+      "expr": "np.floor([-1.2, 0.0, 1.8])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -2.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.floor",
+      "category": "edge",
+      "expr": "np.floor(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.ceil",
+      "category": "basic",
+      "expr": "np.ceil(2.1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.ceil",
+      "category": "shape",
+      "expr": "np.ceil([-1.8, 0.0, 1.2])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.0,
+          0.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.ceil",
+      "category": "edge",
+      "expr": "np.ceil(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.round",
+      "category": "basic",
+      "expr": "np.round(3.14159, 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.14
+      }
+    },
+    {
+      "fn": "np.round",
+      "category": "shape",
+      "expr": "np.round([0.5, 1.5, 2.5, 3.5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          2.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.round",
+      "category": "edge",
+      "expr": "np.round(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.clip",
+      "category": "basic",
+      "expr": "np.clip(5.0, 0.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.clip",
+      "category": "shape",
+      "expr": "np.clip([[-2.0, 0.5], [3.5, 1.0]], 0.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.0,
+          0.5,
+          2.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.clip",
+      "category": "edge",
+      "expr": "np.clip([np.nan, -1.0], 0.0, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          "nan",
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.maximum",
+      "category": "basic",
+      "expr": "np.maximum(2.0, 5.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.maximum",
+      "category": "shape",
+      "expr": "np.maximum([[1, 4], [3, 2]], [2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          2.0,
+          4.0,
+          3.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.maximum",
+      "category": "edge",
+      "expr": "np.maximum(np.nan, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.minimum",
+      "category": "basic",
+      "expr": "np.minimum(2.0, 5.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.0
+      }
+    },
+    {
+      "fn": "np.minimum",
+      "category": "shape",
+      "expr": "np.minimum([[1, 4], [3, 2]], [2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          3.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.minimum",
+      "category": "edge",
+      "expr": "np.minimum(1.0, np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.hypot",
+      "category": "basic",
+      "expr": "np.hypot(3.0, 4.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.hypot",
+      "category": "shape",
+      "expr": "np.hypot([3.0, 5.0], [4.0, 12.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          5.0,
+          13.0
+        ]
+      }
+    },
+    {
+      "fn": "np.hypot",
+      "category": "edge",
+      "expr": "np.hypot(0.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.interp",
+      "category": "basic",
+      "expr": "np.interp(1.5, [0.0, 1.0, 2.0], [0.0, 10.0, 30.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 20.0
+      }
+    },
+    {
+      "fn": "np.interp",
+      "category": "shape",
+      "expr": "np.interp([-1.0, 0.5, 2.5], [0.0, 1.0, 2.0], [0.0, 10.0, 30.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          5.0,
+          30.0
+        ]
+      }
+    },
+    {
+      "fn": "np.interp",
+      "category": "edge",
+      "expr": "np.interp(np.nan, [0.0, 1.0], [0.0, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.polyval",
+      "category": "basic",
+      "expr": "np.polyval([2.0, -3.0, 1.0], 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 10.0
+      }
+    },
+    {
+      "fn": "np.polyval",
+      "category": "shape",
+      "expr": "np.polyval([1.0, 0.0, -1.0], [-2.0, 0.0, 2.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          3.0,
+          -1.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.polyval",
+      "category": "edge",
+      "expr": "np.polyval([5.0], 10.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.sum",
+      "category": "basic",
+      "expr": "np.sum([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 10.0
+      }
+    },
+    {
+      "fn": "np.sum",
+      "category": "shape",
+      "expr": "np.sum([[1, 2, 3], [4, 5, 6]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          5.0,
+          7.0,
+          9.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sum",
+      "category": "edge",
+      "expr": "np.sum([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.mean",
+      "category": "basic",
+      "expr": "np.mean([2, 4, 6, 8])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.mean",
+      "category": "shape",
+      "expr": "np.mean([[1, 2], [3, 4]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          1.5,
+          3.5
+        ]
+      }
+    },
+    {
+      "fn": "np.mean",
+      "category": "edge",
+      "expr": "np.mean([1.0, np.nan])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.std",
+      "category": "basic",
+      "expr": "np.std([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.118033988749895
+      }
+    },
+    {
+      "fn": "np.std",
+      "category": "shape",
+      "expr": "np.std([[1, 3], [2, 6]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          0.5,
+          1.5
+        ]
+      }
+    },
+    {
+      "fn": "np.std",
+      "category": "edge",
+      "expr": "np.std([5.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.var",
+      "category": "basic",
+      "expr": "np.var([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.25
+      }
+    },
+    {
+      "fn": "np.var",
+      "category": "shape",
+      "expr": "np.var([[1, 3], [2, 6]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          1.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.var",
+      "category": "edge",
+      "expr": "np.var([5.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.min",
+      "category": "basic",
+      "expr": "np.min([3, -2, 7, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -2.0
+      }
+    },
+    {
+      "fn": "np.min",
+      "category": "shape",
+      "expr": "np.min([[3, 1], [2, 4]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.min",
+      "category": "edge",
+      "expr": "np.min([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.max",
+      "category": "basic",
+      "expr": "np.max([3, -2, 7, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 7.0
+      }
+    },
+    {
+      "fn": "np.max",
+      "category": "shape",
+      "expr": "np.max([[3, 1], [2, 4]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.max",
+      "category": "edge",
+      "expr": "np.max([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.argmin",
+      "category": "basic",
+      "expr": "np.argmin([3, -2, 7, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.argmin",
+      "category": "shape",
+      "expr": "np.argmin([[3, 1], [2, 0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.argmin",
+      "category": "edge",
+      "expr": "np.argmin([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.argmax",
+      "category": "basic",
+      "expr": "np.argmax([3, -2, 7, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.0
+      }
+    },
+    {
+      "fn": "np.argmax",
+      "category": "shape",
+      "expr": "np.argmax([[3, 9], [2, 0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.argmax",
+      "category": "edge",
+      "expr": "np.argmax([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.prod",
+      "category": "basic",
+      "expr": "np.prod([2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 24.0
+      }
+    },
+    {
+      "fn": "np.prod",
+      "category": "shape",
+      "expr": "np.prod([[1, 2], [3, 4]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          12.0
+        ]
+      }
+    },
+    {
+      "fn": "np.prod",
+      "category": "edge",
+      "expr": "np.prod([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.cumsum",
+      "category": "basic",
+      "expr": "np.cumsum([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          3.0,
+          6.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "fn": "np.cumsum",
+      "category": "shape",
+      "expr": "np.cumsum([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          3.0,
+          6.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "fn": "np.cumsum",
+      "category": "edge",
+      "expr": "np.cumsum([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.dot",
+      "category": "basic",
+      "expr": "np.dot([1, 2, 3], [4, 5, 6])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 32.0
+      }
+    },
+    {
+      "fn": "np.dot",
+      "category": "shape",
+      "expr": "np.dot([[1, 2], [3, 4]], [[5, 6], [7, 8]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ]
+      }
+    },
+    {
+      "fn": "np.dot",
+      "category": "edge",
+      "expr": "np.dot([1, 2], [1, 2, 3])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.matmul",
+      "category": "basic",
+      "expr": "np.matmul([[1, 2], [3, 4]], [5, 6])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          17.0,
+          39.0
+        ]
+      }
+    },
+    {
+      "fn": "np.matmul",
+      "category": "shape",
+      "expr": "np.matmul([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          58.0,
+          64.0,
+          139.0,
+          154.0
+        ]
+      }
+    },
+    {
+      "fn": "np.matmul",
+      "category": "edge",
+      "expr": "np.matmul(2.0, 3.0)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.cross",
+      "category": "basic",
+      "expr": "np.cross([1, 0, 0], [0, 1, 0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.cross",
+      "category": "shape",
+      "expr": "np.cross([2, 3, 4], [5, 6, 7])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -3.0,
+          6.0,
+          -3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.cross",
+      "category": "edge",
+      "expr": "np.cross([1, 2, 3, 4], [1, 2, 3, 4])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.norm",
+      "category": "basic",
+      "expr": "np.linalg.norm([3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.linalg.norm",
+      "category": "shape",
+      "expr": "np.linalg.norm([3, -4], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 7.0
+      }
+    },
+    {
+      "fn": "np.linalg.norm",
+      "category": "edge",
+      "expr": "np.linalg.norm([3, -7, 2], np.inf)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 7.0
+      }
+    },
+    {
+      "fn": "np.linalg.det",
+      "category": "basic",
+      "expr": "np.linalg.det([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -2.0000000000000004
+      }
+    },
+    {
+      "fn": "np.linalg.det",
+      "category": "shape",
+      "expr": "np.linalg.det([[2, 1, 0], [1, 3, 1], [0, 1, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 8.000000000000002
+      }
+    },
+    {
+      "fn": "np.linalg.det",
+      "category": "edge",
+      "expr": "np.linalg.det([[1, 2], [2, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.linalg.inv",
+      "category": "basic",
+      "expr": "np.linalg.inv([[4, 7], [2, 6]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.6000000000000001,
+          -0.7000000000000001,
+          -0.2,
+          0.4
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.inv",
+      "category": "shape",
+      "expr": "np.linalg.inv([[2, 1, 0], [1, 3, 1], [0, 1, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          3
+        ],
+        "data": [
+          0.625,
+          -0.25,
+          0.125,
+          -0.25,
+          0.5,
+          -0.25,
+          0.125,
+          -0.25,
+          0.625
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.inv",
+      "category": "edge",
+      "expr": "np.linalg.inv([[1, 2], [2, 4]])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.solve",
+      "category": "basic",
+      "expr": "np.linalg.solve([[3, 1], [1, 2]], [9, 8])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.solve",
+      "category": "shape",
+      "expr": "np.linalg.solve([[2, 1], [1, 3]], [[5, 1], [5, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          2.0,
+          0.19999999999999996,
+          1.0,
+          0.6000000000000001
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.solve",
+      "category": "edge",
+      "expr": "np.linalg.solve([[1, 2], [2, 4]], [1, 2])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.cholesky",
+      "category": "basic",
+      "expr": "np.linalg.cholesky([[4, 2], [2, 3]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          2.0,
+          0.0,
+          1.0,
+          1.4142135623730951
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.cholesky",
+      "category": "shape",
+      "expr": "np.linalg.cholesky([[4, 1, 0], [1, 3, 1], [0, 1, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          3
+        ],
+        "data": [
+          2.0,
+          0.0,
+          0.0,
+          0.5,
+          1.6583123951777,
+          0.0,
+          0.0,
+          0.6030226891555273,
+          1.2792042981336627
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.cholesky",
+      "category": "edge",
+      "expr": "np.linalg.cholesky([[1, 2], [2, 1]])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.eigh",
+      "category": "basic",
+      "expr": "(lambda r: r[0])(np.linalg.eigh([[4, 1], [1, 3]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.381966011250105,
+          4.618033988749895
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.eigh",
+      "category": "shape",
+      "expr": "(lambda r: r[1] @ r[1].T)(np.linalg.eigh([[2, 1, 0], [1, 3, 1], [0, 1, 2]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          3
+        ],
+        "data": [
+          0.9999999999999997,
+          5.551115123125783e-17,
+          3.0531133177191805e-16,
+          5.551115123125783e-17,
+          0.9999999999999994,
+          0.0,
+          3.0531133177191805e-16,
+          0.0,
+          0.9999999999999996
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.eigh",
+      "category": "edge",
+      "expr": "np.linalg.eigh([[1, 2]])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.eigvalsh",
+      "category": "basic",
+      "expr": "np.linalg.eigvalsh([[4, 1], [1, 3]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.381966011250105,
+          4.618033988749895
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.eigvalsh",
+      "category": "shape",
+      "expr": "np.linalg.eigvalsh([[2, 1, 0], [1, 3, 1], [0, 1, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.9999999999999999,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.eigvalsh",
+      "category": "edge",
+      "expr": "np.linalg.eigvalsh([[5]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1
+        ],
+        "data": [
+          5.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.qr",
+      "category": "basic",
+      "expr": "(lambda r: r[0] @ r[1])(np.linalg.qr([[1, 2], [3, 4]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0000000000000002,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.qr",
+      "category": "shape",
+      "expr": "(lambda r: r[0].T @ r[0])(np.linalg.qr([[1, 2], [3, 4], [5, 6]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          -3.198700653382282e-17,
+          -3.198700653382282e-17,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.qr",
+      "category": "edge",
+      "expr": "np.linalg.qr([1, 2])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.svd",
+      "category": "basic",
+      "expr": "(lambda r: r[1])(np.linalg.svd([[3, 0], [0, 4]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          4.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.svd",
+      "category": "shape",
+      "expr": "(lambda r: r[0] @ (np.reshape(r[1], (2, 1)) * r[2]))(np.linalg.svd([[1, 2], [3, 4], [5, 6]], False))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          2
+        ],
+        "data": [
+          0.9999999999999999,
+          2.0000000000000004,
+          3.0000000000000004,
+          4.000000000000001,
+          5.000000000000001,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.svd",
+      "category": "edge",
+      "expr": "np.linalg.svd([1, 2])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.linalg.pinv",
+      "category": "basic",
+      "expr": "np.linalg.pinv([[4, 7], [2, 6]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.6,
+          -0.7000000000000001,
+          -0.20000000000000007,
+          0.39999999999999997
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.pinv",
+      "category": "shape",
+      "expr": "np.linalg.pinv([[1, 2], [3, 4], [5, 6]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          -1.3333333333333324,
+          -0.3333333333333325,
+          0.6666666666666657,
+          1.0833333333333326,
+          0.33333333333333265,
+          -0.41666666666666596
+        ]
+      }
+    },
+    {
+      "fn": "np.linalg.pinv",
+      "category": "edge",
+      "expr": "np.linalg.pinv([[1, 2], [2, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.039999999999999994,
+          0.07999999999999999,
+          0.07999999999999999,
+          0.15999999999999998
+        ]
+      }
+    },
+    {
+      "fn": "np.outer",
+      "category": "basic",
+      "expr": "np.outer([1, 2], [3, 4, 5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "fn": "np.outer",
+      "category": "shape",
+      "expr": "np.outer([[1, 2], [3, 4]], [10, 20])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4,
+          2
+        ],
+        "data": [
+          10.0,
+          20.0,
+          20.0,
+          40.0,
+          30.0,
+          60.0,
+          40.0,
+          80.0
+        ]
+      }
+    },
+    {
+      "fn": "np.outer",
+      "category": "edge",
+      "expr": "np.outer([], [1, 2])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0,
+          2
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.diagonal",
+      "category": "basic",
+      "expr": "np.diagonal([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          1.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.diagonal",
+      "category": "shape",
+      "expr": "np.diagonal([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.diagonal",
+      "category": "edge",
+      "expr": "np.diagonal([[1, 2], [3, 4]], -1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1
+        ],
+        "data": [
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.trace",
+      "category": "basic",
+      "expr": "np.trace([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.trace",
+      "category": "shape",
+      "expr": "np.trace([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 8.0
+      }
+    },
+    {
+      "fn": "np.trace",
+      "category": "edge",
+      "expr": "np.trace([[1, 2], [3, 4]], 5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.empty",
+      "category": "basic",
+      "expr": "np.zeros_like(np.empty(4))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.empty",
+      "category": "shape",
+      "expr": "np.zeros_like(np.empty((2, 3)))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.empty",
+      "category": "edge",
+      "expr": "np.zeros_like(np.empty(0))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.empty_like",
+      "category": "basic",
+      "expr": "np.zeros_like(np.empty_like([1, 2, 3]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.empty_like",
+      "category": "shape",
+      "expr": "np.zeros_like(np.empty_like([[1, 2], [3, 4]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.empty_like",
+      "category": "edge",
+      "expr": "np.zeros_like(np.empty_like([]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.zeros_like",
+      "category": "basic",
+      "expr": "np.zeros_like([1, 2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.zeros_like",
+      "category": "shape",
+      "expr": "np.zeros_like([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.zeros_like",
+      "category": "edge",
+      "expr": "np.zeros_like([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.ones_like",
+      "category": "basic",
+      "expr": "np.ones_like([1, 2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.ones_like",
+      "category": "shape",
+      "expr": "np.ones_like([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.ones_like",
+      "category": "edge",
+      "expr": "np.ones_like([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.full_like",
+      "category": "basic",
+      "expr": "np.full_like([1.0, 2.0, 3.0], 7.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          7.5,
+          7.5,
+          7.5
+        ]
+      }
+    },
+    {
+      "fn": "np.full_like",
+      "category": "shape",
+      "expr": "np.full_like([[1.0, 2.0], [3.0, 4.0]], -3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          -3.0,
+          -3.0,
+          -3.0,
+          -3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.full_like",
+      "category": "edge",
+      "expr": "np.full_like([], 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.arccosh",
+      "category": "basic",
+      "expr": "np.arccosh(2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.3169578969248166
+      }
+    },
+    {
+      "fn": "np.arccosh",
+      "category": "shape",
+      "expr": "np.arccosh([1.0, 2.0, 10.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.3169578969248166,
+          2.993222846126381
+        ]
+      }
+    },
+    {
+      "fn": "np.arccosh",
+      "category": "edge",
+      "expr": "np.arccosh(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.arcsinh",
+      "category": "basic",
+      "expr": "np.arcsinh(1.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.1947632172871094
+      }
+    },
+    {
+      "fn": "np.arcsinh",
+      "category": "shape",
+      "expr": "np.arcsinh([-2.0, 0.0, 2.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.4436354751788103,
+          0.0,
+          1.4436354751788103
+        ]
+      }
+    },
+    {
+      "fn": "np.arcsinh",
+      "category": "edge",
+      "expr": "np.arcsinh(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.arctanh",
+      "category": "basic",
+      "expr": "np.arctanh(0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.5493061443340549
+      }
+    },
+    {
+      "fn": "np.arctanh",
+      "category": "shape",
+      "expr": "np.arctanh([-0.5, 0.0, 0.5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -0.5493061443340549,
+          0.0,
+          0.5493061443340549
+        ]
+      }
+    },
+    {
+      "fn": "np.arctanh",
+      "category": "edge",
+      "expr": "np.arctanh(2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.expm1",
+      "category": "basic",
+      "expr": "np.expm1(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.7182818284590453
+      }
+    },
+    {
+      "fn": "np.expm1",
+      "category": "shape",
+      "expr": "np.expm1([-1.0, 0.0, 1e-8])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -0.6321205588285577,
+          0.0,
+          1.0000000050000001e-08
+        ]
+      }
+    },
+    {
+      "fn": "np.expm1",
+      "category": "edge",
+      "expr": "np.expm1(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.log1p",
+      "category": "basic",
+      "expr": "np.log1p(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.6931471805599453
+      }
+    },
+    {
+      "fn": "np.log1p",
+      "category": "shape",
+      "expr": "np.log1p([0.0, 1e-8, 2.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          9.999999950000001e-09,
+          1.0986122886681098
+        ]
+      }
+    },
+    {
+      "fn": "np.log1p",
+      "category": "edge",
+      "expr": "np.log1p(-2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "nan"
+      }
+    },
+    {
+      "fn": "np.log2",
+      "category": "basic",
+      "expr": "np.log2(8.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.log2",
+      "category": "shape",
+      "expr": "np.log2([1.0, 2.0, 16.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.log2",
+      "category": "edge",
+      "expr": "np.log2(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "-inf"
+      }
+    },
+    {
+      "fn": "np.logaddexp",
+      "category": "basic",
+      "expr": "np.logaddexp(1.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.313261687518223
+      }
+    },
+    {
+      "fn": "np.logaddexp",
+      "category": "shape",
+      "expr": "np.logaddexp([[1.0, 2.0]], [[3.0], [4.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          3.1269280110429727,
+          3.313261687518223,
+          4.048587351573742,
+          4.126928011042972
+        ]
+      }
+    },
+    {
+      "fn": "np.logaddexp",
+      "category": "edge",
+      "expr": "np.logaddexp(-np.inf, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 2.0
+      }
+    },
+    {
+      "fn": "np.square",
+      "category": "basic",
+      "expr": "np.square(-3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 9.0
+      }
+    },
+    {
+      "fn": "np.square",
+      "category": "shape",
+      "expr": "np.square([[-2.0, 0.0], [3.0, 4.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          4.0,
+          0.0,
+          9.0,
+          16.0
+        ]
+      }
+    },
+    {
+      "fn": "np.square",
+      "category": "edge",
+      "expr": "np.square([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.trunc",
+      "category": "basic",
+      "expr": "np.trunc(-2.9)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -2.0
+      }
+    },
+    {
+      "fn": "np.trunc",
+      "category": "shape",
+      "expr": "np.trunc([-2.7, -0.2, 0.8, 3.9])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          -2.0,
+          -0.0,
+          0.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.trunc",
+      "category": "edge",
+      "expr": "np.trunc(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.positive",
+      "category": "basic",
+      "expr": "np.positive(-3.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -3.5
+      }
+    },
+    {
+      "fn": "np.positive",
+      "category": "shape",
+      "expr": "np.positive([[-1.0, 2.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1,
+          2
+        ],
+        "data": [
+          -1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.positive",
+      "category": "edge",
+      "expr": "np.positive([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.negative",
+      "category": "basic",
+      "expr": "np.negative(3.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -3.5
+      }
+    },
+    {
+      "fn": "np.negative",
+      "category": "shape",
+      "expr": "np.negative([[-1.0, 2.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1,
+          2
+        ],
+        "data": [
+          1.0,
+          -2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.negative",
+      "category": "edge",
+      "expr": "np.negative([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.copysign",
+      "category": "basic",
+      "expr": "np.copysign(3.0, -1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": -3.0
+      }
+    },
+    {
+      "fn": "np.copysign",
+      "category": "shape",
+      "expr": "np.copysign([1.0, -2.0, 3.0], [-1.0, 1.0, -1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -1.0,
+          2.0,
+          -3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.copysign",
+      "category": "edge",
+      "expr": "np.copysign(5.0, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.isnan",
+      "category": "basic",
+      "expr": "np.isnan(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.isnan",
+      "category": "shape",
+      "expr": "np.isnan([0.0, np.nan, np.inf])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.isnan",
+      "category": "edge",
+      "expr": "np.isnan(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.isinf",
+      "category": "basic",
+      "expr": "np.isinf(np.inf)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.isinf",
+      "category": "shape",
+      "expr": "np.isinf([-np.inf, 0.0, np.nan, np.inf])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.isinf",
+      "category": "edge",
+      "expr": "np.isinf(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.isfinite",
+      "category": "basic",
+      "expr": "np.isfinite(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.isfinite",
+      "category": "shape",
+      "expr": "np.isfinite([-np.inf, 0.0, np.nan, 42.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.isfinite",
+      "category": "edge",
+      "expr": "np.isfinite(np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.add",
+      "category": "basic",
+      "expr": "np.add(2.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 5.0
+      }
+    },
+    {
+      "fn": "np.add",
+      "category": "shape",
+      "expr": "np.add([[1, 2]], [[10], [20]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          11.0,
+          12.0,
+          21.0,
+          22.0
+        ]
+      }
+    },
+    {
+      "fn": "np.add",
+      "category": "edge",
+      "expr": "np.add([], [])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.subtract",
+      "category": "basic",
+      "expr": "np.subtract(5.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.subtract",
+      "category": "shape",
+      "expr": "np.subtract([[10, 20]], [[1], [2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          9.0,
+          19.0,
+          8.0,
+          18.0
+        ]
+      }
+    },
+    {
+      "fn": "np.subtract",
+      "category": "edge",
+      "expr": "np.subtract([], [])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.multiply",
+      "category": "basic",
+      "expr": "np.multiply(2.0, 3.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 7.0
+      }
+    },
+    {
+      "fn": "np.multiply",
+      "category": "shape",
+      "expr": "np.multiply([[1, 2]], [[3], [4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          3.0,
+          6.0,
+          4.0,
+          8.0
+        ]
+      }
+    },
+    {
+      "fn": "np.multiply",
+      "category": "edge",
+      "expr": "np.multiply([], [])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.divide",
+      "category": "basic",
+      "expr": "np.divide(7.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.5
+      }
+    },
+    {
+      "fn": "np.divide",
+      "category": "shape",
+      "expr": "np.divide([[10.0, 20.0]], [[2.0], [5.0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          5.0,
+          10.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.divide",
+      "category": "edge",
+      "expr": "np.divide(1.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "special": "inf"
+      }
+    },
+    {
+      "fn": "np.floor_divide",
+      "category": "basic",
+      "expr": "np.floor_divide(7.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 3.0
+      }
+    },
+    {
+      "fn": "np.floor_divide",
+      "category": "shape",
+      "expr": "np.floor_divide([-7.0, -2.0, 7.0], 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          -4.0,
+          -1.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.floor_divide",
+      "category": "edge",
+      "expr": "np.floor_divide([], [])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.remainder",
+      "category": "basic",
+      "expr": "np.remainder(7.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.remainder",
+      "category": "shape",
+      "expr": "np.remainder([-7.0, -1.0, 7.0], 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          2.0,
+          2.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.remainder",
+      "category": "edge",
+      "expr": "np.remainder(6.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.equal",
+      "category": "basic",
+      "expr": "np.equal(2.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.equal",
+      "category": "shape",
+      "expr": "np.equal([1, 2, 3], [1, 0, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.equal",
+      "category": "edge",
+      "expr": "np.equal(np.nan, np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.not_equal",
+      "category": "basic",
+      "expr": "np.not_equal(2.0, 3.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.not_equal",
+      "category": "shape",
+      "expr": "np.not_equal([1, 2, 3], [1, 0, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.not_equal",
+      "category": "edge",
+      "expr": "np.not_equal(np.nan, np.nan)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.less",
+      "category": "basic",
+      "expr": "np.less(1.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.less",
+      "category": "shape",
+      "expr": "np.less([1, 2, 3], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.less",
+      "category": "edge",
+      "expr": "np.less(2.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.less_equal",
+      "category": "basic",
+      "expr": "np.less_equal(2.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.less_equal",
+      "category": "shape",
+      "expr": "np.less_equal([1, 2, 3], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.less_equal",
+      "category": "edge",
+      "expr": "np.less_equal(3.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.greater",
+      "category": "basic",
+      "expr": "np.greater(3.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.greater",
+      "category": "shape",
+      "expr": "np.greater([1, 2, 3], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.greater",
+      "category": "edge",
+      "expr": "np.greater(2.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.greater_equal",
+      "category": "basic",
+      "expr": "np.greater_equal(2.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.greater_equal",
+      "category": "shape",
+      "expr": "np.greater_equal([1, 2, 3], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.greater_equal",
+      "category": "edge",
+      "expr": "np.greater_equal(1.0, 2.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_and",
+      "category": "basic",
+      "expr": "np.logical_and(1.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_and",
+      "category": "shape",
+      "expr": "np.logical_and([0, 1, 2], [1, 1, 0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.logical_and",
+      "category": "edge",
+      "expr": "np.logical_and(0.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_or",
+      "category": "basic",
+      "expr": "np.logical_or(1.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.logical_or",
+      "category": "shape",
+      "expr": "np.logical_or([0, 1, 0], [0, 0, 2])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.logical_or",
+      "category": "edge",
+      "expr": "np.logical_or(0.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_xor",
+      "category": "basic",
+      "expr": "np.logical_xor(1.0, 1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_xor",
+      "category": "shape",
+      "expr": "np.logical_xor([0, 1, 1, 0], [0, 0, 1, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.logical_xor",
+      "category": "edge",
+      "expr": "np.logical_xor(0.0, 0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.logical_not",
+      "category": "basic",
+      "expr": "np.logical_not(0.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.logical_not",
+      "category": "shape",
+      "expr": "np.logical_not([0.0, 1.0, -2.5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.logical_not",
+      "category": "edge",
+      "expr": "np.logical_not(1.0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.broadcast_to",
+      "category": "basic",
+      "expr": "np.broadcast_to([1, 2, 3], (2, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.broadcast_to",
+      "category": "shape",
+      "expr": "np.broadcast_to([[1], [2]], (2, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          1.0,
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.broadcast_to",
+      "category": "edge",
+      "expr": "np.broadcast_to([1, 2], (3,))",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.broadcast_arrays",
+      "category": "basic",
+      "expr": "np.broadcast_arrays([1, 2, 3], [[10], [20]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0,
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              10.0,
+              10.0,
+              10.0,
+              20.0,
+              20.0,
+              20.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.broadcast_arrays",
+      "category": "shape",
+      "expr": "np.broadcast_arrays([[1]], [10, 20])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              1,
+              2
+            ],
+            "data": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1,
+              2
+            ],
+            "data": [
+              10.0,
+              20.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.broadcast_arrays",
+      "category": "edge",
+      "expr": "np.broadcast_arrays([1, 2], [1, 2, 3])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.expand_dims",
+      "category": "basic",
+      "expr": "np.expand_dims([1, 2, 3], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          1,
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.expand_dims",
+      "category": "shape",
+      "expr": "np.expand_dims([[1, 2], [3, 4]], -1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2,
+          1
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.expand_dims",
+      "category": "edge",
+      "expr": "np.expand_dims([1, 2], 5)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.squeeze",
+      "category": "basic",
+      "expr": "np.squeeze([[[1, 2, 3]]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.squeeze",
+      "category": "shape",
+      "expr": "np.squeeze([[[1], [2]]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          1
+        ],
+        "data": [
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.squeeze",
+      "category": "edge",
+      "expr": "np.squeeze([[1, 2], [3, 4]], 0)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.flip",
+      "category": "basic",
+      "expr": "np.flip([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          4.0,
+          3.0,
+          2.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.flip",
+      "category": "shape",
+      "expr": "np.flip([[1, 2], [3, 4]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          3.0,
+          4.0,
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.flip",
+      "category": "edge",
+      "expr": "np.flip([[1, 2], [3, 4]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          4.0,
+          3.0,
+          2.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.roll",
+      "category": "basic",
+      "expr": "np.roll([1, 2, 3, 4, 5], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          4.0,
+          5.0,
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.roll",
+      "category": "shape",
+      "expr": "np.roll([[1, 2, 3], [4, 5, 6]], -1, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          3
+        ],
+        "data": [
+          2.0,
+          3.0,
+          1.0,
+          5.0,
+          6.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.roll",
+      "category": "edge",
+      "expr": "np.roll([], 3)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.moveaxis",
+      "category": "basic",
+      "expr": "np.moveaxis([[1, 2, 3], [4, 5, 6]], 0, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3,
+          2
+        ],
+        "data": [
+          1.0,
+          4.0,
+          2.0,
+          5.0,
+          3.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.moveaxis",
+      "category": "shape",
+      "expr": "np.moveaxis([[[1, 2], [3, 4]]], 2, 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          1,
+          2
+        ],
+        "data": [
+          1.0,
+          3.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.moveaxis",
+      "category": "edge",
+      "expr": "np.moveaxis([1, 2], 0, 3)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.repeat",
+      "category": "basic",
+      "expr": "np.repeat([1, 2, 3], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          6
+        ],
+        "data": [
+          1.0,
+          1.0,
+          2.0,
+          2.0,
+          3.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.repeat",
+      "category": "shape",
+      "expr": "np.repeat([[1, 2], [3, 4]], 2, 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4,
+          2
+        ],
+        "data": [
+          1.0,
+          2.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.repeat",
+      "category": "edge",
+      "expr": "np.repeat([1, 2], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.tile",
+      "category": "basic",
+      "expr": "np.tile([1, 2], 3)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          6
+        ],
+        "data": [
+          1.0,
+          2.0,
+          1.0,
+          2.0,
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.tile",
+      "category": "shape",
+      "expr": "np.tile([[1, 2], [3, 4]], (2, 1))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4,
+          2
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.tile",
+      "category": "edge",
+      "expr": "np.tile([1, 2], (2, 2))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          4
+        ],
+        "data": [
+          1.0,
+          2.0,
+          1.0,
+          2.0,
+          1.0,
+          2.0,
+          1.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.unstack",
+      "category": "basic",
+      "expr": "np.unstack(np.array([[1, 2], [3, 4]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              3.0,
+              4.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unstack",
+      "category": "shape",
+      "expr": "np.unstack(np.array([[1, 2, 3], [4, 5, 6]]), axis=1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              4.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              2.0,
+              5.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              3.0,
+              6.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unstack",
+      "category": "edge",
+      "expr": "np.unstack(np.array([[1, 2]]), axis=0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              2.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.all",
+      "category": "basic",
+      "expr": "np.all([1, 2, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.all",
+      "category": "shape",
+      "expr": "np.all([[1, 0], [1, 1]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.all",
+      "category": "edge",
+      "expr": "np.all([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.any",
+      "category": "basic",
+      "expr": "np.any([0, 0, 2])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 1.0
+      }
+    },
+    {
+      "fn": "np.any",
+      "category": "shape",
+      "expr": "np.any([[0, 0], [0, 1]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.any",
+      "category": "edge",
+      "expr": "np.any([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 0.0
+      }
+    },
+    {
+      "fn": "np.sort",
+      "category": "basic",
+      "expr": "np.sort([3, 1, 4, 1, 5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          1.0,
+          1.0,
+          3.0,
+          4.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sort",
+      "category": "shape",
+      "expr": "np.sort([[3, 1], [4, 2]], 0)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          3.0,
+          1.0,
+          4.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.sort",
+      "category": "edge",
+      "expr": "np.sort([3.0, np.nan, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          3.0,
+          "nan"
+        ]
+      }
+    },
+    {
+      "fn": "np.argsort",
+      "category": "basic",
+      "expr": "np.argsort([3, 1, 4, 2])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          3.0,
+          0.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.argsort",
+      "category": "shape",
+      "expr": "np.argsort([[3, 1], [4, 2]], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          1.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "fn": "np.argsort",
+      "category": "edge",
+      "expr": "np.argsort([3.0, np.nan, 1.0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          2.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.nonzero",
+      "category": "basic",
+      "expr": "np.nonzero([0, 2, 0, -3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.nonzero",
+      "category": "shape",
+      "expr": "np.nonzero([[0, 1], [2, 0]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.nonzero",
+      "category": "edge",
+      "expr": "np.nonzero([0, 0, 0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              0
+            ],
+            "data": []
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_values",
+      "category": "basic",
+      "expr": "np.sort(np.unique_values([3, 1, 2, 1, 3]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_values",
+      "category": "shape",
+      "expr": "np.sort(np.unique_values([[4, 2], [2, 1]]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0,
+          2.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_values",
+      "category": "edge",
+      "expr": "np.unique_values([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          0
+        ],
+        "data": []
+      }
+    },
+    {
+      "fn": "np.unique_counts",
+      "category": "basic",
+      "expr": "np.unique_counts([3, 1, 2, 1, 3, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              2.0,
+              1.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_counts",
+      "category": "shape",
+      "expr": "np.unique_counts([[1, 2], [2, 2]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2
+            ],
+            "data": [
+              1.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_counts",
+      "category": "edge",
+      "expr": "np.unique_counts([])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              0
+            ],
+            "data": []
+          },
+          {
+            "kind": "array",
+            "shape": [
+              0
+            ],
+            "data": []
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_inverse",
+      "category": "basic",
+      "expr": "np.unique_inverse([3, 1, 2, 1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              4
+            ],
+            "data": [
+              2.0,
+              0.0,
+              1.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_inverse",
+      "category": "shape",
+      "expr": "np.unique_inverse([[2, 1], [1, 3]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              2
+            ],
+            "data": [
+              1.0,
+              0.0,
+              0.0,
+              2.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_inverse",
+      "category": "edge",
+      "expr": "np.unique_inverse([5])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              5.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_all",
+      "category": "basic",
+      "expr": "np.unique_all([3, 1, 2, 1, 3])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              0.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              5
+            ],
+            "data": [
+              2.0,
+              0.0,
+              1.0,
+              0.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              2.0,
+              1.0,
+              2.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_all",
+      "category": "shape",
+      "expr": "np.unique_all([[2, 1], [1, 3]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              1.0,
+              0.0,
+              3.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              2
+            ],
+            "data": [
+              1.0,
+              0.0,
+              0.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              2.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.unique_all",
+      "category": "edge",
+      "expr": "np.unique_all([7])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              7.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              0.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              0.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              1
+            ],
+            "data": [
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.rfft",
+      "category": "basic",
+      "expr": "np.fft.rfft([1, 2, 3, 4])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              10.0,
+              -2.0,
+              -2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              0.0,
+              2.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.rfft",
+      "category": "shape",
+      "expr": "np.fft.rfft([0, 1, 0, -1, 0, 1, 0, -1])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              5
+            ],
+            "data": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              5
+            ],
+            "data": [
+              0.0,
+              0.0,
+              -4.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.rfft",
+      "category": "edge",
+      "expr": "np.fft.rfft([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.fft.irfft",
+      "category": "basic",
+      "expr": "np.fft.irfft(np.fft.rfft([1, 2, 3, 4]))",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.irfft",
+      "category": "shape",
+      "expr": "np.fft.irfft(np.fft.rfft([1, 2, 3, 4, 5]), 5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.irfft",
+      "category": "edge",
+      "expr": "np.fft.irfft([])",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.fft.fftfreq",
+      "category": "basic",
+      "expr": "np.fft.fftfreq(4)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          0.0,
+          0.25,
+          -0.5,
+          -0.25
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.fftfreq",
+      "category": "shape",
+      "expr": "np.fft.fftfreq(5, 0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          0.0,
+          0.4,
+          0.8,
+          -0.8,
+          -0.4
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.fftfreq",
+      "category": "edge",
+      "expr": "np.fft.fftfreq(0)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.fft.rfftfreq",
+      "category": "basic",
+      "expr": "np.fft.rfftfreq(4)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.25,
+          0.5
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.rfftfreq",
+      "category": "shape",
+      "expr": "np.fft.rfftfreq(5, 0.25)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          0.0,
+          0.8,
+          1.6
+        ]
+      }
+    },
+    {
+      "fn": "np.fft.rfftfreq",
+      "category": "edge",
+      "expr": "np.fft.rfftfreq(0)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.diff",
+      "category": "basic",
+      "expr": "np.diff([1, 2, 4, 7, 0])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          1.0,
+          2.0,
+          3.0,
+          -7.0
+        ]
+      }
+    },
+    {
+      "fn": "np.diff",
+      "category": "shape",
+      "expr": "np.diff([[1, 3, 6], [0, 5, 6]], 1, 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2,
+          2
+        ],
+        "data": [
+          2.0,
+          3.0,
+          5.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "fn": "np.diff",
+      "category": "edge",
+      "expr": "np.diff([1, 4, 9, 16], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0,
+          2.0
+        ]
+      }
+    },
+    {
+      "fn": "np.gradient",
+      "category": "basic",
+      "expr": "np.gradient([1, 2, 4, 7, 11])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          5
+        ],
+        "data": [
+          1.0,
+          1.5,
+          2.5,
+          3.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "fn": "np.gradient",
+      "category": "shape",
+      "expr": "np.gradient([[1, 2, 6], [3, 4, 5]])",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              2.0,
+              2.0,
+              -1.0,
+              2.0,
+              2.0,
+              -1.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              2,
+              3
+            ],
+            "data": [
+              1.0,
+              2.5,
+              4.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.gradient",
+      "category": "edge",
+      "expr": "np.gradient([1, 2, 4, 7], 0.5)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          2.0,
+          3.0,
+          5.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "fn": "np.polyfit",
+      "category": "basic",
+      "expr": "np.polyfit([0, 1, 2, 3], [1, 3, 5, 7], 1)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          2
+        ],
+        "data": [
+          2.0000000000000004,
+          0.9999999999999991
+        ]
+      }
+    },
+    {
+      "fn": "np.polyfit",
+      "category": "shape",
+      "expr": "np.polyfit([-2, -1, 0, 1, 2], [4, 1, 0, 1, 4], 2)",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          3
+        ],
+        "data": [
+          1.0000000000000002,
+          -1.1976514325104832e-16,
+          -4.0853567433992814e-32
+        ]
+      }
+    },
+    {
+      "fn": "np.polyfit",
+      "category": "edge",
+      "expr": "np.polyfit([], [], 1)",
+      "expect_error": true,
+      "expected": null
+    },
+    {
+      "fn": "np.histogram",
+      "category": "basic",
+      "expr": "np.histogram([1, 2, 1], 3, (0, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              0.0,
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              4
+            ],
+            "data": [
+              0.0,
+              1.0,
+              2.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.histogram",
+      "category": "shape",
+      "expr": "np.histogram([0, 1, 2, 3, 4], 4)",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              4
+            ],
+            "data": [
+              1.0,
+              1.0,
+              1.0,
+              2.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              5
+            ],
+            "data": [
+              0.0,
+              1.0,
+              2.0,
+              3.0,
+              4.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.histogram",
+      "category": "edge",
+      "expr": "np.histogram([], 3, (0, 3))",
+      "expect_error": false,
+      "expected": {
+        "kind": "tuple",
+        "items": [
+          {
+            "kind": "array",
+            "shape": [
+              3
+            ],
+            "data": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "kind": "array",
+            "shape": [
+              4
+            ],
+            "data": [
+              0.0,
+              1.0,
+              2.0,
+              3.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fn": "np.percentile",
+      "category": "basic",
+      "expr": "np.percentile([10, 20, 30, 40, 50], 50)",
+      "expect_error": false,
+      "expected": {
+        "kind": "scalar",
+        "value": 30.0
+      }
+    },
+    {
+      "fn": "np.percentile",
+      "category": "shape",
+      "expr": "np.percentile([10, 20, 30, 40, 50], [0, 25, 75, 100])",
+      "expect_error": false,
+      "expected": {
+        "kind": "array",
+        "shape": [
+          4
+        ],
+        "data": [
+          10.0,
+          20.0,
+          40.0,
+          50.0
+        ]
+      }
+    },
+    {
+      "fn": "np.percentile",
+      "category": "edge",
+      "expr": "np.percentile([], 50)",
+      "expect_error": true,
+      "expected": null
+    }
+  ]
+}

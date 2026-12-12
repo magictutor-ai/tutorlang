@@ -1,0 +1,77 @@
+# 图状态标杆课 2：二维桁架弹簧桥力学形变（`sc.state(domain.graph)` 节点坐标动态演化）
+
+md(r"""
+# 结构力学：二维桁架弹簧桥在荷载下的弹性平衡
+
+两端支座节点固定（`fixed=True`），桥面与上弦各节点通过胡克弹簧杆件相连。
+利用图邻接归约算子计算每根杆件伸长量与胡克回复力，实时观察荷载重力 $g$ 与刚度 $k$ 对桥跨中点挠度的影响。
+""")
+
+sc = scene(title="二维桁架弹簧桥形变")
+g_load = sc.input(2.2, min=0.0, max=6.0, step=0.2, ui=slider("重力荷载 g"))
+k_stiff = sc.input(42.0, min=10.0, max=90.0, step=2.0, ui=slider("杆件刚度 k"))
+
+v_bridge = sc.view(title="二维桁架桥实时形变", x=(-0.6, 5.6), y=(-1.8, 2.0))
+v_def = sc.view(title="桥面最低点挠度 y_min(t)", x=(0.0, 10.0), y=(-1.5, 0.2), x_label="t", y_label="y_min")
+
+# 下弦 6 节点（0, 5 为左右固支支座）+ 上弦 4 节点
+truss_nodes = [
+    node(at=(0.0, 0.0), fixed=True, vx=0.0, vy=0.0),
+    node(at=(1.0, 0.0), vx=0.0, vy=0.0),
+    node(at=(2.0, 0.0), vx=0.0, vy=0.0),
+    node(at=(3.0, 0.0), vx=0.0, vy=0.0),
+    node(at=(4.0, 0.0), vx=0.0, vy=0.0),
+    node(at=(5.0, 0.0), fixed=True, vx=0.0, vy=0.0),
+    node(at=(1.0, 0.9), vx=0.0, vy=0.0),
+    node(at=(2.0, 1.1), vx=0.0, vy=0.0),
+    node(at=(3.0, 1.1), vx=0.0, vy=0.0),
+    node(at=(4.0, 0.9), vx=0.0, vy=0.0),
+]
+
+truss_edges = [
+    # 下弦杆
+    edge(a=truss_nodes[0], b=truss_nodes[1]),
+    edge(a=truss_nodes[1], b=truss_nodes[2]),
+    edge(a=truss_nodes[2], b=truss_nodes[3]),
+    edge(a=truss_nodes[3], b=truss_nodes[4]),
+    edge(a=truss_nodes[4], b=truss_nodes[5]),
+    # 上弦杆
+    edge(a=truss_nodes[6], b=truss_nodes[7]),
+    edge(a=truss_nodes[7], b=truss_nodes[8]),
+    edge(a=truss_nodes[8], b=truss_nodes[9]),
+    # 腹杆与斜撑
+    edge(a=truss_nodes[0], b=truss_nodes[6]),
+    edge(a=truss_nodes[1], b=truss_nodes[6]),
+    edge(a=truss_nodes[1], b=truss_nodes[7]),
+    edge(a=truss_nodes[2], b=truss_nodes[7]),
+    edge(a=truss_nodes[2], b=truss_nodes[8]),
+    edge(a=truss_nodes[3], b=truss_nodes[8]),
+    edge(a=truss_nodes[3], b=truss_nodes[9]),
+    edge(a=truss_nodes[4], b=truss_nodes[9]),
+    edge(a=truss_nodes[5], b=truss_nodes[9]),
+]
+
+bridge = sc.state(domain.graph(nodes=truss_nodes, edges=truss_edges))
+
+def spring_truss(n):
+    fx = n.sum(lambda nb, e: k_stiff * (np.hypot(nb.x - n.x, nb.y - n.y) - e.rest_len) * (nb.x - n.x) / (np.hypot(nb.x - n.x, nb.y - n.y) + 1e-4))
+    fy = n.sum(lambda nb, e: k_stiff * (np.hypot(nb.x - n.x, nb.y - n.y) - e.rest_len) * (nb.y - n.y) / (np.hypot(nb.x - n.x, nb.y - n.y) + 1e-4))
+    free = 1.0 - n.fixed
+    return {
+        "x": free * n.vx,
+        "y": free * n.vy,
+        "vx": free * (fx - 2.6 * n.vx),
+        "vy": free * (fy - g_load - 2.6 * n.vy),
+    }
+
+sc.evolve(rule.rate(bridge, spring_truss, substeps=4), dt=0.02)
+
+y_min = bridge.measure(bridge.y, reduce="min", history=240)
+
+v_bridge.draw(
+    edges(bridge, color=bridge.y, cmap="coolwarm", range=(-0.8, 1.1), node_radius=0.14, width=2.4),
+)
+v_def.draw(
+    polyline(pts=y_min.pts, color=Color.orange, weight=Weight.bold),
+    tex(tex=rf"y_{{min}} = {round(y_min.val, 3)}", at=(7.0, -1.2), color=Color.orange),
+)

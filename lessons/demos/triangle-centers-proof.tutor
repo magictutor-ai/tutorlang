@@ -1,0 +1,68 @@
+# 平面几何教学演示：三角形欧拉线、五心与中位线性质（第一性原理纯函数几何标准库验收）
+# 拖动红色顶点 A（包括拖到 BC 共线退化态！），观察外心 O、重心 G、垂心 H 始终共线（欧拉线），
+# 以及等长杠 `/`、平行箭头 `>`、直角方框 `┐`、双道等角弧与外接/内切圆的实时联动。
+
+md("# 三角形欧拉线与中位线定理（动态几何证明）")
+
+sc = scene(title="欧拉线与中位线")
+ax, ay = sc.input(-0.8), sc.input(2.3)
+
+v = sc.view(title="拖动顶点 A（试着把 A 拖到直线 BC 上验证退化零报错）", x=(-4.8, 4.8), y=(-3.4, 3.8))
+
+# 三个顶点（直接用点句柄传给下游所有几何函数与图元！）
+B = point(at=(-2.6, -1.6), size=Size.md, fill=Color.black, label="B")
+v.draw(B)
+C = point(at=(2.8, -1.6), size=Size.md, fill=Color.black, label="C")
+v.draw(C)
+A = point(at=(ax, ay), size=Size.lg, fill=Color.red, label="A") \
+    .on_drag(vary("ax", min=-4.0, max=4.0), vary("ay", min=-2.6, max=3.2))
+v.draw(A)
+
+# 三角形三边 + 中点 M(BC)、N(AB)
+M = midpoint(B, C)
+N = midpoint(A, B)
+
+v.draw(segment(a=B, b=M, stroke=Color.slate, weight=Weight.normal, ticks=1))
+v.draw(segment(a=M, b=C, stroke=Color.slate, weight=Weight.normal, ticks=1))
+v.draw(segment(a=A, b=N, stroke=Color.slate, weight=Weight.normal, ticks=2))
+v.draw(segment(a=N, b=B, stroke=Color.slate, weight=Weight.normal, ticks=2))
+v.draw(segment(a=A, b=C, stroke=Color.slate, weight=Weight.normal, chevrons=1))
+
+# 中位线 MN 平行且等于 AC 的一半
+v.draw(segment(a=M, b=N, stroke=Color.teal, weight=Weight.bold, chevrons=1, label="中位线"))
+v.draw(point(at=M, size=Size.sm, fill=Color.teal, label="M"))
+v.draw(point(at=N, size=Size.sm, fill=Color.teal, label="N"))
+
+# 高线与 90° 自动直角方框 ┐
+D = foot(A, B, C)
+v.draw(segment(a=A, b=D, stroke=Color.blue, weight=Weight.thin, line_style=LineStyle.dashed))
+v.draw(angle(a=A, at=D, b=C, color=Color.blue))
+
+# 角平分线与双道等角弧
+I = incenter(A, B, C)
+v.draw(angle(a=B, at=A, b=I, marks=2, color=Color.orange))
+v.draw(angle(a=I, at=A, b=C, marks=2, color=Color.orange))
+
+# 外接圆与内切圆（直接传 circumcircle/incircle 返回值，三点共线返回 None 自动静默隐去！）
+v.draw(circle(spec=circumcircle(A, B, C), stroke=Color.blue, fill=Fill.none, weight=Weight.thin, opacity=0.45))
+v.draw(circle(spec=incircle(A, B, C), stroke=Color.orange, fill=Fill.none, weight=Weight.thin, opacity=0.55))
+
+# 欧拉线：外心 O、重心 G、垂心 H 三点共线！
+O = circumcenter(A, B, C)
+G = centroid(A, B, C)
+H = orthocenter(A, B, C)
+euler = line(a=O, b=H, stroke=Color.purple, weight=Weight.bold, line_style=LineStyle.dashed, label="欧拉线")
+v.draw(euler)
+O_pt = point(at=O, size=Size.md, fill=Color.blue, label="O")
+v.draw(O_pt)
+G_pt = point(at=G, size=Size.md, fill=Color.green, label="G")
+v.draw(G_pt)
+H_pt = point(at=H, size=Size.md, fill=Color.purple, label="H")
+v.draw(H_pt)
+
+md("先拖动红色顶点 A 试试！无论三角形怎么变形，外心 O、重心 G、垂心 H 始终落在紫色欧拉线上。").say().at("外心 O", [
+    spotlight(O_pt, G_pt, H_pt, euler),
+    highlight(euler),
+]).at("欧拉线", [
+    enclose(O_pt, G_pt, H_pt, label="三心共线"),
+])

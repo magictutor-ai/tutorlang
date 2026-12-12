@@ -1,0 +1,43 @@
+# 刚体标杆课 1：斜面摩擦力（有重力 ↔ 无重力切换 + 复用纯几何多视口 + 受力矢量）
+
+md(r"""
+# 牛顿力学：斜面滑块、静摩擦与动摩擦临界角
+
+调节 **重力加速度 $g$**（可在 $g = 0$ 失重态与 $g = 9.8\text{ m/s}^2$ 之间平滑切换）、**摩擦系数 $\mu$** 或拖动斜面顶角改变 **倾角 $\theta$**：
+- 当 $\tan\theta \le \mu$ 时滑块由静摩擦力稳稳拉住；
+- 当 $\tan\theta > \mu$ 时滑块沿斜面加速下滑，放大视口实时显示重力矢量 $\mathbf{G}$ 与接触合力 $\mathbf{f} + \mathbf{N}$。
+""")
+
+sc = scene(title="斜面滑块与摩擦力")
+g     = sc.input(0.0, min=0.0, max=9.8, step=0.1, ui=slider("重力 g (m/s²)"))
+mu    = sc.input(0.35, min=0.0, max=1.0, step=0.05, ui=slider("摩擦系数 μ"))
+theta = sc.input(0.45, min=0.15, max=0.95, step=0.02, ui=slider("斜面倾角 θ"))
+
+v_main = sc.view(title="斜面实验", x=(-0.5, 6.5), y=(-0.5, 4.5))
+v_zoom = sc.view(title="接触面放大", x=(0.0, 2.5), y=(0.5, 3.0))
+v_vel  = sc.view(title="滑块速率 v(t)", x=(0.0, 8.0), y=(0.0, 10.0), x_label="t (s)", y_label="v (m/s)")
+
+top   = (0.5, 0.5 + 5.0 * np.tan(theta))
+ramp  = polygon(pts=[(0.5, 0.5), (5.5, 0.5), top], fill=Color.slate, opacity=0.25)
+knob  = point(at=top, fill=Color.amber, size=Size.md).on_drag(vary("theta", min=0.15, max=0.95))
+block = body(rect(w=0.8, h=0.45), at=(1.4, 3.05), mass=2.0, friction=mu)
+
+mech = sc.state(domain.bodies([block], solids=[solid(ramp, friction=mu)]))
+sc.evolve(
+    plan.split(
+        rule.force(mech, gravity=(0.0, -g)),
+        rule.rigid_dynamics(mech, substeps=4),
+    ),
+    dt=1.0 / 60.0,
+)
+speed = mech.measure(lambda b: np.hypot(b[block].vx, b[block].vy), history=240)
+
+bx, by = mech[block].x, mech[block].y
+v_main.draw(ramp, knob, bodies(mech, fill=Color.blue, stroke=Color.white).on_drag())
+v_zoom.draw(
+    ramp,
+    bodies(mech, fill=Color.blue),
+    vector(a=(bx, by), b=(bx, by - 0.15 * 2.0 * g), color=Color.red, label="G"),
+    vector(a=(bx, by), b=(bx + 0.15 * mech[block].fx, by + 0.15 * mech[block].fy), color=Color.amber, label="f + N"),
+)
+v_vel.draw(polyline(pts=speed.pts, color=Color.blue, weight=Weight.bold))

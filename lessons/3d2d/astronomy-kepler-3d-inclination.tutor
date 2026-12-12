@@ -1,0 +1,86 @@
+# 3D+2D 跨学科示例 5（天体力学与天文学）：三维开普勒倾斜轨道与等面积定律
+
+md(r"""
+# 天文学：三维开普勒轨道倾角与面积速率守恒
+
+行星在三维空间中沿以太阳为焦点的倾斜椭圆轨道运行，与黄道面（灰色基准盘）成轨道倾角 $i$：
+- 调节轨道倾角 $i$ 与偏心率 $e$，观察左侧 3D 倾斜轨道、升交点轴线与太阳焦点位置；
+- 右侧 2D 在轨道本征平面展示**开普勒第二定律**：近日点（深蓝扇形）与远日点（浅橙扇形）在相同时间 $\Delta t$ 内扫过的面积严格相等，而近日点瞬时速率远大于远日点！
+""")
+
+sc = scene(title="三维开普勒倾斜轨道与等面积定律")
+ecc = sc.input(0.55, min=0.05, max=0.78, step=0.02, ui=slider("偏心率 e"))
+inc_deg = sc.input(32.0, min=0.0, max=70.0, step=2.0, ui=slider("轨道倾角 i (°)"))
+mean_anom = sc.input(0.0, min=0.0, max=6.283185, play=True, period=5500)
+
+v3 = sc.view(
+    title="3D 黄道面与倾斜开普勒轨道（可拖拽旋转）",
+    x=(-3.4, 2.2), y=(-2.8, 2.8), z=(-2.4, 2.4),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 轨道本征平面（等时间扇形面积对比）",
+    x=(-3.4, 2.0), y=(-2.6, 2.6),
+    axes=True,
+    x_label="x_orb",
+    y_label="y_orb",
+)
+
+# 牛顿法解开普勒方程 E - e sin(E) = M（5 步精确收敛）
+def solve_kepler(m_val, e_val):
+    ea = m_val
+    for _ in range(6):
+        ea = ea - (ea - e_val * sin(ea) - m_val) / (1.0 - e_val * cos(ea))
+    return ea
+
+a_semi = 1.9
+b_semi = a_semi * sqrt(1.0 - ecc * ecc)
+inc = inc_deg * pi / 180.0
+ci = cos(inc)
+si = sin(inc)
+
+def orb_2d(ea):
+    return (a_semi * (cos(ea) - ecc), b_semi * sin(ea))
+
+def orb_3d(ea):
+    xo = a_semi * (cos(ea) - ecc)
+    yo = b_semi * sin(ea)
+    return (xo, yo * ci, yo * si)
+
+# 3D 黄道基准盘与太阳
+v3.draw(circle(at=(0.0, 0.0, 0.0), r=2.6, normal=(0.0, 0.0, 1.0), fill=Color.slate, stroke=Color.slate, opacity=0.14))
+v3.draw(segment(a=(-2.7, 0.0, 0.0), b=(2.0, 0.0, 0.0), stroke=Color.slate, line_style=LineStyle.dashed, opacity=0.6))
+v3.draw(sphere(at=(0.0, 0.0, 0.0), r=0.24, color=Color.amber, fill=Color.amber, label="太阳"))
+
+# 3D 倾斜轨道与行星
+v3.draw(curve(fn=orb_3d, t=(0.0, 6.283185), steps=120, color=Color.blue, weight=Weight.bold))
+ea_now = solve_kepler(mean_anom, ecc)
+p3 = orb_3d(ea_now)
+p2 = orb_2d(ea_now)
+v3.draw(segment(a=(0.0, 0.0, 0.0), b=p3, stroke=Color.teal, weight=Weight.normal))
+v3.draw(sphere(at=p3, r=0.14, color=Color.blue, fill=Color.blue, label="行星"))
+
+# 2D 轨道本征平面 + 近日点/远日点等 ΔM 扫掠扇形
+v2.draw(curve(fn=orb_2d, t=(0.0, 6.283185), steps=120, color=Color.blue, weight=Weight.bold))
+
+dm = 0.55
+peri_pts = [(0.0, 0.0)]
+aphe_pts = [(0.0, 0.0)]
+for k in range(15):
+    tk = -0.5 * dm + dm * k / 14.0
+    peri_pts.append(orb_2d(solve_kepler(tk, ecc)))
+    aphe_pts.append(orb_2d(solve_kepler(pi + tk, ecc)))
+v2.draw(polygon(pts=peri_pts, fill=Color.teal, stroke=Color.teal, opacity=0.35, label="近日Δt"))
+v2.draw(polygon(pts=aphe_pts, fill=Color.orange, stroke=Color.orange, opacity=0.32, label="远日Δt"))
+
+v2.draw(point(at=(0.0, 0.0), fill=Color.amber, stroke=Color.white, size=Size.lg, label="太阳"))
+v2.draw(segment(a=(0.0, 0.0), b=p2, stroke=Color.blue, weight=Weight.normal))
+v2.draw(point(at=p2, fill=Color.blue, stroke=Color.white, size=Size.md))
+
+r_now = sqrt(p2[0] * p2[0] + p2[1] * p2[1])
+v_rel = sqrt(max(0.05, 2.0 / max(r_now, 0.15) - 1.0 / a_semi))
+v2.draw(tex(
+    tex=rf"r = {round(r_now, 2)},\; v \propto {round(v_rel, 2)}",
+    at=(-0.7, 2.2),
+    color=Color.blue,
+))

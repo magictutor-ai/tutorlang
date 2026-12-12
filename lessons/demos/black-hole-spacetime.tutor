@@ -1,0 +1,106 @@
+# 黑洞原理交互演示：史瓦西时空弯曲、事件视界与引力透镜
+# 拖动左侧光子发射点改变瞄准距 b：观察光线在 b > b_crit 时的引力透镜偏折，以及 b <= b_crit 时坠入事件视界
+
+sc = scene(title="黑洞原理：时空弯曲与引力透镜")
+v = sc.view(x=(-4.5, 4.5), y=(-4.5, 4.5), z=(-3.2, 2.2), box3d=True, xy_plane3d=True)
+
+# 状态：光子瞄准距 b（可拖拽）+ 吸积盘与光子脉冲自动播放相位 phase（打开即持续运转）
+b = sc.input(2.1)
+phase = sc.input(0.0, min=0.0, max=6.2832, play=True, period=4800)
+
+# 史瓦西半径 r_s、光子球 1.5*r_s、临界捕获瞄准距 b_crit
+rs = 0.78
+r_ph = rs * 1.5
+b_crit = 1.35
+captured = b <= b_crit
+
+# 1. 时空弯曲势阱（史瓦西时空嵌入曲面）：质量使周围时空向下凹陷
+v.draw(surface(
+    fn=lambda x, y: -2.4 / sqrt(x * x + y * y + 0.42) + 0.48,
+    x=(-4.0, 4.0),
+    y=(-4.0, 4.0),
+    steps=(52, 52),
+    color=Color.blue,
+    opacity=0.92,
+))
+
+# 2. 黑洞本体（事件视界 r_s）与光子球（1.5 r_s）
+v.draw(sphere(at=(0.0, 0.0, -0.55), r=rs, color=Color.black, fill=Color.black))
+v.draw(circle(
+    at=(0.0, 0.0, -0.55),
+    r=r_ph,
+    color=Color.orange,
+    fill=Fill.none,
+    weight=Weight.thin,
+    line_style=LineStyle.dashed,
+))
+
+# 3. 相对论吸积盘（多层立体光环，fill=Fill.none 仅绘 3D 实体光管，避免半透明圆盘糊成一团）
+disk_normal = (0.12, -0.22, 0.968)
+v.draw(circle(at=(0.0, 0.0, -0.55), r=1.48, normal=disk_normal, color=Color.orange, fill=Fill.none, weight=Weight.bold, opacity=0.95))
+v.draw(circle(at=(0.0, 0.0, -0.55), r=1.85, normal=disk_normal, color=Color.red, fill=Fill.none, weight=Weight.bold, opacity=0.88))
+v.draw(circle(at=(0.0, 0.0, -0.55), r=2.28, normal=disk_normal, color=Color.orange, fill=Fill.none, weight=Weight.normal, opacity=0.85))
+v.draw(circle(at=(0.0, 0.0, -0.55), r=2.75, normal=disk_normal, color=Color.orange, fill=Fill.none, weight=Weight.normal, opacity=0.78))
+
+# 3b. 吸积盘开普勒较差自转热点（内环角速度更快，随 phase 打开即自动公转）
+def disk_pt(radius, ang):
+    ca = cos(ang)
+    sa = sin(ang)
+    return (
+        radius * (0.9927 * ca + 0.0271 * sa),
+        radius * (0.9752 * sa),
+        -0.55 + radius * (-0.1231 * ca + 0.2184 * sa),
+    )
+
+v.draw(point(at=disk_pt(1.48, 2.0 * phase), size=Size.md, color=Color.orange))
+v.draw(point(at=disk_pt(1.48, 2.0 * phase + 3.1416), size=Size.md, color=Color.red))
+v.draw(point(at=disk_pt(1.85, phase + 1.1), size=Size.md, color=Color.red))
+v.draw(point(at=disk_pt(1.85, phase + 4.2416), size=Size.sm, color=Color.orange))
+v.draw(point(at=disk_pt(2.28, phase + 2.3), size=Size.sm, color=Color.orange))
+v.draw(point(at=disk_pt(2.75, phase + 5.1), size=Size.sm, color=Color.orange))
+
+# 4. 平直时空参考虚线（无引力时应沿直线传播）
+z_emit = -2.4 / sqrt(3.8 * 3.8 + b * b + 0.42) + 0.56
+v.draw(ray(a=(-3.8, b, z_emit), b=(-2.8, b, z_emit), color=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+
+# 5. 沿弯曲时空传播的光子测地线（数值步进模拟引力偏折 / 视界捕获）
+def trace_photon(b_val, r_s):
+    px = -3.8
+    py = b_val
+    vx = 1.0
+    vy = 0.0
+    dt = 0.14
+    pts = []
+    for _ in range(62):
+        r2 = px * px + py * py
+        r = sqrt(r2 + 0.01)
+        pz = -2.4 / sqrt(r2 + 0.42) + 0.56
+        if r > r_s * 0.92 and px < 4.2 and abs(py) < 4.3:
+            pts.append((px, py, pz))
+            # 引力透镜有效向心加速度（近似 1/r^3 广义相对论光线偏折项）
+            accel = 3.2 * r_s / (r2 * r + 0.32)
+            vx = vx - accel * px * dt
+            vy = vy - accel * py * dt
+            vlen = sqrt(vx * vx + vy * vy)
+            vx = vx / vlen
+            vy = vy / vlen
+            px = px + vx * dt
+            py = py + vy * dt
+    return pts
+
+ray_pts = trace_photon(b, rs)
+ray_color = Color.red if captured else Color.orange
+ray_label = "光线被黑洞捕获！" if captured else "引力透镜偏折光线"
+v.draw(polyline(pts=ray_pts, color=ray_color, weight=Weight.bold, label=ray_label))
+
+# 5b. 沿弯曲测地线持续飞行的光子脉冲（随 phase 周期发射）
+pulse_idx = int((phase / 6.2832) * (len(ray_pts) - 1)) if len(ray_pts) > 1 else 0
+v.draw(point(at=ray_pts[pulse_idx], size=Size.md, color=ray_color))
+
+# 6. 可拖拽光子发射源（上下拖动改变瞄准距 b）
+v.draw(point(
+    at=(-3.8, b, z_emit),
+    size=Size.lg,
+    color=Color.orange,
+    label="光子源（拖我调 b）",
+).on_drag(vary("b", min=0.45, max=3.6)))

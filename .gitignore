@@ -1,0 +1,7 @@
+.nsh/
+target/
+node_modules/
+.DS_Store
+.gradle/
+bindings/android/build/
+

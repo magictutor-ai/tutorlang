@@ -1,0 +1,13 @@
+[package]
+name = "tutorlang-tex"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tutorlang-ir = { path = "../tutorlang-ir" }
+ratex-layout.workspace = true
+ratex-parser.workspace = true
+ratex-types.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,13 @@
+{
+  "name": "@tutorlang/vue",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/TutorPlayer.ts",
+  "types": "./src/TutorPlayer.ts",
+  "dependencies": {
+    "@tutorlang/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": ">=3.3"
+  }
+}

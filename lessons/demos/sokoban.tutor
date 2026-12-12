@@ -1,0 +1,58 @@
+# 交互演示：Sokoban（迷你推箱子）
+# 纯交互教具（无旁白），演示玩家四向合法移动与推箱联动状态空间（closest + drop_transition）
+
+sc = scene(title="Dragology：推箱子（Mini Sokoban）")
+v = sc.view(x=(0, 12), y=(0, 10), axes=False)
+# 5x4 网格：(px, py) 玩家坐标，(bx, by) 箱子坐标，目标在 (4, 2)
+px, py, bx, by = sc.input(0), sc.input(1), sc.input(2), sc.input(1)
+
+won = bx == 4 and by == 2
+v.draw(text(
+    text="过关！箱子已推到绿色目标格" if won else "拖动蓝色小人把橙色箱子推到右上绿色目标格",
+    at=(6.0, 9.1),
+    fill=Color.green if won else Color.gray,
+))
+
+# 5x4 网格地板
+v.draw(rect(at=(1.5, 1.6), w=9.0, h=6.4, rx=0.25, fill=Color.white, stroke=Color.gray))
+# 绿色目标点 (4, 2)
+v.draw(rect(at=(1.5 + 4 * 1.8 + 0.15, 1.6 + 2 * 1.6 + 0.15), w=1.5, h=1.3, rx=0.2, fill=Color.green, stroke=Color.green, line_style=LineStyle.dashed))
+v.draw(text(text="目标", at=(1.5 + 4 * 1.8 + 0.9, 1.6 + 2 * 1.6 + 0.8), size=Size.sm, fill=Color.green))
+
+# 计算当前一步合法动作（含推箱，纯列表推导式）
+dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+moves_walk = [
+    {"px": px + dx, "py": py + dy, "bx": bx, "by": by}
+    for dx, dy in dirs
+    if px + dx >= 0 and px + dx < 5 and py + dy >= 0 and py + dy < 4
+    and not (px + dx == bx and py + dy == by)
+]
+moves_push = [
+    {"px": px + dx, "py": py + dy, "bx": bx + dx, "by": by + dy}
+    for dx, dy in dirs
+    if px + dx == bx and py + dy == by
+    and bx + dx >= 0 and bx + dx < 5 and by + dy >= 0 and by + dy < 4
+]
+cands = [{"px": px, "py": py, "bx": bx, "by": by}] + moves_walk + moves_push
+
+# 箱子
+crate = rect(
+    at=(1.5 + bx * 1.8 + 0.25, 1.6 + by * 1.6 + 0.22),
+    w=1.3,
+    h=1.16,
+    rx=0.18,
+    fill=Color.orange,
+    stroke=Color.orange,
+    label="箱",
+)
+v.draw(crate)
+
+# 玩家（可拖向相邻合法格）
+player = circle(
+    at=(1.5 + px * 1.8 + 0.9, 1.6 + py * 1.6 + 0.8),
+    r=0.55,
+    fill=Color.blue,
+    stroke=Color.white,
+    label="我",
+).on_drag(closest(cands).drop_transition(0.16))
+v.draw(player)

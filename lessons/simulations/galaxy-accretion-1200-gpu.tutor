@@ -1,0 +1,80 @@
+# 解锁场景 3（决定 2：1200 粒子 Metal GPU 瓦片长程万有引力 + 碰撞排斥叠加 + 实时伴星扰动）
+
+md(r"""
+# 天体物理：1200 颗星尘的 GPU 引力吸积盘与伴星潮汐扰动
+
+彻底打破过去万有引力 300 粒子的 CPU 上限：
+- 仅设引力常数 **`force.gravity(g_val)`** 与两种星尘质量 `mass` / 尺寸 `sigma`，引擎自动将 **1200 颗粒子**路由至 **Metal GPU（256 宽共享内存瓦片并行计算全对万有引力 + 短程防碰撞）**；
+- **直接拖动右侧青色伴星**贴近星系盘，实时激发潮汐旋臂与引力弹弓抛射；右侧 `points(stars, focus=...)` 实时放大追踪局部星尘密集群！
+""")
+
+sc = scene(title="GPU 万有引力多体：1200 颗星尘吸积盘与伴星潮汐扰动")
+g_val = sc.input(1.1, min=0.2, max=2.5, step=0.1, ui=slider("引力常数 G"))
+sat_x = sc.input(2.55, min=-3.2, max=3.2)
+sat_y = sc.input(0.85, min=-2.0, max=2.0)
+
+v_gal = sc.view(
+    title="1200 颗星尘 GPU 引力盘（拖动青色伴星激发潮汐旋臂）",
+    x=(-3.8, 3.8),
+    y=(-2.6, 2.6),
+    axes=False,
+)
+v_zoom = sc.view(
+    title="伴星附近潮汐流局部放大（随动追踪）",
+    x=(-1.4, 1.4),
+    y=(-1.0, 1.0),
+    axes=False,
+)
+
+core = circle(at=(0.0, 0.0), r=0.42, fill=Color.black, stroke=Color.amber, weight=Weight.bold, label="核心")
+companion = circle(
+    at=(sat_x, sat_y),
+    r=0.26,
+    fill=Color.teal,
+    stroke=Color.white,
+    weight=Weight.bold,
+    label="伴星",
+).on_drag(vary(["sat_x", "sat_y"]))
+disk_zone = circle(at=(0.0, 0.0), r=2.2, fill=Fill.none, stroke=Color.slate, line_style=LineStyle.dotted, opacity=0.25)
+
+inner_sp = species(sigma=0.055, mass=0.8, color=Color.orange, label="inner")
+outer_sp = species(sigma=0.062, mass=1.2, color=Color.blue, label="outer")
+
+stars = sc.state(
+    domain.points(
+        1200,
+        x=(-3.8, 3.8),
+        y=(-2.6, 2.6),
+        species=[inner_sp, outer_sp],
+        init_T=0.18,
+        solids=[solid(core, mass=4.5), solid(companion, mass=1.6)],
+        init=[
+            seed(disk_zone, inner_sp, phase="gas"),
+            seed(disk_zone, outer_sp, phase="gas"),
+        ],
+    ),
+)
+
+sc.evolve(
+    plan.group(
+        rule.force(stars, mie=[force.mie(inner_sp, 0.05), force.mie(outer_sp, 0.05)]),
+        rule.force(stars, grav_const=g_val),
+    ),
+    dt=1.0 / 60.0,
+)
+
+v_gal.draw(
+    disk_zone,
+    points(stars, portal_label="1200 星尘 · GPU"),
+    core,
+    companion,
+    tex(
+        tex=rf"G = {round(g_val, 1)},\; N = 1200",
+        at=(2.15, -2.25),
+        color=Color.amber,
+    ),
+)
+
+v_zoom.draw(
+    points(stars, focus=(sat_x, sat_y), radius=1.35),
+)

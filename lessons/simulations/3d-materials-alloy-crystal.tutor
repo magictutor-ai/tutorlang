@@ -1,0 +1,79 @@
+# 3D 示例 7（材料科学 / 冶金退火）：三维 Fe-Ni 二元合金相变与 3D→3D 微观晶胞视窗
+
+md(r"""
+# 材料科学：三维 Fe–Ni 二元合金退火与微观晶胞
+
+左侧 3D 宏观视口演进 256 颗铁（蓝）/ 镍（琥珀）双物种真三维分子动力学晶格，右侧通过 `v_micro.draw(points(alloy, bonds=True, focus=(fx, fy, 0.0), radius=1.05))` 零拷贝打开**可自由旋转的 3D 微观晶胞视窗**，实时放大聚焦点附近的原子配位与金属键网络：
+- 拖动左侧金色晶胞探针 $(f_x, f_y)$，在三维合金内部任意漫游局部微结构；
+- 调节退火温度 $T$ 与异种结合能 $\varepsilon_{\text{Fe-Ni}}$，对比有序超晶格、固溶体退火与高温熔融无序态。
+""")
+
+sc = scene(title="三维 Fe-Ni 二元合金退火与微观晶胞")
+temp = sc.input(0.36, min=0.10, max=2.20, step=0.05, ui=slider("退火温度 T"))
+cross = sc.input(2.8, min=0.8, max=4.2, step=0.1, ui=slider("Fe-Ni 结合能"))
+fx = sc.input(0.0, min=-1.2, max=1.2, step=0.1, ui=slider("聚焦 x"))
+fy = sc.input(0.0, min=-1.2, max=1.2, step=0.1, ui=slider("聚焦 y"))
+
+v_mat = sc.view(
+    title="三维 Fe–Ni 合金块体（拖动金色探针漫游）",
+    x=(-2.2, 2.2), y=(-2.2, 2.2), z=(-2.2, 2.2),
+    box3d=True,
+)
+v_micro = sc.view(
+    title="3D→3D 可旋转微观晶胞与成键视窗",
+    x=(-1.2, 1.2), y=(-1.2, 1.2), z=(-1.2, 1.2),
+    box3d=True,
+)
+
+fe = species(sigma=0.30, mass=1.0, color=Color.blue, label="Fe")
+ni = species(sigma=0.28, mass=1.05, color=Color.amber, label="Ni")
+
+alloy = sc.state(
+    domain.points(
+        256,
+        x=(-2.2, 2.2),
+        y=(-2.2, 2.2),
+        z=(-2.2, 2.2),
+        species=[fe, ni],
+        init_T=0.36,
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.force(
+            alloy,
+            mie=[
+                force.mie(fe, 2.0),
+                force.mie(ni, 1.9),
+                force.mie(fe, ni, cross),
+            ],
+        ),
+        rule.thermostat(alloy, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+v_mat.draw(
+    points(alloy, bonds=True),
+    point(
+        at=(fx, fy, 0.0),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.lg,
+        label="晶胞探针",
+    ).on_drag(
+        vary("fx", min=-1.2, max=1.2),
+        vary("fy", min=-1.2, max=1.2),
+    ),
+)
+
+v_micro.draw(
+    points(
+        alloy,
+        bonds=True,
+        focus=(fx, fy, 0.0),
+        radius=1.05,
+        portal_label="三维晶胞",
+    ),
+)

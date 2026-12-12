@@ -1,0 +1,61 @@
+# M2 标杆课 4：Gray–Scott 反应-扩散方程与图灵斑图相图
+
+md(r"""
+# 化学形态发生：Gray–Scott 反应–扩散与图灵斑图
+
+直接由 `sc.state(domain.grid)` + `rule.rate` 声明二维反应–扩散偏微分方程并自动编译至 GPU Compute Shader：
+
+$$\frac{\partial u}{\partial t} = D_u \nabla^2 u - u v^2 + F(1 - u), \qquad \frac{\partial v}{\partial t} = D_v \nabla^2 v + u v^2 - (F + k)v$$
+
+拖动右侧参数空间中的 **(F, k) 控制点**，探索细胞分裂、珊瑚迷宫、条纹与孤立斑点等图灵斑图相区。
+""")
+
+sc = scene(title="Gray–Scott 反应-扩散图灵斑图")
+feed = sc.input(0.037, min=0.014, max=0.072, step=0.001, ui=slider("供给率 F"))
+kill = sc.input(0.060, min=0.044, max=0.068, step=0.001, ui=slider("失活率 k"))
+
+v_rd = sc.view(title="二维化学浓度场 v(x, y)", x=(-4.0, 4.0), y=(-2.6, 2.6), axes=False)
+v_fk = sc.view(title="反应相图 (F, k) 参数控制台", x=(0.01, 0.078), y=(0.042, 0.072), axes=True, x_label="F", y_label="k")
+
+seed_obs = circle(at=(0.0, 0.0), r=0.22, fill=Fill.light, stroke=Color.amber, opacity=0.45)
+
+chem = sc.state(
+    domain.grid(
+        (160, 104),
+        x=(-4.0, 4.0),
+        y=(-2.6, 2.6),
+        edges="clamp",
+        solids=[solid(seed_obs, u=0.5, v=0.25)],
+    ),
+    u=1.0,
+    v=lambda c: np.where(np.hypot(c.x, c.y) < 0.55, 0.25 + 0.04 * c.noise(7), 0.0),
+    bounds={"u": (0.0, 1.0), "v": (0.0, 1.0)},
+)
+
+def gray_scott(s):
+    uvv = s.u * s.v * s.v
+    return {
+        "u": 0.16 * s.u.lap() - uvv + feed * (1.0 - s.u),
+        "v": 0.08 * s.v.lap() + uvv - (feed + kill) * s.v,
+    }
+
+sc.evolve(rule.rate(chem, gray_scott, substeps=8), dt=1.0)
+
+v_rd.draw(
+    heatmap(chem.v, cmap="magma", range=(0.0, 0.55)),
+    seed_obs,
+)
+
+# 经典图灵相区参考标定点与交互控制点
+v_fk.draw(
+    point(at=(0.0367, 0.0649), fill=Color.teal, size=Size.sm, opacity=0.75, label="细胞分裂"),
+    point(at=(0.0545, 0.0620), fill=Color.green, size=Size.sm, opacity=0.75, label="珊瑚迷宫"),
+    point(at=(0.0250, 0.0600), fill=Color.purple, size=Size.sm, opacity=0.75, label="脉动斑点"),
+    point(
+        at=(feed, kill),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.lg,
+        label=rf"({round(feed, 3)}, {round(kill, 3)})",
+    ).on_drag(vary("feed", min=0.014, max=0.072), vary("kill", min=0.044, max=0.068)),
+)

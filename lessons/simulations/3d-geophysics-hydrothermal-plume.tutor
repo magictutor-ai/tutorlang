@@ -1,0 +1,78 @@
+# 3D 示例 6（地球物理 / 海洋热液羽流）：三维海底上升热羽流与水平断层扫描
+
+md(r"""
+# 地球物理：三维海底热液上升羽流与水平断层
+
+模拟沿 $+z$ 竖直上升的海底热液羽流绕过三维海山丘的立体流场（`inflow=(0, 0, u_up)`，验证 6 面通用入流/出流边界条件）；右侧实时截取高度 $z$ 处的水平断层速度分布并定点测速：
+- 拖动 3D 青色断层扫描手柄改变观测高度 $z$，自下而上逐层透视羽流绕过海山的横截面变化；
+- 调节上升流速 $U_z$，观察尾迹速度剖面与定点测速读数联动变化。
+""")
+
+sc = scene(title="三维海底上升热液羽流与水平断层扫描")
+cut_z = sc.input(0.2, min=-1.8, max=1.8, step=0.1, ui=slider("断层高度 z"))
+u_up = sc.input(1.7, min=0.5, max=2.6, step=0.1, ui=slider("上升流速 U_z"))
+
+v_geo = sc.view(
+    title="三维热液上升羽流与海山（可拖拽旋转）",
+    x=(-2.4, 2.4), y=(-2.4, 2.4), z=(-2.6, 2.6),
+    box3d=True,
+)
+v_slice = sc.view(
+    title="水平断层切片（z = 扫描高度）",
+    x=(-2.4, 2.4), y=(-2.4, 2.4),
+    axes=True,
+    x_label="x",
+    y_label="y",
+)
+
+seamount = sphere(
+    at=(0.0, 0.0, -0.7),
+    r=0.82,
+    fill=Color.slate,
+    opacity=0.82,
+    label="海山",
+)
+
+plume = sc.state(
+    domain.grid((20, 20, 24), x=(-2.4, 2.4), y=(-2.4, 2.4), z=(-2.6, 2.6), edges="clamp"),
+    vel=(0.0, 0.0, 1.7),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_3d(
+        plume,
+        nu=0.015,
+        iters=24,
+        boundaries=[inlet("zmin", velocity=(0.0, 0.0, u_up)), no_slip(seamount)],
+    ),
+    dt=0.025,
+)
+
+spd_top = plume.measure("speed", at=(0.0, 0.0, 1.2))
+
+v_geo.draw(
+    seamount,
+    plane(
+        pts=[(-2.2, -2.2, cut_z), (2.2, -2.2, cut_z), (-2.2, 2.2, cut_z)],
+        fill=Color.teal,
+        opacity=0.14,
+    ),
+    point(
+        at=(2.1, -2.1, cut_z),
+        fill=Color.teal,
+        stroke=Color.white,
+        size=Size.md,
+        label=rf"z = {round(cut_z, 1)}",
+    ).on_drag(vary("cut_z", min=-1.8, max=1.8)),
+    streamlines(plume, count=42, cmap="thermal"),
+)
+
+v_slice.draw(
+    heatmap(plume.speed, slice=("z", cut_z), cmap="thermal", portal_label="水平断层"),
+    tex(
+        tex=rf"z = {round(cut_z, 1)},\; |v_{{\text{{顶}}}}| = {round(spd_top.val, 2)}",
+        at=(0.0, 2.05),
+        color=Color.teal,
+    ),
+)

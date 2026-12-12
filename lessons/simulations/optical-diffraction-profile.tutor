@@ -1,0 +1,73 @@
+# M1 定量标杆课 3：双缝衍射波场与右屏光强剖面 I(y)（`domain.grid` + `rule.step` + `.measure`）
+
+md(r"""
+# 波动光学：双缝干涉与右屏光强分布 I(y)
+
+拖动左侧 **缝隙间距控制点** 改变狭缝宽度与位置，观察右屏通过 `wave.measure("u*u", on=screen, reduce="profile", ema=0.04, swap_xy=True)` 实时积分出的时间平均光强分布曲线 $I(y)$。
+""")
+
+sc = scene(title="双缝干涉与右屏光强剖面")
+slit_gap = sc.input(0.85, min=0.45, max=1.65, step=0.05, ui=slider("双缝半间距 d"))
+
+v_opt = sc.view(title="二维波场传播与双缝挡板", x=(-5.0, 5.0), y=(-3.0, 3.0), axes=True)
+v_scr = sc.view(title="右屏时间平均光强分布 I(y)", x=(0.0, 0.65), y=(-3.0, 3.0), axes=True, x_label="I(y)", y_label="y")
+
+# 保持单缝宽度恒定为 0.42，拖动 slit_gap 纯粹改变双缝中心半间距 d
+slit_half_w = 0.21
+top_h = 3.0 - (slit_gap + slit_half_w)
+top_y = 0.5 * (3.0 + slit_gap + slit_half_w)
+mid_h = 2.0 * (slit_gap - slit_half_w)
+
+top_wall = rect(at=(-1.2, top_y), w=0.22, h=top_h, fill=Color.slate, stroke=Color.white)
+mid_wall = rect(at=(-1.2, 0.0), w=0.22, h=mid_h, fill=Color.slate, stroke=Color.white)
+bot_wall = rect(at=(-1.2, -top_y), w=0.22, h=top_h, fill=Color.slate, stroke=Color.white)
+
+handle = point(at=(-1.2, slit_gap), fill=Color.amber, stroke=Color.white, size=Size.md, label="调缝距") \
+    .on_drag(vary("slit_gap", min=0.45, max=1.65))
+
+screen = segment(a=(4.2, -2.7), b=(4.2, 2.7), stroke=Color.amber, weight=Weight.bold, line_style=LineStyle.dashed, label="探测屏")
+
+wave = sc.state(
+    domain.grid(
+        (180, 108),
+        x=(-5.0, 5.0),
+        y=(-3.0, 3.0),
+        solids=[
+            solid(top_wall, u=0.0, up=0.0),
+            solid(mid_wall, u=0.0, up=0.0),
+            solid(bot_wall, u=0.0, up=0.0),
+        ],
+    ),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def double_slit_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.002 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.18 * (10.0 / 180.0) ** 2 * s.u.lap()) / (1.0 + damp)
+    is_src = (s.i >= 16.0) * (s.i <= 17.0) * (s.j >= 10.0) * (s.j <= s.ny - 11.0)
+    drive = 1.15 * np.sin(2.0 * pi * 2.2 * s.t)
+    return {
+        "u": np.where(is_src > 0.5, drive, un),
+        "up": s.u,
+    }
+
+sc.evolve(rule.step(wave, double_slit_step, substeps=4), dt=0.014)
+
+intensity = wave.measure("u*u", on=screen, reduce="profile", samples=96, ema=0.04, swap_xy=True)
+
+v_opt.draw(
+    heatmap(wave.u, cmap="coolwarm", range=(-0.68, 0.68)),
+    top_wall,
+    mid_wall,
+    bot_wall,
+    handle,
+    screen,
+)
+v_scr.draw(
+    polyline(pts=intensity.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"I_{{\max}} = {round(intensity.val, 3)}", at=(0.42, 2.45), color=Color.amber),
+)

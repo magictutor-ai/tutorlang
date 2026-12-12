@@ -1,0 +1,24 @@
+# 交互演示：Interactive Directed Graph（可拖节点有向图）
+# 纯交互教具（无旁白），演示多节点 2D vary 自由布局与有向边箭头实时重连
+
+sc = scene(title="Dragology：可拖有向图（Directed Graph）")
+v = sc.view(x=(0, 14), y=(0, 9), axes=False)
+ax, ay, bx, by, cx, cy, dx, dy = sc.input(2.6), sc.input(5.8), sc.input(7.0), sc.input(7.0), sc.input(11.2), sc.input(5.2), sc.input(7.0), sc.input(2.2)
+
+v.draw(text(text="自由拖动任意图节点 A / B / C / D，有向边实时跟随重连", at=(7.0, 8.3), fill=Color.gray))
+
+# 有向边（自动指向目标节点中心附近）
+v.draw(vector(a=(ax, ay), b=(bx, by), stroke=Color.gray))
+v.draw(vector(a=(bx, by), b=(cx, cy), stroke=Color.gray))
+v.draw(vector(a=(ax, ay), b=(dx, dy), stroke=Color.gray))
+v.draw(vector(a=(dx, dy), b=(cx, cy), stroke=Color.gray))
+v.draw(vector(a=(dx, dy), b=(bx, by), stroke=Color.blue, line_style=LineStyle.dashed))
+
+na = circle(at=(ax, ay), r=0.56, fill=Color.blue, stroke=Color.white, label="A").on_drag(vary(["ax", "ay"], min=0.8, max=13.2))
+v.draw(na)
+nb = circle(at=(bx, by), r=0.56, fill=Color.green, stroke=Color.white, label="B").on_drag(vary(["bx", "by"], min=0.8, max=13.2))
+v.draw(nb)
+nc = circle(at=(cx, cy), r=0.56, fill=Color.purple, stroke=Color.white, label="C").on_drag(vary(["cx", "cy"], min=0.8, max=13.2))
+v.draw(nc)
+nd = circle(at=(dx, dy), r=0.56, fill=Color.orange, stroke=Color.white, label="D").on_drag(vary(["dx", "dy"], min=0.8, max=13.2))
+v.draw(nd)

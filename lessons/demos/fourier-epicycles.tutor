@@ -1,0 +1,90 @@
+# 数学教学案例：傅里叶级数与本轮（Epicycles）旋转叠加
+# 左图展示 N 阶奇次谐波圆周旋转合成，右图实时绘制方波逼近曲线与吉布斯过冲现象
+# 拖动右侧「谐波阶数 N」或「振幅 A」控制点，同时观察 60fps 旋转叠加与波形实时收敛
+
+md("# 傅里叶级数：本轮叠加与方波逼近")
+
+sc = scene(title="傅里叶本轮与频域合成")
+n_terms, amp = sc.input(5.0), sc.input(1.15)
+phase = sc.input(0.0, min=0.0, max=6.283185, play=True, period=5200)
+
+v_epi = sc.view(title="本轮旋转矢量链", x=(-2.6, 2.6), y=(-2.4, 2.4), axes=True, grid=Grid.cartesian)
+v_wave = sc.view(title="方波逼近与谐波分解", x=(0.0, 6.2832), y=(-2.4, 2.4), axes=True, grid=Grid.cartesian)
+
+# 1. 左画板：本轮圆周 + 旋转矢量臂 + 末端合成点
+def epi_chain(n_t, a, ph):
+    n_int = int(n_t + 0.5)
+    cx = 0.0
+    cy = 0.0
+    pts = [(0.0, 0.0)]
+    rads = []
+    for i in range(n_int):
+        k = 2 * i + 1
+        r_k = a * 1.2732395 / k
+        rads.append(r_k)
+        cx = cx + r_k * cos(k * ph)
+        cy = cy + r_k * sin(k * ph)
+        pts.append((cx, cy))
+    return (pts, rads)
+
+epi_data = epi_chain(n_terms, amp, phase)
+epi_pts = epi_data[0]
+epi_rads = epi_data[1]
+for i in range(len(epi_rads)):
+    c0 = epi_pts[i]
+    c1 = epi_pts[i + 1]
+    col = Color.blue if i == 0 else (Color.teal if i == 1 else (Color.purple if i == 2 else Color.slate))
+    v_epi.draw(circle(at=c0, r=epi_rads[i], stroke=col, fill=Fill.none, weight=Weight.thin, opacity=0.55))
+    v_epi.draw(segment(a=c0, b=c1, stroke=col, weight=Weight.normal if i < 2 else Weight.thin))
+
+tip = epi_pts[len(epi_pts) - 1]
+v_epi.draw(segment(a=tip, b=(2.6, tip[1]), stroke=Color.red, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.7))
+v_epi.draw(point(at=tip, fill=Color.red, size=Size.lg, label="合成末端"))
+
+# 左画板振幅拖拽手柄（控制方波幅值 A）
+v_epi.draw(point(at=(-2.0, amp), fill=Color.orange, size=Size.lg, label="振幅 A") \
+    .on_drag(vary("amp", min=0.45, max=1.65)))
+
+# 2. 右画板：理想参考方波（命中 dep_cache）+ 基波分量 + N 阶傅里叶合成波形
+k_list_w = [2 * i + 1 for i in range(int(n_terms + 0.5))]
+ref_sq = [(0.0, 0.0), (0.01, amp), (3.13, amp), (3.15, -amp), (6.27, -amp), (6.2832, 0.0)]
+v_wave.draw(polyline(pts=ref_sq, stroke=Color.slate, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.65, label="目标方波"))
+
+# 基波分量（k=1）
+v_wave.draw(plot(
+    fn=lambda x: amp * 1.2732395 * sin(x),
+    x=(0.0, 6.2832),
+    steps=96,
+    color=Color.teal,
+    weight=Weight.thin,
+    opacity=0.45,
+    label="基波 k=1",
+))
+
+# N 阶傅里叶合成波形（高密度 140 点采样）
+def fourier_sum(x, ks, a):
+    s = 0.0
+    for k in ks:
+        s = s + (a * 1.2732395 / k) * sin(k * x)
+    return s
+
+v_wave.draw(plot(
+    fn=lambda x: fourier_sum(x, k_list_w, amp),
+    x=(0.0, 6.2832),
+    steps=140,
+    color=Color.blue,
+    weight=Weight.bold,
+    label="N 阶合成",
+))
+
+# 实时同步相位扫描线与当前采样点
+cur_y = fourier_sum(phase, k_list_w, amp)
+v_wave.draw(segment(a=(phase, -2.4), b=(phase, 2.4), stroke=Color.red, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.5))
+v_wave.draw(segment(a=(0.0, cur_y), b=(phase, cur_y), stroke=Color.red, weight=Weight.thin, line_style=LineStyle.dotted, opacity=0.65))
+v_wave.draw(point(at=(phase, cur_y), fill=Color.red, size=Size.lg, label="当前相位"))
+
+# 右画板底部谐波阶数滑轨（拖动调节 N = 1..9）
+v_wave.draw(segment(a=(0.7, -2.0), b=(5.5, -2.0), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+n_handle_x = 0.7 + (n_terms - 1.0) / 8.0 * 4.8
+v_wave.draw(point(at=(n_handle_x, -2.0), fill=Color.purple, size=Size.lg, label="阶数 N") \
+    .on_drag(vary("n_terms", min=1.0, max=9.0)))

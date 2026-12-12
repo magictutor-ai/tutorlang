@@ -1,0 +1,40 @@
+# 3D 曲面与多面体演示（Surface, Mesh, Line & Ray in 3D）
+# 演示 surface(fn, ...)、mesh(vertices, faces, ...)、3D line / ray 与 4-Pass Depth Peeling 透明合成
+
+sc = scene(title="3D 曲面、多面体与空间射线演示")
+v = sc.view(x=(-4, 4), y=(-4, 4), z=(-3.5, 3.5), box3d=True, xy_plane3d=True)
+k = sc.input(1.0)
+
+# 1. 显式曲面：双曲抛物面（马鞍面）z = k * (x^2 - y^2) * 0.18
+v.draw(surface(
+    fn=lambda x, y: k * (x * x - y * y) * 0.18,
+    x=(-3.0, 3.0),
+    y=(-3.0, 3.0),
+    steps=(24, 24),
+    color=Color.blue,
+    label="马鞍面",
+))
+
+# 2. 通用多面体 Mesh：正八面体悬浮于上方
+r = 1.05
+cz = 1.9
+oct_verts = [
+    (r, 0.0, cz),
+    (-r, 0.0, cz),
+    (0.0, r, cz),
+    (0.0, -r, cz),
+    (0.0, 0.0, cz + r),
+    (0.0, 0.0, cz - r),
+]
+oct_faces = [
+    [0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4],
+    [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5],
+]
+v.draw(mesh(pts=oct_verts, faces=oct_faces, color=Color.orange, stroke=Color.slate, weight=Weight.thin, label="正八面体"))
+
+# 3. 3D 无限直线与射线（自动裁剪到 box3d）
+v.draw(line(a=(-2.0, -2.0, -1.0), b=(2.0, 2.0, 1.5), color=Color.purple, line_style=LineStyle.dashed, label="空间直线"))
+v.draw(ray(a=(0.0, 0.0, cz), b=(1.0, -0.8, 0.4), color=Color.red, weight=Weight.bold, label="空间射线"))
+
+# 4. 可拖拽曲率控制点（上下/左右拖动改变马鞍面曲率 k）
+v.draw(point(at=(k * 1.8, 0.0, k * 0.6), size=Size.lg, color=Color.green, label="曲率 k").on_drag(vary("k", min=-1.6, max=1.6)))

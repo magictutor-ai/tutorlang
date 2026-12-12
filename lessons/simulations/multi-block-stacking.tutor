@@ -1,0 +1,50 @@
+# 刚体标杆课 3：多块积木摩擦堆叠与碰撞倾覆（Rapier2D 多体接触约束 + 拖拽交互）
+
+md(r"""
+# 刚体接触与静摩擦堆叠：积木高塔稳定性
+
+5 块刚体积木在重力与静摩擦约束下垂直叠放于刚性桌面。
+- 直接用鼠标拖拽任意一块积木（或拖动右侧冲击球）考验堆叠稳定性；
+- 调节摩擦系数 $\mu$ 观察低摩擦下的滑移失稳与高摩擦下的稳固支撑。
+""")
+
+sc = scene(title="多块积木摩擦堆叠")
+g  = sc.input(9.8, min=0.0, max=15.0, step=0.2, ui=slider("重力 g (m/s²)"))
+mu = sc.input(0.65, min=0.0, max=1.0, step=0.05, ui=slider("摩擦系数 μ"))
+
+v_tower = sc.view(title="积木高塔（可直接拖拽任意刚体）", x=(-3.5, 3.5), y=(-0.5, 5.5))
+v_top   = sc.view(title="顶块高度 y(t)", x=(0.0, 8.0), y=(0.0, 5.0), x_label="t (s)", y_label="y (m)")
+
+floor = rect(at=(0.0, -0.2), w=7.0, h=0.4, fill=Color.slate, opacity=0.4)
+
+b1 = body(rect(w=1.6, h=0.55), at=(0.0, 0.28), mass=2.5, friction=mu, fill=Color.blue)
+b2 = body(rect(w=1.4, h=0.55), at=(0.04, 0.84), mass=2.0, friction=mu, fill=Color.teal)
+b3 = body(rect(w=1.2, h=0.55), at=(-0.03, 1.40), mass=1.6, friction=mu, fill=Color.amber)
+b4 = body(rect(w=1.0, h=0.55), at=(0.02, 1.96), mass=1.3, friction=mu, fill=Color.orange)
+b5 = body(rect(w=0.8, h=0.55), at=(0.0, 2.52), mass=1.0, friction=mu, fill=Color.red)
+ball = body(circle(r=0.35), at=(-2.4, 2.2), mass=1.8, friction=mu, restitution=0.35, fill=Color.purple)
+
+mech = sc.state(
+    domain.bodies(
+        [b1, b2, b3, b4, b5, ball],
+        solids=[solid(floor, friction=mu)],
+    ),
+)
+sc.evolve(
+    plan.split(
+        rule.force(mech, gravity=(0.0, -g)),
+        rule.rigid_dynamics(mech, substeps=4),
+    ),
+    dt=1.0 / 60.0,
+)
+
+top_y = mech.measure(lambda b: b[b5].y, history=240)
+
+v_tower.draw(
+    floor,
+    bodies(mech, stroke=Color.white).on_drag(),
+)
+v_top.draw(
+    polyline(pts=top_y.pts, color=Color.red, weight=Weight.bold),
+    tex(tex=rf"y_{{top}} = {round(mech[b5].y, 2)}\text{{ m}}", at=(5.5, 4.2), color=Color.red),
+)

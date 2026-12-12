@@ -1,0 +1,117 @@
+# 颗粒物质（`domain.points` + `rule.rate` + Hertz 法向接触 + 库仑切向摩擦）：沙堆休止角与雪崩
+
+md(r"""
+# 颗粒物理：Hertz-Mindlin 接触力、切向摩擦与沙堆休止角
+
+本课用 **15 行颗粒力学第一性原理公式** 在 `rule.rate(sand, sand_rate)` 上直接驱动离散元（DEM）沙粒堆积：
+- **法向弹性排斥 + 黏性阻尼**：当相邻沙粒接触（$\delta = \sigma_{ij} - r > 0$）时产生 $F_n = \max(0, k_n \delta^{3/2} - \gamma_n v_n)$；
+- **切向库仑摩擦**：沿切向相对速度施加受 $\mu F_n$ 钳位的干摩擦阻力 $F_t = -\min(\mu F_n, \gamma_t |v_t|)\, \hat{\mathbf{t}}$；
+- **重力堆积与休止角涌现**：拖动摩擦系数滑块 $\mu$，观察沙粒在重力下倾泻、摩擦锁定并自然形成稳定沙堆休止角！
+""")
+
+sc = scene(title="颗粒沙堆与库仑摩擦休止角（可编程 DEM 粒子）")
+mu_s = sc.input(0.65, min=0.05, max=1.2, step=0.05, ui=slider("静/动摩擦系数 μ"))
+grav = sc.input(6.5, min=2.0, max=12.0, step=0.5, ui=slider("重力加速度 g"))
+
+v_pile = sc.view(
+    title="2D 颗粒漏斗与沙堆堆积",
+    x=(-3.2, 3.2), y=(-2.2, 2.8),
+    axes=True, bg=rgb(10, 12, 18),
+)
+v_stat = sc.view(
+    title="沙堆中心堆高与动能弛豫",
+    x=(0.0, 20.0), y=(-2.2, 2.6),
+    axes=True, x_label="时间 t", y_label="中心峰高 y_max",
+)
+
+grain = species(sigma=0.22, mass=1.0, color=Color.amber, label="Sand")
+hopper_zone = rect(at=(0.0, 1.35), w=1.5, h=1.8, opacity=0.0)
+left_chute = segment(a=(-2.2, 0.8), b=(-0.55, -0.1), color=Color.slate, weight=Weight.bold)
+right_chute = segment(a=(2.2, 0.8), b=(0.55, -0.1), color=Color.slate, weight=Weight.bold)
+
+sand = sc.state(
+    domain.points(
+        120,
+        x=(-3.2, 3.2),
+        y=(-2.2, 2.8),
+        species=[grain],
+        init_T=0.05,
+        init=[seed(hopper_zone, grain, phase="liquid")],
+        solids=[left_chute, right_chute],
+        restitution=0.22,
+    ),
+)
+
+def sand_rate(i):
+    # Hertz-Mindlin 法向弹性排斥 + 法向阻尼 + 切向库仑摩擦（x 分量与 y 分量分别归约）
+    fx_c = i.neighbors(0.25).sum(lambda j: (
+        np.where(
+            (0.5 * (i.sigma + j.sigma) - j.dist) > 0.0,
+            (
+                np.maximum(
+                    0.0,
+                    260.0 * np.maximum(0.0, 0.5 * (i.sigma + j.sigma) - j.dist)
+                    - 10.0 * ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                ) * (-j.dx / (j.dist + 1e-6))
+                - np.minimum(
+                    mu_s * np.maximum(0.0, 260.0 * np.maximum(0.0, 0.5 * (i.sigma + j.sigma) - j.dist)),
+                    16.0 * abs(
+                        (-j.dvx)
+                        - ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                          * (-j.dx / (j.dist + 1e-6))
+                    )
+                ) * np.sign(
+                    (-j.dvx)
+                    - ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                      * (-j.dx / (j.dist + 1e-6))
+                )
+            ),
+            0.0,
+        )
+    ))
+    fy_c = i.neighbors(0.25).sum(lambda j: (
+        np.where(
+            (0.5 * (i.sigma + j.sigma) - j.dist) > 0.0,
+            (
+                np.maximum(
+                    0.0,
+                    260.0 * np.maximum(0.0, 0.5 * (i.sigma + j.sigma) - j.dist)
+                    - 10.0 * ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                ) * (-j.dy / (j.dist + 1e-6))
+                - np.minimum(
+                    mu_s * np.maximum(0.0, 260.0 * np.maximum(0.0, 0.5 * (i.sigma + j.sigma) - j.dist)),
+                    16.0 * abs(
+                        (-j.dvy)
+                        - ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                          * (-j.dy / (j.dist + 1e-6))
+                    )
+                ) * np.sign(
+                    (-j.dvy)
+                    - ((-j.dvx) * (-j.dx / (j.dist + 1e-6)) + (-j.dvy) * (-j.dy / (j.dist + 1e-6)))
+                      * (-j.dy / (j.dist + 1e-6))
+                )
+            ),
+            0.0,
+        )
+    ))
+    return {
+        "vx": fx_c / i.mass - 0.45 * i.vx,
+        "vy": fy_c / i.mass - grav - 0.45 * i.vy,
+    }
+
+sc.evolve(rule.rate(sand, sand_rate, substeps=4), dt=0.018)
+
+center_band = rect(at=(0.0, 0.0), w=1.4, h=5.0, opacity=0.0)
+pile_h = sand.measure("y", on=center_band, reduce="max", history=160)
+
+v_pile.draw(
+    center_band,
+    left_chute,
+    right_chute,
+    points(sand),
+)
+
+v_stat.draw(
+    polyline(pts=pile_h.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"y_{{\text{{peak}}}} = {round(pile_h.val, 2)}", at=(12.0, 2.0), color=Color.amber),
+)

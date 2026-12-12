@@ -1,0 +1,100 @@
+# 3D 示例 3（几何与波动光学）：三维凸透镜折射波面聚焦与焦斑光强剖面
+
+md(r"""
+# 波动光学：三维凸透镜波前弯曲与焦斑聚焦
+
+左侧准直平面波穿过折射率为 $n$ 的双凸透镜区域（`regions=[region(lens, inv_n2=1.0 / (n_idx * n_idx))]`），透镜内部相速度降至 $v = c/n$，波前向中心会聚并在右侧焦平面形成尖锐主极大：
+- 拖动焦平面探测屏控制点 `scr_x` 沿光轴前后移动，寻找焦点处最高峰光强 $I_{\max}$；
+- 调节折射率 $n$ 观察焦距随折射率增大而缩短的波动光学规律。
+""")
+
+sc = scene(title="三维凸透镜波前聚焦与光强剖面")
+n_idx = sc.input(1.70, min=1.10, max=2.25, step=0.05, ui=slider("透镜折射率 n"))
+scr_x = sc.input(2.3, min=0.8, max=4.2, step=0.1, ui=slider("探测屏位置 x"))
+
+v_opt = sc.view(
+    title="三维实时折射波面与双凸透镜（可拖拽旋转）",
+    x=(-5.0, 5.0), y=(-3.0, 3.0), z=(-1.5, 1.5),
+    box3d=True,
+)
+v_scr = sc.view(
+    title="探测屏时间平均光强分布 I(y)",
+    x=(0.0, 1.1), y=(-3.0, 3.0),
+    axes=True,
+    x_label="I(y)",
+    y_label="y",
+)
+
+# 构造平滑双凸透镜多边形轮廓
+lens_pts = []
+for i in range(17):
+    t = -1.0 + 2.0 * i / 16.0
+    y = 2.1 * t
+    x = -0.85 + 0.58 * (1.0 - t * t)
+    lens_pts.append((x, y, 0.0))
+for i in range(17):
+    t = 1.0 - 2.0 * i / 16.0
+    y = 2.1 * t
+    x = -0.85 - 0.58 * (1.0 - t * t)
+    lens_pts.append((x, y, 0.0))
+
+lens = polygon(
+    pts=lens_pts,
+    fill=Color.teal,
+    stroke=Color.teal,
+    opacity=0.28,
+    label=rf"n = {round(n_idx, 2)}",
+)
+
+screen = box(
+    at=(scr_x, 0.0, 0.0),
+    size=(0.08, 5.2, 0.85),
+    fill=Color.amber,
+    opacity=0.22,
+)
+
+wave = sc.state(
+    domain.grid(
+        (140, 88),
+        x=(-5.0, 5.0),
+        y=(-3.0, 3.0),
+        regions=[region(lens, inv_n2=1.0 / (n_idx * n_idx))],
+    ),
+    u=0.0,
+    up=0.0,
+    inv_n2=1.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def lens_wave_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.001 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.19 * s.inv_n2 * s.u.lap()) / (1.0 + damp)
+    is_src = (s.i >= 14.0) * (s.i <= 15.0) * (s.j >= 8.0) * (s.j <= s.ny - 9.0)
+    drive = 1.15 * np.sin(2.0 * pi * 2.5 * s.t)
+    return {
+        "u": np.where(is_src > 0.5, drive, un),
+        "up": s.u,
+    }
+
+sc.evolve(rule.step(wave, lens_wave_step, substeps=4), dt=0.014)
+
+focus = wave.measure("u*u", on=screen, reduce="profile", samples=96, ema=0.04, swap_xy=True)
+
+v_opt.draw(
+    surface(wave.u, scale=0.85, cmap="coolwarm", range=(-0.68, 0.68)),
+    lens,
+    screen,
+    point(
+        at=(scr_x, 2.6, 0.55),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.md,
+        label="移探测屏",
+    ).on_drag(vary("scr_x", min=0.8, max=4.2)),
+)
+v_scr.draw(
+    polyline(pts=focus.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"I_{{\max}} = {round(focus.val, 3)},\; x = {round(scr_x, 1)}", at=(0.58, 2.45), color=Color.amber),
+)

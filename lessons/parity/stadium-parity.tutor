@@ -1,0 +1,13 @@
+md("# 跑道形对齐测试")
+sc = scene()
+v = sc.view(title="跑道形对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+# 跑道形由上下两条平行线段 + 左右两个半圆组成
+r = 1.4
+L = 2.6
+v.draw(segment(a=(-L, r), b=(L, r), stroke=Color.blue, weight=Weight.bold))
+v.draw(segment(a=(-L, -r), b=(L, -r), stroke=Color.blue, weight=Weight.bold))
+v.draw(arc(at=(L, 0), r=r, start=-90, end=90, stroke=Color.blue, weight=Weight.bold))
+v.draw(arc(at=(-L, 0), r=r, start=90, end=270, stroke=Color.blue, weight=Weight.bold))
+v.draw(rect(at=(-L, -r), w=2 * L, h=2 * r, stroke=Color.blue, fill=Color.blue, opacity=0.12))
+v.draw(text(text="Stadium 跑道形", at=(0, 0), color=Color.blue, size=Size.md))

@@ -1,0 +1,81 @@
+# M1 定量标杆课 1：神经元动作电位（Hodgkin-Huxley f64 RK45 + 拓扑端口电路 + 实时相平面）
+
+md(r"""
+# 神经元的电脉冲：Hodgkin–Huxley 动作电位
+
+拖动下方 **注入电流 $I_{\text{ext}}$** 滑块跨越阈值（约 $6.5\,\mu\text{A/cm}^2$），观察左图等效电路、中图膜电位示波器 $V(t)$ 与右图相平面 $(V, n)$ 极限环的定量耦合。
+""")
+
+sc = scene(title="Hodgkin-Huxley 神经元动作电位实验室")
+i_ext = sc.input(11.0, min=0.0, max=25.0, step=0.5, ui=slider("注入电流 I_ext", unit="μA"))
+cx = sc.input(-1.6)
+
+v_ckt = sc.view(title="细胞膜等效电路（拖动电容模块观察拓扑连线跟随）", x=(-4.2, 4.2), y=(-2.4, 2.4), axes=False)
+v_trace = sc.view(title="动作电位示波器 V(t) [mV]", x=(0, 40), y=(-90, 55), axes=True, x_label="t (ms)", y_label="V (mV)")
+v_phase = sc.view(title="相平面极限环 (V, n)", x=(-90, 55), y=(0.0, 1.0), axes=True, x_label="V (mV)", y_label="K⁺ 门控 n")
+
+def exprel_safe(u):
+    # u / (1 - exp(-u)) 在 |u| < 1e-3 处用 1 + u/2 + u^2/12 光滑衔接（误差 < 1.4e-15，匹配 f64 RK45 并规避严格急求值 0/0）
+    u_nz = np.where(np.abs(u) < 1e-3, 1.0, u)
+    return np.where(np.abs(u) < 1e-3, 1.0 + 0.5 * u + (u * u) / 12.0, u / (1.0 - np.exp(-u_nz)))
+
+hh = sc.state(
+    domain.scalar(),
+    V=-65.0,
+    m=0.052932,
+    h=0.59612,
+    n=0.317677,
+    bounds={"V": (-120.0, 90.0), "m": (0.0, 1.0), "h": (0.0, 1.0), "n": (0.0, 1.0)},
+)
+
+def hh_rate(s):
+    alpha_m = exprel_safe((s.V + 40.0) / 10.0)
+    beta_m = 4.0 * np.exp(-(s.V + 65.0) / 18.0)
+    alpha_h = 0.07 * np.exp(-(s.V + 65.0) / 20.0)
+    beta_h = 1.0 / (1.0 + np.exp(-(s.V + 35.0) / 10.0))
+    alpha_n = 0.1 * exprel_safe((s.V + 55.0) / 10.0)
+    beta_n = 0.125 * np.exp(-(s.V + 65.0) / 80.0)
+    i_na = 120.0 * (s.m ** 3) * s.h * (s.V - 50.0)
+    i_k = 36.0 * (s.n ** 4) * (s.V + 77.0)
+    i_l = 0.3 * (s.V + 54.387)
+    return {
+        "V": (i_ext - i_na - i_k - i_l) / 1.0,
+        "m": alpha_m * (1.0 - s.m) - beta_m * s.m,
+        "h": alpha_h * (1.0 - s.h) - beta_h * s.h,
+        "n": alpha_n * (1.0 - s.n) - beta_n * s.n,
+    }
+
+sc.evolve(rule.rate(hh, hh_rate, integrator="rk45"), dt=0.3)
+
+v_sig = hh.measure(hh.V, history=400)
+vn_ph = hh.measure(hh.n, vs=hh.V, history=400)
+
+# 左图：细胞膜并联等效电路（拓扑端口自动随节点拖动跟随）
+cap = rect(at=(cx, 0.0), w=1.25, h=0.95, fill=Color.blue, opacity=0.22, stroke=Color.blue, label="C_m") \
+    .on_drag(vary("cx", min=-3.2, max=-0.6))
+na_ch = circle(at=(0.5, 0.0), r=0.52, fill=Color.amber, opacity=0.30, stroke=Color.amber, label="Na⁺")
+k_ch = circle(at=(2.4, 0.0), r=0.52, fill=Color.teal, opacity=0.30, stroke=Color.teal, label="K⁺")
+
+v_ckt.draw(
+    cap,
+    na_ch,
+    k_ch,
+    segment(a=(cap, "top"), b=(na_ch, "top"), color=Color.slate, weight=Weight.bold),
+    segment(a=(na_ch, "top"), b=(k_ch, "top"), color=Color.slate, weight=Weight.bold),
+    segment(a=(cap, "bottom"), b=(na_ch, "bottom"), color=Color.slate, weight=Weight.bold),
+    segment(a=(na_ch, "bottom"), b=(k_ch, "bottom"), color=Color.slate, weight=Weight.bold),
+    tex(tex=rf"V_m = {round(v_sig.val, 1)}\,\text{{mV}},\quad I_{{\text{{ext}}}} = {round(i_ext, 1)}", at=(0.0, 1.85), color=Color.blue),
+)
+
+# 中图：实时膜电位波形 V(t)
+v_trace.draw(
+    segment(a=(0.0, -55.0), b=(40.0, -55.0), stroke=Color.amber, line_style=LineStyle.dashed, label="阈值 -55 mV"),
+    polyline(pts=v_sig.pts, color=Color.blue, weight=Weight.bold),
+    point(at=v_sig.point, fill=Color.red, stroke=Color.white, size=Size.md),
+)
+
+# 右图：相平面 (V, n)
+v_phase.draw(
+    polyline(pts=vn_ph.pts, color=Color.purple, weight=Weight.normal),
+    point(at=vn_ph.point, fill=Color.amber, stroke=Color.white, size=Size.md, label="当前态"),
+)

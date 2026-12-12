@@ -1,0 +1,99 @@
+# 3D+2D 跨学科示例 4（电磁学）：三维横电磁波传播与偏振李萨如轨迹
+
+md(r"""
+# 电磁学：三维电磁波传播与偏振态演化
+
+沿 $+x$ 方向传播的平面电磁波可分解为两个正交振动分量 $E_y = A_y\cos(kx - \omega t)$ 与 $E_z = A_z\cos(kx - \omega t + \Delta\phi)$：
+- 左侧 3D 展示正交分量波（蓝 = $E_z$，青 = $E_y$）及合成电场螺旋包络（橙色）；
+- 右侧 2D 在观测面 $x = 0$ 处画出合成电场端点 $(E_y, E_z)$ 的偏振轨迹：调节相位差 $\Delta\phi$ 从 $0^\circ$（线偏振）到 $90^\circ$（圆偏振）观察偏振态连续切换。
+""")
+
+sc = scene(title="三维电磁波与偏振态实时联动")
+dphi_deg = sc.input(90.0, min=0.0, max=180.0, step=5.0, ui=slider("相位差 Δφ (°)"))
+ay = sc.input(1.2, min=0.0, max=1.6, step=0.05, ui=slider("振幅 A_y"))
+az = sc.input(1.2, min=0.0, max=1.6, step=0.05, ui=slider("振幅 A_z"))
+wt = sc.input(0.0, min=0.0, max=6.283185, play=True, period=3600)
+
+v3 = sc.view(
+    title="3D 电磁波传播与合成电场矢量（沿 +x 传播）",
+    x=(-0.4, 6.4), y=(-2.0, 2.0), z=(-2.0, 2.0),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 观测面 x = 0：电场偏振轨迹 (E_y, E_z)",
+    x=(-2.0, 2.0), y=(-2.0, 2.0),
+    axes=True,
+    x_label="E_y",
+    y_label="E_z",
+)
+
+dphi = dphi_deg * pi / 180.0
+k_wave = 1.45
+
+# 传播轴与 x=0 观测面框
+v3.draw(segment(a=(0.0, 0.0, 0.0), b=(6.2, 0.0, 0.0), stroke=Color.slate, weight=Weight.normal))
+v3.draw(polygon(
+    pts=[(0.0, -1.7, -1.7), (0.0, 1.7, -1.7), (0.0, 1.7, 1.7), (0.0, -1.7, 1.7)],
+    fill=Color.amber,
+    stroke=Color.amber,
+    opacity=0.14,
+))
+
+# 3D 两条正交分量波 + 合成螺旋轨迹
+v3.draw(curve(
+    fn=lambda x: (x, 0.0, az * cos(k_wave * x - wt + dphi)),
+    t=(0.0, 6.0),
+    steps=90,
+    color=Color.blue,
+    weight=Weight.normal,
+    opacity=0.65,
+))
+v3.draw(curve(
+    fn=lambda x: (x, ay * cos(k_wave * x - wt), 0.0),
+    t=(0.0, 6.0),
+    steps=90,
+    color=Color.teal,
+    weight=Weight.normal,
+    opacity=0.65,
+))
+v3.draw(curve(
+    fn=lambda x: (x, ay * cos(k_wave * x - wt), az * cos(k_wave * x - wt + dphi)),
+    t=(0.0, 6.0),
+    steps=100,
+    color=Color.orange,
+    weight=Weight.bold,
+))
+
+# 沿 x 轴每隔一段绘制瞬时合成电场矢量梳
+for idx in range(13):
+    xi = 0.5 * idx
+    ey_i = ay * cos(k_wave * xi - wt)
+    ez_i = az * cos(k_wave * xi - wt + dphi)
+    v3.draw(segment(a=(xi, 0.0, 0.0), b=(xi, ey_i, ez_i), stroke=Color.orange, opacity=0.55, key=f"ev_{idx}"))
+
+# x=0 处瞬时电场矢量
+ey0 = ay * cos(-wt)
+ez0 = az * cos(-wt + dphi)
+v3.draw(vector(a=(0.0, 0.0, 0.0), b=(0.0, ey0, ez0), stroke=Color.red, weight=Weight.bold, label="E(0,t)"))
+
+# 右侧 2D 偏振轨迹与瞬时 E 箭头
+v2.draw(curve(
+    fn=lambda s: (ay * cos(s), az * cos(s + dphi)),
+    t=(0.0, 6.283185),
+    steps=120,
+    color=Color.orange,
+    weight=Weight.bold,
+))
+v2.draw(segment(a=(ey0, 0.0), b=(ey0, ez0), stroke=Color.blue, line_style=LineStyle.dotted))
+v2.draw(segment(a=(0.0, ez0), b=(ey0, ez0), stroke=Color.teal, line_style=LineStyle.dotted))
+v2.draw(vector(a=(0.0, 0.0), b=(ey0, ez0), stroke=Color.red, weight=Weight.bold, label="E"))
+v2.draw(point(at=(ey0, ez0), fill=Color.red, stroke=Color.white, size=Size.md))
+
+pol_tex = r"\text{线偏振}" if (dphi_deg < 4.0 or dphi_deg > 176.0) else (
+    r"\text{圆偏振}" if (abs(dphi_deg - 90.0) <= 5.0 and abs(ay - az) <= 0.12) else r"\text{椭圆偏振}"
+)
+v2.draw(tex(
+    tex=rf"{pol_tex},\; \Delta\phi = {round(dphi_deg, 0)}^\circ",
+    at=(0.0, 1.72),
+    color=Color.red,
+))

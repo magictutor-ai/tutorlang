@@ -1,0 +1,16 @@
+{
+  "name": "tutorlang-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio:prepare-web": "node tools/prepare-studio-web.ts",
+    "studio:web": "node tools/prepare-studio-web.ts --run",
+    "studio:fish": "node apps/studio/web/fish-local.ts",
+    "test:narration": "node --test tools/narration.test.ts"
+  },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "^4.2.3"
+  },
+  "license": "Apache-2.0"
+}

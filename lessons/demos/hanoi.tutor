@@ -1,0 +1,44 @@
+# 交互演示：Tower of Hanoi（汉诺塔）
+# 纯交互教具（无旁白），演示规则约束下的离散合法状态空间（closest + floating + drop_transition）
+
+sc = scene(title="Dragology：汉诺塔（Tower of Hanoi）")
+v = sc.view(x=(0, 15), y=(0, 9), axes=False)
+# pegs[0..3] 存储每根柱子自底向上的圆盘编号（3=最大，1=最小）
+pegs = sc.input([[3, 2, 1], [], []])
+
+done = len(pegs[2]) == 3
+v.draw(text(
+    text="完成！所有圆盘已移至右柱" if done else "拖起任意柱顶圆盘移到其他柱子（大盘不能压小盘）",
+    at=(7.5, 8.2),
+    fill=Color.green if done else Color.gray,
+))
+
+# 底座与 3 根立柱
+v.draw(rect(at=(1.0, 1.0), w=13.0, h=0.5, rx=0.15, fill=Color.gray, stroke=Color.black))
+peg_xs = [3.2, 7.5, 11.8]
+for p in range(3):
+    v.draw(rect(at=(peg_xs[p] - 0.14, 1.5), w=0.28, h=4.6, rx=0.1, fill=Color.gray, stroke=Color.gray, key=p))
+
+disk_w = {1: 1.5, 2: 2.3, 3: 3.1}
+disk_col = {1: (Color.blue, Color.blue), 2: (Color.orange, Color.orange), 3: (Color.red, Color.red)}
+
+for p in range(3):
+    stack = pegs[p]
+    for h in range(len(stack)):
+        d = stack[h]
+        is_top = h == len(stack) - 1
+        cx = peg_xs[p]
+        cy = 1.9 + h * 0.78
+        w = disk_w[d]
+        scol, fcol = disk_col[d]
+        disk = rect(at=(cx - w * 0.5, cy - 0.32), w=w, h=0.64, rx=0.22, fill=fcol, stroke=scol, label=f"{d}", key=d)
+        if is_top:
+            cands = [{"pegs": pegs}]
+            for dst in range(3):
+                if dst != p and (len(pegs[dst]) == 0 or pegs[dst][-1] > d):
+                    next_pegs = [list(col) for col in pegs]
+                    next_pegs[p] = next_pegs[p][:-1]
+                    next_pegs[dst] = next_pegs[dst] + [d]
+                    cands.append({"pegs": next_pegs})
+            disk = disk.on_drag(closest(cands).floating(ghost=0.3).drop_transition(0.2))
+        v.draw(disk)

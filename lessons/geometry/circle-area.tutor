@@ -1,0 +1,59 @@
+# V2 编译式同作用域直写标杆课：圆的面积（割圆术亲手拆装 × 活公式）
+md("# 圆的面积（D2 割圆术）")
+md("圆的边界是弯曲的，怎样精确求出它的面积？我们把圆切成 12 块彩色扇形。").say()
+
+s1 = md("## 1. 亲手撕开并咬合拼成长方形")
+sc1 = scene()
+v1 = sc1.view(title="割圆术亲手拆装（拖动任意扇形或半径黑点）", x=(-5.8, 5.8), y=(-3.8, 3.8), axes=False)
+stage, n, r = sc1.input("circle"), sc1.input(12), sc1.input(2.1)
+
+half = n // 2
+theta = 2.0 * pi / n
+chord_w = 2.0 * r * sin(theta / 2.0)
+apothem = r * cos(theta / 2.0)
+total_w = (half + 0.5) * chord_w
+left_x = -total_w / 2.0
+
+for i in range(n):
+    is_top = i < half
+    k = i if is_top else (i - half)
+    if stage == "circle":
+        step_deg = 180.0 / half
+        deg = (-90.0 + (k + 0.5) * step_deg) if is_top else (90.0 + (k + 0.5) * step_deg)
+        wx, wy = 0.0, 0.3
+    elif stage == "split":
+        deg = 0.0 if is_top else 180.0
+        wx = left_x + ((k + 0.5) if is_top else (k + 1.0)) * chord_w
+        wy = 0.9 if is_top else -0.5
+    else:
+        deg = 0.0 if is_top else 180.0
+        wx = left_x + ((k + 0.5) if is_top else (k + 1.0)) * chord_w
+        wy = (0.3 - apothem / 2.0) if is_top else (0.3 + apothem / 2.0)
+
+    fill = (Color.blue if i % 2 == 0 else Color.blue) if is_top else (Color.orange if i % 2 == 0 else Color.orange)
+    v1.draw(arc(r=r, start=pi / 2.0 - theta / 2.0, end=pi / 2.0 + theta / 2.0, sector=True, key=i, at=(wx, wy), rot=deg, fill=fill, stroke=Color.white) \
+      .on_drag(between([
+          {"stage": "circle", "n": n, "r": r},
+          {"stage": "split", "n": n, "r": r},
+          {"stage": "mesh", "n": n, "r": r},
+      ])))
+
+hx = r if stage == "circle" else (left_x + total_w)
+r_handle = point(at=(hx, 0.3), fill=Color.black, stroke=Color.white, label=f"r={round(r, 1)}") \
+             .on_drag(vary("r", min=1.4, max=2.8))
+v1.draw(r_handle)
+
+live_area_eq = tex(tex=r"S = \pi r \cdot r = \pi r^2" if stage == "mesh" else r"S_{\text{圆}} = ?", at=(0.0, -2.9), size=Size.lg) \
+                 .on_drag(between([
+                     {"stage": "circle", "n": n, "r": r},
+                     {"stage": "mesh", "n": n, "r": r},
+                 ]))
+v1.draw(live_area_eq)
+
+md("先把上下两半圆撕开成两排锯齿。").say().at("撕开", [
+    v1.to(stage="split", duration=1200),
+])
+md("现在轮到你：抓住任意一块扇形往中间拖，让上下两排锯齿精确咬合！").say().at("咬合", [
+    v1.expect(stage="mesh", prompt="把上下两排锯齿拖到一起拼成长方形"),
+])
+md("咬合后底边是半圆周长 πr，高是半径 r，所以圆的面积 S = πr × r = πr²！").say()

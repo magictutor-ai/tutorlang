@@ -1,0 +1,107 @@
+# 化学教学案例：氢原子 2p 轨道电子云截面与双原子 Morse 分子势能井
+# 左图 2D 用多层 Marching Squares 等值线（v.implicit）与填充不等式（v.inequality）刻画 2p_z 轨道概率密度与正负相位波瓣
+# 右图 3D 展示分子势能井曲面（静态命中 dep_cache）与双原子化学键随热振动往复伸缩动画
+
+md("# 量子化学：2p 电子云截面与 Morse 化学键势能井")
+
+sc = scene(title="电子云轨道与化学键振动")
+z_eff, vib_amp = sc.input(1.35), sc.input(0.55)
+vib_phase = sc.input(0.0, min=0.0, max=6.283185, play=True, period=2400)
+
+v_orb = sc.view(title="2p_z 轨道电子云密度截面", x=(-4.2, 4.2), y=(-4.2, 4.2), axes=True, grid=Grid.cartesian)
+v_morse = sc.view(title="3D 分子势能面与化学键振动", x=(-3.5, 3.5), y=(-3.5, 3.5), z=(-1.6, 2.8), box3d=True, xy_plane3d=True)
+
+# 1. 左画板：2p_z 波函数 psi(x, z) = z * exp(-z_eff * r / 2)
+def psi_2pz(x, y, zeff):
+    r = sqrt(x * x + y * y + 1e-4)
+    return y * exp(-0.55 * zeff * r)
+
+# 高概率密度核心区填充（正波瓣蓝色，负波瓣橙红色）
+v_orb.draw(inequality(
+    fn=lambda x, y: 0.42 - psi_2pz(x, y, z_eff),
+    x=(-3.6, 3.6),
+    y=(0.0, 3.8),
+    steps=(26, 18),
+    color=Color.blue,
+    opacity=0.45,
+))
+v_orb.draw(inequality(
+    fn=lambda x, y: 0.42 + psi_2pz(x, y, z_eff),
+    x=(-3.6, 3.6),
+    y=(-3.8, 0.0),
+    steps=(26, 18),
+    color=Color.orange,
+    opacity=0.45,
+))
+
+# 多层等概率密度轮廓线（外层稀释云 + 内层致密云）
+for level in [0.18, 0.42, 0.68]:
+    v_orb.draw(implicit(
+        fn=lambda x, y: psi_2pz(x, y, z_eff) - level,
+        x=(-3.8, 3.8),
+        y=(0.0, 3.9),
+        steps=(30, 20),
+        color=Color.blue,
+        weight=Weight.normal if level > 0.35 else Weight.thin,
+        opacity=0.85 if level > 0.35 else 0.5,
+    ))
+    v_orb.draw(implicit(
+        fn=lambda x, y: psi_2pz(x, y, z_eff) + level,
+        x=(-3.8, 3.8),
+        y=(-3.9, 0.0),
+        steps=(30, 20),
+        color=Color.orange,
+        weight=Weight.normal if level > 0.35 else Weight.thin,
+        opacity=0.85 if level > 0.35 else 0.5,
+    ))
+
+# 节面（z = 0 处波函数恒为 0）与原子核
+v_orb.draw(segment(a=(-3.9, 0.0), b=(3.9, 0.0), stroke=Color.slate, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.7, label="节面 z=0"))
+v_orb.draw(point(at=(0.0, 0.0), fill=Color.red, size=Size.lg, label="原子核"))
+
+# 有效核电荷 Z_eff 拖拽点（拉近原子核收缩电子云，拉远膨胀）
+zeff_x = 1.0 + (z_eff - 0.8) / 1.4 * 2.6
+v_orb.draw(segment(a=(1.0, -3.6), b=(3.6, -3.6), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+v_orb.draw(point(at=(zeff_x, -3.6), fill=Color.purple, size=Size.lg, label="有效核电荷 Z") \
+    .on_drag(vary("z_eff", min=0.8, max=2.2)))
+
+# 2. 右画板（3D）：Morse 势能井（纯静态 46x46 曲面，命中 dep_cache 振动期间零重算！）
+def morse_v(x, y):
+    # 沿 x 轴为核间距偏移 (r - r_e)，沿 y 轴为弯曲势能
+    u = 1.0 - exp(-0.72 * (x + 0.65))
+    return 1.85 * u * u + 0.22 * y * y - 1.05
+
+v_morse.draw(surface(
+    fn=morse_v,
+    x=(-2.2, 3.2),
+    y=(-2.8, 2.8),
+    steps=(44, 44),
+    color=Color.teal,
+    opacity=0.88,
+))
+
+# 化学键往复谐振坐标（随 vib_phase 连续振动）
+bond_dx = vib_amp * sin(vib_phase)
+ball_x = -0.65 + bond_dx
+ball_z = morse_v(ball_x, 0.0) + 0.22
+
+# 势能井内振动轨迹线 + 能量小球
+v_morse.draw(curve(
+    fn=lambda t: (t, 0.0, morse_v(t, 0.0) + 0.05),
+    t=(-1.7, 2.8),
+    steps=48,
+    color=Color.blue,
+    weight=Weight.bold,
+))
+v_morse.draw(sphere(at=(ball_x, 0.0, ball_z), r=0.22, color=Color.red, fill=Color.red, label="振动态"))
+
+# 势能面上方悬浮的双原子分子球棍模型（随 bond_dx 实时伸缩）
+half_len = 1.05 + 0.45 * bond_dx
+mol_z = 2.05
+v_morse.draw(segment(a=(-half_len, 0.0, mol_z), b=(half_len, 0.0, mol_z), stroke=Color.slate, weight=Weight.bold))
+v_morse.draw(sphere(at=(-half_len, 0.0, mol_z), r=0.34, color=Color.blue, fill=Color.blue))
+v_morse.draw(sphere(at=(half_len, 0.0, mol_z), r=0.34, color=Color.orange, fill=Color.orange))
+
+# 拖拽改变振动能级振幅
+v_morse.draw(point(at=(0.0, 2.2, 1.4 + vib_amp * 0.8), fill=Color.purple, size=Size.lg, label="振动能级") \
+    .on_drag(vary("vib_amp", min=0.15, max=0.95)))

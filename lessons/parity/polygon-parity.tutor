@@ -1,0 +1,10 @@
+md("# 多边形渲染对齐测试")
+sc = scene()
+v = sc.view(title="多边形渲染对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(polygon(pts=[(-5.2, 0.8), (-2.4, 0.8), (-3.8, 3.2)], stroke=Color.blue, fill=Fill.light, label="三角形"))
+v.draw(polygon(pts=[(-1.2, 0.8), (1.4, 0.8), (1.8, 3.0), (-0.8, 3.0)], stroke=Color.green, weight=Weight.bold, fill=Color.green, opacity=0.22, label="平行四边形"))
+pent = [(3.8 + 1.4 * cos(pi / 2 + i * 2 * pi / 5), 1.8 + 1.4 * sin(pi / 2 + i * 2 * pi / 5)) for i in range(5)]
+v.draw(polygon(pts=pent, stroke=Color.purple, weight=Weight.thin, fill=Fill.light, label="正五边形"))
+hex_pts = [(0.0 + 1.5 * cos(i * 2 * pi / 6), -1.8 + 1.5 * sin(i * 2 * pi / 6)) for i in range(6)]
+v.draw(polygon(pts=hex_pts, stroke=Color.orange, fill=Color.orange, opacity=0.25, label="正六边形"))

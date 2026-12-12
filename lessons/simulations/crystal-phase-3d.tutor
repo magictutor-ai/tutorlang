@@ -1,0 +1,84 @@
+# 3D 标杆课 1：三维岩盐晶体熔化与跨维二维实时剖面切片（统一 2D/3D `domain.points` + `points(slice=...)`）
+
+md(r"""
+# 三维相变：岩盐晶体熔化与实时剖面切片
+
+左侧 3D 视口直接投影 `domain.points(..., z=(-2.2, 2.2))`，在 6-Pass Depth Peeling PBR 渲染管线中与半透明切片平面共享深度缓冲；右侧 2D 视口通过 `v_slice.draw(points(chamber, slice=("z", slice_z), bonds=True))` 实时截取任意深度 $z$ 的原子截圆与化学键剖面：
+- 提高温度 $T$：观察 3D 蓝/琥珀交替岩盐晶格从规则有序振动逐步熔化为液态并汽化；
+- 拖动切片深度 $z$：沿 $z$ 轴扫描三维晶体内部不同原子层的截面排布。
+""")
+
+sc = scene(title="三维相变：岩盐晶体熔化与跨维剖面切片")
+temp = sc.input(0.32, min=0.10, max=2.40, step=0.05, ui=slider("温度 T"))
+slice_z = sc.input(0.0, min=-1.4, max=1.4, step=0.1, ui=slider("切片深度 z"))
+
+v_box = sc.view(
+    title="三维岩盐相变腔室（可拖拽旋转）",
+    x=(-2.2, 2.2), y=(-2.2, 2.2), z=(-2.2, 2.2),
+    box3d=True,
+)
+v_slice = sc.view(
+    title="实时二维剖面切片（z = 切片深度）",
+    x=(-2.2, 2.2), y=(-2.2, 2.2),
+    axes=True,
+)
+
+na = species(sigma=0.34, mass=1.0, q=1.0, color=Color.blue, label="Na+")
+cl = species(sigma=0.40, mass=1.5, q=-1.0, color=Color.amber, label="Cl-")
+
+chamber = sc.state(
+    domain.points(
+        343,
+        x=(-2.2, 2.2),
+        y=(-2.2, 2.2),
+        z=(-2.2, 2.2),
+        species=[na, cl],
+        init_T=0.32,
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(
+                chamber,
+                mie=[
+                    force.mie(na, 1.8),
+                    force.mie(cl, 1.8),
+                    force.mie(na, cl, 2.6),
+                ],
+            ),
+            rule.force(chamber, coulomb=1.2),
+        ),
+        rule.thermostat(chamber, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+pressure = chamber.measure("pressure")
+
+v_box.draw(
+    plane(
+        pts=[(-2.1, -2.1, slice_z), (2.1, -2.1, slice_z), (-2.1, 2.1, slice_z)],
+        fill=Color.teal,
+        opacity=0.14,
+    ),
+    point(
+        at=(2.1, -2.1, slice_z),
+        fill=Color.teal,
+        stroke=Color.white,
+        size=Size.md,
+        label=rf"z = {round(slice_z, 1)}",
+    ).on_drag(vary("slice_z", min=-1.4, max=1.4)),
+    points(chamber, bonds=True),
+)
+
+# 右侧 2D 视口零重复求解，实时投影 z = slice_z 平面内的截圆与晶格键合
+v_slice.draw(
+    points(chamber, slice=("z", slice_z), bonds=True, portal_label="3D→2D 剖面"),
+    tex(
+        tex=rf"T = {round(temp, 2)},\; z = {round(slice_z, 1)},\; P = {round(pressure.val, 2)}",
+        at=(0.0, 1.92),
+        color=Color.teal,
+    ),
+)

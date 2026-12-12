@@ -1,0 +1,70 @@
+# 3D 示例 5（空气动力学 / 桥梁风工程）：三维圆柱桥墩绕流尾涡与纵剖面
+
+md(r"""
+# 空气动力学：三维圆柱立柱绕流与尾流剖面
+
+模拟风洞气流绕过竖直三维圆柱立柱（`cylinder(...)`）的立体绕流与迎风滞止区；右侧实时截取 $y=0$ 纵剖面展示柱前减速与尾迹分布，并用表面应力积分 `reduce="surface_wrench"` 读出阻力 $F_D$：
+- 拖动风速 $U$ 与立柱横向位置 `cy`，观察三维流线管实时绕柱偏转；
+- 点击右上角显微镜按钮，可在 3D 视口内直接高倍放大柱面边界层绕流细节。
+""")
+
+sc = scene(title="三维圆柱立柱风洞绕流与纵剖面")
+cy = sc.input(0.0, min=-1.1, max=1.1, step=0.1, ui=slider("立柱横向偏移 y"))
+u_in = sc.input(1.9, min=0.6, max=2.8, step=0.1, ui=slider("风洞风速 U"))
+
+v_aero = sc.view(
+    title="三维圆柱绕流流线管（可拖拽旋转）",
+    x=(-4.0, 4.0), y=(-2.2, 2.2), z=(-2.2, 2.2),
+    box3d=True,
+)
+v_slice = sc.view(
+    title="y = 0 纵剖面速度分布 (x, z)",
+    x=(-4.0, 4.0), y=(-2.2, 2.2),
+    axes=True,
+    x_label="x",
+    y_label="z",
+)
+
+pillar = cylinder(
+    a=(-0.6, cy, -1.9),
+    b=(-0.6, cy, 1.9),
+    r=0.58,
+    fill=Color.slate,
+    opacity=0.82,
+    label="桥墩立柱",
+)
+
+flow = sc.state(
+    domain.grid((38, 22, 22), x=(-4.0, 4.0), y=(-2.2, 2.2), z=(-2.2, 2.2), edges="clamp"),
+    vel=(1.9, 0.0, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_3d(
+        flow,
+        nu=0.012,
+        iters=24,
+        boundaries=[inlet("xmin", velocity=(u_in, 0.0, 0.0)), no_slip(pillar)],
+    ),
+    dt=0.025,
+)
+
+drag = flow.measure("drag", on=pillar, reduce="surface_wrench")
+
+v_aero.draw(
+    pillar,
+    point(
+        at=(-0.6, cy, 2.05),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.md,
+        label="移立柱",
+    ).on_drag(vary("cy", min=-1.1, max=1.1)),
+    streamlines(flow, count=42, cmap="magma"),
+)
+
+v_slice.draw(
+    heatmap(flow.speed, slice=("y", 0.0), cmap="magma", portal_label="y=0 纵剖面"),
+    tex(tex=rf"F_D = {round(drag.val, 2)},\; U = {round(u_in, 1)}", at=(2.2, 1.82), color=Color.amber),
+)

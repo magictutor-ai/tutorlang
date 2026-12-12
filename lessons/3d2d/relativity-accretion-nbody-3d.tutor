@@ -1,0 +1,103 @@
+# 3D+2D 跨学科示例 12（天体物理 N 体涌现）：长程引力吸积盘、潮汐撕裂流与实时赤道面切片
+
+md(r"""
+# 天体物理：长程引力 N 体黑洞吸积盘与潮汐瓦解
+
+不写任何黑洞特判，仅用通用第一性原理原语 `domain.points(..., solids=[solid(bh_core, mass=10.0)])` + `rule.force(..., grav_const=1.0)`：
+- 中心黑洞引力核产生长程 $1/r^2$ 引力势，同时 320 个等离子体与伴星云团粒子之间存在真实两两万有引力；
+- 橙色吸积盘粒子在开普勒较差自转（内圈更快、外圈更慢）与自引力剪切下**自然涌现螺旋吸积臂**，金色长尾迹实时追踪单颗物质团块的三维轨道；
+- 青色偏心恒星云团在靠近中心核时被径向引力梯度拉伸，发生真实的**三维潮汐撕裂（面条化）**，右侧 `points(accretion, slice=("z", 0.0))` 实时俯视赤道面吸积盘结构与维里动能温度 $T_{\text{kin}}$！
+""")
+
+sc = scene(title="天体物理：3D 长程引力黑洞吸积盘与 2D 赤道切片联动")
+bh_r = sc.input(0.68, min=0.40, max=1.05, step=0.05, ui=slider("黑洞核半径 r_s"))
+disp = sc.input(0.32, min=0.05, max=1.20, step=0.05, ui=slider("热弥散 T₀"))
+
+v_bh = sc.view(
+    title="3D 长程引力 N 体吸积盘与伴星潮汐流（可拖拽旋转）",
+    x=(-3.6, 3.6), y=(-3.6, 3.6), z=(-2.2, 2.2),
+    box3d=True,
+)
+v_eq = sc.view(
+    title="2D 赤道面 z = 0 跨维剖面（俯视开普勒较差吸积盘）",
+    x=(-3.6, 3.6), y=(-3.6, 3.6),
+    axes=True,
+    x_label="x",
+    y_label="y",
+)
+
+bh_core = sphere(
+    at=(0.0, 0.0, 0.0),
+    r=bh_r,
+    color=Color.black,
+    fill=Color.black,
+    label="黑洞核",
+)
+disk_zone = box(at=(0.0, 0.0, 0.0), size=(4.8, 4.8, 0.34), fill=Fill.none, opacity=0.0)
+star_cloud = sphere(at=(2.05, 0.35, 0.32), r=0.68, fill=Fill.none, opacity=0.0)
+
+plasma = species(sigma=0.13, mass=0.85, color=Color.orange, label="plasma")
+star = species(sigma=0.14, mass=1.40, color=Color.teal, label="star")
+
+accretion = sc.state(
+    domain.points(
+        320,
+        x=(-3.6, 3.6),
+        y=(-3.6, 3.6),
+        z=(-2.2, 2.2),
+        species=[plasma, star],
+        init_T=0.32,
+        solids=[solid(bh_core, mass=10.0)],
+        init=[
+            seed(disk_zone, plasma, phase="gas"),
+            seed(star_cloud, star, phase="liquid"),
+        ],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(accretion, mie=[force.mie(plasma, 0.1), force.mie(star, 0.1)]),
+            rule.force(accretion, grav_const=1.0),
+        ),
+        rule.thermostat(accretion, T=disp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+t_kin = accretion.measure("temperature")
+
+v_bh.draw(
+    bh_core,
+    circle(
+        at=(0.0, 0.0, 0.0),
+        r=1.6 * bh_r,
+        normal=(0.0, 0.0, 1.0),
+        color=Color.amber,
+        fill=Fill.none,
+        line_style=LineStyle.dashed,
+        weight=Weight.thin,
+    ),
+    circle(
+        at=(0.0, 0.0, 0.0),
+        r=3.0 * bh_r,
+        normal=(0.0, 0.0, 1.0),
+        color=Color.teal,
+        fill=Fill.none,
+        line_style=LineStyle.dotted,
+        weight=Weight.thin,
+    ),
+    points(accretion, track_first=True),
+)
+
+v_eq.draw(
+    points(accretion, slice=("z", 0.0), portal_label="z=0 赤道面"),
+    circle(at=(0.0, 0.0), r=bh_r, fill=Color.black, stroke=Color.amber, weight=Weight.bold, label="视界"),
+    circle(at=(0.0, 0.0), r=3.0 * bh_r, fill=Fill.none, stroke=Color.teal, line_style=LineStyle.dashed, weight=Weight.thin),
+    tex(
+        tex=rf"r_s = {round(bh_r, 2)},\; T_{{\text{{kin}}}} = {round(t_kin.val, 2)}",
+        at=(0.0, 3.15),
+        color=Color.orange,
+    ),
+)

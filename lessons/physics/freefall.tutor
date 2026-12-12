@@ -1,0 +1,30 @@
+# 强类型 D2 课例：自由落体 — 铁球与羽毛的三列对照
+md("# 自由落体：铁球与羽毛的三列对照")
+md("1 千克铁球和 1 克羽毛同时松手，真的总是铁球先落地吗？我们把它们放进三种气压的实验室对照。").say()
+
+md("## 1. 常压、稀薄空气与真空对照实验")
+lab = scene()
+t = lab.input(0.0)
+
+air = lab.view(title="A. 常压空气", x=(-4, 4), y=(-5, 5), axes=False)
+thin = lab.view(title="B. 稀薄空气", x=(-4, 4), y=(-5, 5), axes=False)
+vac = lab.view(title="C. 真空实验室", x=(-4, 4), y=(-5, 5), axes=False)
+
+y_iron = 3.2 - 6.4 * (t * t)
+y_f_air = 3.2 - 2.2 * t
+y_f_thin = 3.2 - 4.4 * (t * t)
+y_f_vac = y_iron
+
+air.draw(rect(at=(-1.8, y_iron), w=1.3, h=0.8, rx=0.15, fill=Color.slate, stroke=Color.black, label="铁球"))
+air.draw(rect(at=(0.5, y_f_air), w=1.3, h=0.8, rx=0.15, fill=Color.orange, stroke=Color.orange, label="羽毛"))
+
+thin.draw(rect(at=(-1.8, y_iron), w=1.3, h=0.8, rx=0.15, fill=Color.slate, stroke=Color.black, label="铁球"))
+thin.draw(rect(at=(0.5, y_f_thin), w=1.3, h=0.8, rx=0.15, fill=Color.orange, stroke=Color.orange, label="羽毛"))
+
+vac.draw(rect(at=(-1.8, y_iron), w=1.3, h=0.8, rx=0.15, fill=Color.slate, stroke=Color.black, label="铁球"))
+vac.draw(rect(at=(0.5, y_f_vac), w=1.3, h=0.8, rx=0.15, fill=Color.orange, stroke=Color.orange, label="羽毛"))
+
+md(r"$$g = \frac{mg}{m} \implies \text{自由落体加速度与质量无关}$$")
+md("同时松手：常压下空气阻力托住羽毛，而抽成真空后铁球与羽毛以完全相同的加速度同时落地。").say().at("同时松手", [
+    air.to(t=1.0, duration=1800),
+])

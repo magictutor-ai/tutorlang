@@ -1,0 +1,91 @@
+# 标杆课：气体受热顶起活塞与实时 P-V 功图（`domain.bodies` + `domain.points` + `rule.contact`）
+
+md(r"""
+# 热力学第一定律：气缸活塞受热膨胀与实时 $P\text{-}V$ 功图
+
+本实验以统一状态载体 `domain.bodies` + `joint.slider` 驱动活塞与下方气室 `domain.points` 通过显式接触事件 `rule.contact` 实时双向耦合：
+- 升高温度 $T$，下方腔室气体分子撞击活塞底面产生向上的平均冲量，自动顶起活塞做功；
+- 直接用鼠标拖拽活塞时触发弹簧接管（压缩/拉伸气体），松手后立即归还动力学平衡；
+- 右侧同步绘出活塞体积 $V$ 与底面（`-y`）冲量压强 $P$ 的实时 $P\text{-}V$ 功图。
+""")
+
+sc = scene(title="气体受热顶起活塞与 P-V 功图")
+temp = sc.input(1.1, min=0.45, max=2.2, step=0.05, ui=slider("温度 T"))
+
+v_cyl = sc.view(title="气缸与受控移动活塞", x=(0.0, 6.0), y=(0.0, 4.4), axes=False)
+v_pv = sc.view(title="实时 P-V 功图", x=(3.5, 20.0), y=(0.0, 25.0), axes=True, x_label="V", y_label="P")
+
+# 气缸三壁与初始气体填充区（仅填充在活塞下方）
+cyl_box = rect(at=(3.0, 2.05), w=5.8, h=3.9, fill=Fill.none, stroke=Color.slate, weight=Weight.bold, opacity=0.7)
+gas_zone = rect(at=(3.0, 0.95), w=5.4, h=1.5, fill=Fill.light, stroke=Color.blue, opacity=0.14)
+
+piston = body(
+    rect(w=5.6, h=0.26),
+    at=(3.0, 2.1),
+    mass=4.0,
+    damping=0.9,
+    fill=Color.blue,
+    stroke=Color.white,
+)
+
+mech = sc.state(domain.bodies([piston]))
+
+air = species(sigma=0.13, mass=1.0, color=Color.blue)
+gas = sc.state(
+    domain.points(
+        80,
+        x=(0.15, 5.85),
+        y=(0.15, 3.95),
+        spawn_x=(0.30, 5.70),
+        spawn_y=(0.20, 1.70),
+        species=[air],
+        init_T=1.1,
+    ),
+)
+
+hit = rule.contact(gas, mech[piston], restitution=1.0)
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(gas, mie_eps=0.3),
+            rule.force(gas, gravity=(0.0, -0.35)),
+        ),
+        rule.thermostat(gas, T=temp),
+        hit,
+        rule.force(mech, gravity=(0.0, -12.0)),
+        rule.rigid_dynamics(
+            mech,
+            joints=[joint.slider(piston, axis=(0.0, 1.0), limits=(-1.05, 1.55))],
+        ),
+    ),
+    dt=1.0 / 60.0,
+)
+
+vol = 5.6 * (mech[piston].y - 0.28)
+p = hit.measure(
+    "pressure",
+    side="-y",
+    reduce="impulse_pressure",
+    window=0.25,
+    vs=lambda b: 5.6 * (b[piston].y - 0.28),
+    history=200,
+)
+
+v_cyl.draw(
+    cyl_box,
+    gas_zone,
+    points(gas),
+    bodies(mech, fill=Color.blue, stroke=Color.white).on_drag(),
+    tex(tex=rf"y = {round(mech[piston].y, 2)}", at=(3.0, mech[piston].y), color=Color.white),
+    segment(a=(0.8, 4.15), b=(5.2, 4.15), stroke=Color.slate, weight=Weight.thin),
+    point(
+        at=(0.8 + (temp - 0.45) / 1.75 * 4.4, 4.15),
+        fill=Color.red, stroke=Color.white, size=Size.md, label=rf"T = {round(temp, 2)}",
+    ).on_drag(vary("temp", min=0.45, max=2.2)),
+)
+
+v_pv.draw(
+    polyline(pts=p.pts, color=Color.teal, weight=Weight.bold),
+    point(at=(vol, p.val), fill=Color.amber, stroke=Color.white, size=Size.md),
+    tex(tex=rf"P = {round(p.val, 2)},\quad V = {round(vol, 1)}", at=(11.5, 22.0), color=Color.teal),
+)

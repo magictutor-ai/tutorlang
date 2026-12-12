@@ -1,0 +1,616 @@
+# 有状态物理模拟实验室：场演化（流体与波动）· 离散粒子（三组 × 三示例）
+
+md(r"# 有状态物理模拟实验室：`domain.grid` · `domain.points` · `sc.evolve`")
+
+md(
+    f"纯几何原语（`rect`、`circle`、`polygon`、`point`）负责**几何与交互真相源**；场景级统一状态原语（`sc.state(domain.grid(...))`、`sc.state(domain.points(...))`）与显式演化计划 `sc.evolve(...)` 将 **PDE 网格场演化与离散粒子动力学**保存在场景世界，以 60Hz 独立步进、离屏自动休眠，并直接读取 {span('纯几何图元', Color.teal, key='geo_interop')} 作为实时碰撞、反射与绕流边界。",
+)
+
+# =============================================================================
+# 第一部分：不可压缩 Navier-Stokes 流体场（3 个示例）
+# =============================================================================
+md(r"## 一、`fluid_2d` 不可压缩流体力学（3 个示例）")
+
+# -----------------------------------------------------------------------------
+# 示例 1.1：可拖拽钝体绕流与卡门涡街（rect / circle 与流体实时互操作）
+# -----------------------------------------------------------------------------
+md(
+    f"### 1.1 卡门涡街：直接拖拽 {span('障碍物', Color.teal, key='karman_obs')} 与在线切换几何形状",
+)
+md(
+    "直接把 `rect(...)` 或 `circle(...)` 传入 `solids=[solid(obs, vx=0.0, vy=0.0)]`，并给它挂载 `.on_drag(...)`；拖动方柱或圆柱时，尾流涡街会跟随新边界即时重构。",
+)
+
+sc_f1 = scene(frameless=True)
+vf1 = sc_f1.view(
+    title="拖拽蓝色方柱/圆柱观察尾流重构；调节黏性看层流到涡街的转变",
+    x=(0.0, 10.0),
+    y=(-2.6, 2.6),
+    axes=False,
+)
+ox1 = sc_f1.input(2.6)
+oy1 = sc_f1.input(0.0)
+shape1 = sc_f1.input("rect", ui=choice([("rect", "方柱绕流"), ("circle", "圆柱绕流")], label="钝体形状"))
+nu1 = sc_f1.input(0.002, min=0.0005, max=0.025, step=0.0005, ui=slider("运动黏度 ν"))
+fmode1 = sc_f1.input("speed", ui=choice([("speed", "流速 |u|"), ("vorticity", "涡量 ω"), ("pressure", "压强 p")], label="渲染物理量"))
+arrows1 = sc_f1.input(True, ui=toggle("速度矢量箭头"))
+
+obs1 = (
+    rect(
+        at=(ox1, oy1),
+        w=0.95,
+        h=0.95,
+        fill=Color.teal,
+        opacity=0.88,
+        stroke=Color.blue,
+        weight=Weight.bold,
+        label="拖我",
+    )
+    if shape1 == "rect"
+    else circle(
+        at=(ox1, oy1),
+        r=0.52,
+        fill=Color.teal,
+        opacity=0.88,
+        stroke=Color.blue,
+        weight=Weight.bold,
+        label="拖我",
+    )
+).on_drag(vary("ox1", min=1.1, max=7.2), vary("oy1", min=-1.6, max=1.6))
+
+flow1 = sc_f1.state(
+    domain.grid((120, 64), x=(0.0, 10.0), y=(-2.6, 2.6), edges="clamp"),
+    vel=(1.45, 0.0),
+    p=unknown(0.0),
+)
+sc_f1.evolve(
+    plan.substep(
+        2,
+        fluid_2d(
+            flow1,
+            nu=nu1,
+            vorticity=0.45,
+            iters=32,
+            boundaries=[inlet("xmin", velocity=(1.45, 0.0)), no_slip(obs1)],
+        ),
+    ),
+    dt=0.02,
+)
+vf1.draw(
+    heatmap(
+        flow1.speed if fmode1 == "speed" else (flow1.vorticity if fmode1 == "vorticity" else flow1.p),
+        cmap="magma" if fmode1 == "speed" else "coolwarm",
+    ),
+    obs1,
+    text(text="入口来流 U = 1.45 →", at=(1.25, 2.25), color=Color.slate, size=Size.sm),
+)
+if arrows1:
+    vf1.draw(arrows(flow1, step=7))
+
+# -----------------------------------------------------------------------------
+# 示例 1.2：开尔文–亥姆霍兹剪切层失稳与染料卷吸
+# -----------------------------------------------------------------------------
+md(
+    f"### 1.2 开尔文–亥姆霍兹不稳定性：{span('剪切速度差', Color.amber, key='kh_shear')} 诱发涡旋卷起",
+)
+md(
+    "上下两层反向高速流体存在速度间断，轻微扰动会被放大并卷成一串涡旋猫眼；拖动画面中的橙色探针圆柱可人为注入局部扰动，切换按钮可重播初始界面。",
+)
+
+sc_f2 = scene(frameless=True)
+vf2 = sc_f2.view(
+    title="inflow='shear' + 染料平流追踪上下层卷吸混合；可拖动微小探针柱触发失稳",
+    x=(-5.0, 5.0),
+    y=(-2.6, 2.6),
+    axes=False,
+)
+shear_v = sc_f2.input(1.25, min=0.6, max=2.2, step=0.05, ui=slider("剪切速率"))
+probe_x = sc_f2.input(-1.8)
+probe_y = sc_f2.input(0.05)
+kh_arrows = sc_f2.input(False, ui=toggle("显示流场箭头"))
+
+kh_probe = circle(
+    at=(probe_x, probe_y),
+    r=0.20,
+    fill=Color.amber,
+    opacity=0.9,
+    stroke=Color.orange,
+    label="扰动探针",
+).on_drag(vary("probe_x", min=-4.2, max=4.2), vary("probe_y", min=-1.8, max=1.8))
+
+flow2 = sc_f2.state(
+    domain.grid((120, 64), x=(-5.0, 5.0), y=(-2.6, 2.6), edges="clamp"),
+    vx=lambda c: np.where(c.y >= 0.0, 1.25, -1.25),
+    vy=lambda c: 0.10 * np.sin(2.0 * pi * c.x / 5.0) * np.exp(-c.y * c.y / 0.35),
+    p=unknown(0.0),
+    dye=lambda c: np.where(c.y >= 0.0, 1.0, -1.0),
+)
+sc_f2.evolve(
+    plan.substep(
+        2,
+        rule.incompressible(
+            flow2.vx,
+            pressure=flow2.p,
+            iters=32,
+            predict=plan.split(
+                diffuse(flow2.vx, nu=0.0012 / shear_v),
+                advect(flow2.vx),
+                vorticity_confinement(flow2.vx, strength=0.35),
+            ),
+            boundaries=[inlet("shear"), no_slip(kh_probe)],
+            scalars=["dye"],
+        ),
+    ),
+    dt=0.02,
+)
+vf2.draw(
+    heatmap(flow2.dye, cmap="coolwarm", range=(-1.0, 1.0)),
+    kh_probe,
+    text(text="上层向右流动 →", at=(0.0, 2.2), color=Color.slate, size=Size.sm),
+    text(text="← 下层向左流动", at=(0.0, -2.2), color=Color.slate, size=Size.sm),
+)
+if kh_arrows:
+    vf2.draw(arrows(flow2, step=7))
+
+# -----------------------------------------------------------------------------
+# 示例 1.3：多边形翼型大迎角失速涡脱落
+# -----------------------------------------------------------------------------
+md(
+    f"### 1.3 多边形翼型失速：{span('正负涡片', Color.purple, key='airfoil_vort')} 从后缘交替脱落",
+)
+md(
+    "利用 `polygon(...)` 实时构造随迎角 `α` 旋转的流线翼型并传入 `solids`；当迎角增大超过失速临界角时，机翼背风面分离产生大尺度周期性脱落涡。",
+)
+
+PI = 3.141592653589793
+sc_f3 = scene(frameless=True)
+vf3 = sc_f3.view(
+    title="拖动左侧迎角手柄或调节滑块改变 α，观察涡量场从附着流转变为失速涡街",
+    x=(0.0, 10.0),
+    y=(-2.7, 2.7),
+    axes=False,
+)
+aoa = sc_f3.input(16.0, min=-22.0, max=38.0, step=1.0, ui=slider("翼型迎角 α", unit="°"))
+u_inf = sc_f3.input(1.5, min=0.8, max=2.4, step=0.1, ui=slider("来流速度"))
+rad3 = -aoa * PI / 180.0
+ca3 = cos(rad3)
+sa3 = sin(rad3)
+cx3 = 2.8
+cy3 = 0.0
+
+raw_foil = [
+    (-1.05, 0.02),
+    (-0.85, 0.20),
+    (-0.40, 0.28),
+    (0.25, 0.19),
+    (1.15, 0.00),
+    (0.25, -0.09),
+    (-0.45, -0.11),
+    (-0.90, -0.07),
+]
+rot_foil = [(cx3 + px * ca3 - py * sa3, cy3 + px * sa3 + py * ca3) for (px, py) in raw_foil]
+
+wing_poly = polygon(
+    pts=rot_foil,
+    fill=Color.slate,
+    opacity=0.92,
+    stroke=Color.amber,
+    weight=Weight.bold,
+)
+nose_h = circle(
+    at=(cx3 - 1.3 * ca3, cy3 - 1.3 * sa3),
+    r=0.18,
+    fill=Color.amber,
+    stroke=Color.orange,
+    label="仰角",
+).on_drag(vary("aoa", min=-22.0, max=38.0))
+
+flow3 = sc_f3.state(
+    domain.grid((120, 66), x=(0.0, 10.0), y=(-2.7, 2.7), edges="clamp"),
+    vel=(1.5, 0.0),
+    p=unknown(0.0),
+)
+sc_f3.evolve(
+    plan.substep(
+        2,
+        fluid_2d(
+            flow3,
+            nu=0.0015,
+            vorticity=0.55,
+            iters=32,
+            boundaries=[inlet("xmin", velocity=(u_inf, 0.0)), no_slip(wing_poly)],
+        ),
+    ),
+    dt=0.02,
+)
+vf3.draw(
+    heatmap(flow3.vorticity, cmap="coolwarm"),
+    arrows(flow3, step=8),
+    wing_poly,
+    nose_h,
+)
+
+# =============================================================================
+# 第二部分：domain.points — 离散粒子与 N 体动力学（3 个示例）
+# =============================================================================
+md(r"## 二、`domain.points`：二维离散粒子与 N 体动力学（3 个示例）")
+
+# -----------------------------------------------------------------------------
+# 示例 2.1：可拖拽绝热活塞气室与器壁碰撞闪光
+# -----------------------------------------------------------------------------
+md(
+    f"### 2.1 绝热活塞压缩：{span('热运动分子', Color.blue, key='gas_mol')} 与器壁撞击瞬态闪光",
+)
+md(
+    "右侧橙色活塞 `piston1` 就是一个普通可拖拽 `rect(...)`。向右拉大或向左压缩容积时，粒子求解器不仅实时碰撞反弹，还会叠加活塞移动瞬时动量并点亮器壁撞击白光。",
+)
+
+sc_p1 = scene(frameless=True)
+vp1 = sc_p1.view(
+    title="左右拖动橙色活塞改变气室体积，用温浴滑块改变均方根速率",
+    x=(0.0, 8.0),
+    y=(0.0, 4.2),
+    axes=False,
+)
+piston_x = sc_p1.input(5.2, min=2.2, max=7.4, step=0.05, ui=slider("活塞位置"))
+temp1 = sc_p1.input(1.2, min=0.2, max=4.2, step=0.1, ui=slider("热浴温度 T"))
+
+piston1 = rect(
+    at=(piston_x, 2.1),
+    w=0.34,
+    h=3.6,
+    fill=Color.amber,
+    opacity=0.88,
+    stroke=Color.orange,
+    weight=Weight.bold,
+    label="活塞",
+).on_drag(vary("piston_x", min=2.2, max=7.4))
+
+mol_a = species(sigma=0.20, mass=1.0, color=Color.blue)
+mol_b = species(sigma=0.20, mass=1.0, color=Color.orange)
+gas1_zone = rect(at=(2.6, 2.1), w=4.4, h=3.4)
+
+gas1 = sc_p1.state(
+    domain.points(
+        60,
+        x=(0.2, 7.8),
+        y=(0.2, 4.0),
+        species=[mol_a, mol_b],
+        init_T=1.2,
+        init=[seed(gas1_zone, mol_a, phase="gas"), seed(gas1_zone, mol_b, phase="gas")],
+        solids=[piston1],
+    ),
+)
+sc_p1.evolve(
+    plan.split(
+        rule.force(gas1, mie=[force.mie(mol_a, 0.0), force.mie(mol_b, 0.0)]),
+        rule.thermostat(gas1, T=temp1),
+    ),
+    dt=1.0 / 60.0,
+)
+vp1.draw(
+    rect(at=(4.0, 2.1), w=7.6, h=3.8, stroke=Color.slate, opacity=0.45),
+    points(gas1, wall_marks=True),
+    piston1,
+)
+
+# -----------------------------------------------------------------------------
+# 示例 2.2：冷热双温气体扩散混合（狭缝隔板）
+# -----------------------------------------------------------------------------
+md(
+    f"### 2.2 热平衡过程：{span('左侧分子', Color.orange, key='hot_p')} 与 {span('右侧分子', Color.blue, key='cold_p')} 碰撞混匀",
+)
+md(
+    "在左右两腔室分别播种不同物种的气体分子，并由中间可开关的带狭缝挡板控制扩散速度，观察小孔 Effusion 扩散与熵增混匀过程。",
+)
+
+sc_p2 = scene(frameless=True)
+vp2 = sc_p2.view(
+    title="开启中心隔板观察小孔 Effusion 扩散；拖动下方活动挡块可堵住狭缝",
+    x=(0.0, 8.0),
+    y=(0.0, 4.2),
+    axes=False,
+)
+use_gate = sc_p2.input(True, ui=toggle("启用中央狭缝隔板"))
+gate_y = sc_p2.input(2.1, min=1.2, max=3.0, step=0.05, ui=slider("滑块遮挡位置"))
+mix_reset = sc_p2.input(0, ui=choice([(0, "状态 A"), (1, "重置初始冷热分离")], label="恢复初态"))
+
+wall_top = rect(at=(4.0, 3.35), w=0.24, h=1.35, fill=Color.slate, stroke=Color.slate)
+wall_bot = rect(at=(4.0, 0.85), w=0.24, h=1.35, fill=Color.slate, stroke=Color.slate)
+gate_plug = rect(
+    at=(4.0, gate_y),
+    w=0.34,
+    h=0.58,
+    fill=Color.teal,
+    opacity=0.85,
+    stroke=Color.blue,
+    label="滑门",
+).on_drag(vary("gate_y", min=1.1, max=3.1))
+
+sp_hot = species(sigma=0.22, mass=1.0, color=Color.orange)
+sp_cold = species(sigma=0.22, mass=1.0, color=Color.blue)
+left_box = rect(at=(2.0, 2.1), w=3.2, h=3.4)
+right_box = rect(at=(6.0, 2.1), w=3.2, h=3.4)
+
+gas2 = sc_p2.state(
+    domain.points(
+        56,
+        x=(0.2, 7.8),
+        y=(0.2, 4.0),
+        species=[sp_hot, sp_cold],
+        init_T=1.4,
+        init=[seed(left_box, sp_hot, phase="gas"), seed(right_box, sp_cold, phase="gas")],
+        solids=[wall_top, wall_bot, gate_plug] if use_gate else [gate_plug],
+    ),
+)
+sc_p2.evolve(
+    plan.split(
+        rule.force(gas2, mie=[force.mie(sp_hot, 0.0), force.mie(sp_cold, 0.0)]),
+        rule.thermostat(gas2, T=1.4),
+    ),
+    dt=1.0 / 60.0,
+)
+vp2.draw(
+    rect(at=(4.0, 2.1), w=7.6, h=3.8, stroke=Color.slate, opacity=0.45),
+    points(gas2, trails=10, wall_marks=True),
+    gate_plug,
+)
+if use_gate:
+    vp2.draw(wall_top, wall_bot)
+
+# -----------------------------------------------------------------------------
+# 示例 2.3：中心 N 体引力轨道与库仑斥力散射
+# -----------------------------------------------------------------------------
+md(
+    f"### 2.3 N 体交互：{span('万有引力聚集', Color.teal, key='nbody_grav')} vs {span('库仑静电散射', Color.orange, key='nbody_coul')}",
+)
+md(
+    "利用 `force.gravity(...)` / `force.coulomb(...)` 与 `trails=18` 留痕：切换作用力类型即刻看到引力束缚转为同号静电斥力散射；还可拖动橙色偏转星扰动轨道。",
+)
+
+sc_p3 = scene(frameless=True)
+vp3 = sc_p3.view(
+    title="切换引力 / 库仑斥力，或拖动黄色偏转天体打乱粒子轨迹",
+    x=(-4.6, 4.6),
+    y=(-3.0, 3.0),
+    axes=False,
+)
+force_kind = sc_p3.input("gravity", ui=choice([("gravity", "万有引力（束缚聚集）"), ("coulomb", "同号库仑（静电散射）")], label="相互作用律"))
+sim_spd3 = sc_p3.input(1.0, min=0.2, max=2.5, step=0.1, ui=slider("时间倍率"))
+orbit_reset = sc_p3.input(0, ui=choice([(0, "运行 A"), (1, "重置初始轨道")], label="重置轨道"))
+dx3 = sc_p3.input(2.2)
+dy3 = sc_p3.input(1.2)
+
+deflector = circle(
+    at=(dx3, dy3),
+    r=0.34,
+    fill=Color.amber,
+    opacity=0.88,
+    stroke=Color.orange,
+    label="偏转星",
+).on_drag(vary("dx3", min=-3.8, max=3.8), vary("dy3", min=-2.4, max=2.4))
+
+sp_body = species(sigma=0.22, mass=1.0, charge=1.0, color=Color.teal)
+sp_hot_b = species(sigma=0.22, mass=2.5, charge=1.5, color=Color.orange)
+orbit_disk = circle(at=(0.0, 0.0), r=2.2)
+
+gas3 = sc_p3.state(
+    domain.points(
+        48,
+        x=(-4.6, 4.6),
+        y=(-3.0, 3.0),
+        species=[sp_body, sp_hot_b],
+        init_T=0.6,
+        init=[seed(orbit_disk, sp_body, phase="gas"), seed(circle(at=(0.0, 0.0), r=0.8), sp_hot_b, phase="gas")],
+        solids=[solid(deflector, mass=2.5)],
+    ),
+)
+sc_p3.evolve(
+    rule.force(gas3, grav_const=2.2) if force_kind == "gravity" else rule.force(gas3, coulomb=1.8),
+    dt=1.0 / 60.0,
+)
+vp3.draw(points(gas3, trails=18, wall_marks=True), deflector)
+
+# =============================================================================
+# 第三部分：domain.grid — 二维波动方程 PDE 求解器（3 个示例）
+# =============================================================================
+md(r"## 三、`domain.grid`：二维波动方程与干涉衍射（3 个示例）")
+
+# -----------------------------------------------------------------------------
+# 示例 3.1：双缝干涉（rect 挡板实时调节双缝间距与海绵边界消波）
+# -----------------------------------------------------------------------------
+md(
+    f"### 3.1 杨氏双缝干涉：调节 {span('双缝间距 d', Color.teal, key='slit_d')} 观察明暗干涉条纹角分布",
+)
+md(
+    "在左侧发射平面波，再用 3 块 `rect(...)` 组成可调节缝距的双缝挡板。挡板区域内部振幅被求解器钳制为零，透过双狭缝后的子波自动相干叠加。",
+)
+
+sc_w1 = scene(frameless=True)
+vw1 = sc_w1.view(
+    title="拖动中间橙色挡块或使用缝距滑块，实时观察透射区明暗干涉条纹展开与收拢",
+    x=(-5.0, 5.0),
+    y=(-3.2, 3.2),
+    axes=False,
+)
+slit_half_sep = sc_w1.input(0.95, min=0.45, max=1.8, step=0.05, ui=slider("半缝距 d/2"))
+wave_c1 = sc_w1.input(2.6, min=1.4, max=4.2, step=0.1, ui=slider("波速 c"))
+wall_x = sc_w1.input(-1.0)
+
+slit_w = 0.42
+b_top_h = max(0.3, 3.2 - (slit_half_sep + slit_w))
+b_mid_h = max(0.25, 2.0 * slit_half_sep - slit_w)
+
+bar_top = rect(at=(wall_x, 3.2 - b_top_h * 0.5), w=0.28, h=b_top_h, fill=Color.slate, stroke=Color.teal)
+bar_mid = rect(
+    at=(wall_x, 0.0),
+    w=0.28,
+    h=b_mid_h,
+    fill=Color.amber,
+    stroke=Color.orange,
+    label="双缝墙",
+).on_drag(vary("wall_x", min=-2.8, max=1.8))
+bar_bot = rect(at=(wall_x, -3.2 + b_top_h * 0.5), w=0.28, h=b_top_h, fill=Color.slate, stroke=Color.teal)
+
+wave1 = sc_w1.state(
+    domain.grid(
+        (128, 84),
+        x=(-5.0, 5.0),
+        y=(-3.2, 3.2),
+        solids=[
+            solid(bar_top, u=0.0, up=0.0),
+            solid(bar_mid, u=0.0, up=0.0),
+            solid(bar_bot, u=0.0, up=0.0),
+        ],
+    ),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def lab_double_slit_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.001 + sponge
+    c2 = 0.03 * wave_c1 * wave_c1
+    un = (2.0 * s.u - s.up * (1.0 - damp) + c2 * s.u.lap()) / (1.0 + damp)
+    is_src = (s.i >= 12.0) * (s.i <= 13.0) * (s.j >= 8.0) * (s.j <= s.ny - 9.0)
+    drive = 1.1 * np.sin(2.0 * pi * 2.2 * s.t)
+    return {"u": np.where(is_src > 0.5, drive, un), "up": s.u}
+
+sc_w1.evolve(rule.step(wave1, lab_double_slit_step, substeps=4), dt=0.014)
+vw1.draw(
+    heatmap(wave1.u, cmap="coolwarm", range=(-0.75, 0.75)),
+    bar_top,
+    bar_mid,
+    bar_bot,
+    text(text="平面入射波 →", at=(-4.1, 2.7), color=Color.slate, size=Size.sm),
+)
+
+# -----------------------------------------------------------------------------
+# 示例 3.2：可拖拽双波源相干水波槽
+# -----------------------------------------------------------------------------
+md(
+    f"### 3.2 双波源水波槽：拖动 {span('副波源 S₂', Color.amber, key='src2')} 改变波程差与双曲线节点线",
+)
+md(
+    "主波源 `S₁` 固定在左侧，副波源 `S₂` 绑定到可拖拽点 `pt_s2`；拖动 `S₂` 拉近或拉远双源间距时，场中的静止节点线条数会随 `d / λ` 实时增减。",
+)
+
+sc_w2 = scene(frameless=True)
+vw2 = sc_w2.view(
+    title="拖动黄色副波源 S₂ 改变两波源距离，用频率滑块改变波长 λ",
+    x=(-5.0, 5.0),
+    y=(-3.2, 3.2),
+    axes=False,
+)
+s2_x = sc_w2.input(1.6)
+s2_y = sc_w2.input(0.0)
+freq2 = sc_w2.input(2.4, min=0.8, max=4.8, step=0.1, ui=slider("波源频率 f"))
+wcmap2 = sc_w2.input("coolwarm", ui=choice([("coolwarm", "蓝红正负场"), ("electric", "电光干涉")], label="色图"))
+
+pt_s2 = point(at=(s2_x, s2_y), color=Color.amber, size=Size.lg, label="S₂（拖我）").on_drag(
+    vary("s2_x", min=-4.0, max=4.0), vary("s2_y", min=-2.4, max=2.4)
+)
+
+wave2 = sc_w2.state(
+    domain.grid((128, 84), x=(-5.0, 5.0), y=(-3.2, 3.2)),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def two_source_wave_step(s):
+    sponge = np.where(s.edist < 8.0, 0.22 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.0015 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.19 * s.u.lap()) / (1.0 + damp)
+    d1 = np.hypot(s.x + 1.6, s.y)
+    d2 = np.hypot(s.x - s2_x, s.y - s2_y)
+    drive = 1.15 * np.sin(2.0 * pi * freq2 * s.t)
+    un = np.where(d1 < 0.16, drive, un)
+    un = np.where(d2 < 0.16, drive, un)
+    return {"u": un, "up": s.u}
+
+sc_w2.evolve(rule.step(wave2, two_source_wave_step, substeps=4), dt=0.014)
+vw2.draw(
+    heatmap(wave2.u, cmap=wcmap2, range=(-0.75, 0.75)),
+    point(at=(-1.6, 0.0), color=Color.teal, size=Size.md, label="S₁"),
+    pt_s2,
+)
+
+# -----------------------------------------------------------------------------
+# 示例 3.3：抛物面凹面反射镜聚焦与驻波模式切换
+# -----------------------------------------------------------------------------
+md(
+    f"### 3.3 抛物面凹面镜与驻波模式：{span('抛物反射面', Color.green, key='mirror_poly')} 对波前的聚焦作用",
+)
+md(
+    "用多段 `polygon(...)` 拟合抛物线 $x = 3.2 - 0.36 y^2$ 构建硬反射镜壁，焦点位于 $(f_x, 0)$；切换模式可以对比**连续波聚焦**与**无吸收全壁反射驻波腔**。",
+)
+
+sc_w3 = scene(frameless=True)
+vw3 = sc_w3.view(
+    title="对比凹面镜聚焦连续波与零海绵驻波模式；可拖动焦斑探针对比焦点位置",
+    x=(-5.0, 5.0),
+    y=(-3.2, 3.2),
+    axes=False,
+)
+w_mode3 = sc_w3.input("ripples", ui=choice([("ripples", "连续波聚焦"), ("standing", "无吸收驻波腔")], label="波动模式"))
+freq3 = sc_w3.input(2.2, min=1.0, max=4.2, step=0.1, ui=slider("振源频率"))
+focus_x = sc_w3.input(2.5)
+focus_y = sc_w3.input(0.0)
+
+mirror_pts = [
+    (3.2 - 0.36 * (-2.4 + 4.8 * (i / 14.0)) * (-2.4 + 4.8 * (i / 14.0)), -2.4 + 4.8 * (i / 14.0))
+    for i in range(15)
+] + [
+    (3.6 - 0.36 * (2.4 - 4.8 * (i / 14.0)) * (2.4 - 4.8 * (i / 14.0)), 2.4 - 4.8 * (i / 14.0))
+    for i in range(15)
+]
+
+mirror_poly = polygon(
+    pts=mirror_pts,
+    fill=Color.green,
+    opacity=0.82,
+    stroke=Color.green,
+    weight=Weight.bold,
+)
+focus_ring = circle(
+    at=(focus_x, focus_y),
+    r=0.24,
+    fill=Color.amber,
+    opacity=0.45,
+    stroke=Color.orange,
+    label="焦斑探针",
+).on_drag(vary("focus_x", min=-3.8, max=3.8), vary("focus_y", min=-2.2, max=2.2))
+
+wave3 = sc_w3.state(
+    domain.grid(
+        (128, 84),
+        x=(-5.0, 5.0),
+        y=(-3.2, 3.2),
+        solids=[solid(mirror_poly, u=0.0, up=0.0)],
+    ),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+sponge_k3 = 0.22 if w_mode3 == "ripples" else 0.0
+
+def mirror_wave_step(s):
+    sponge = np.where(s.edist < 8.0, sponge_k3 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.001 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.19 * s.u.lap()) / (1.0 + damp)
+    d_src = np.hypot(s.x + 2.8, s.y)
+    drive = 1.15 * np.sin(2.0 * pi * freq3 * s.t)
+    return {"u": np.where(d_src < 0.18, drive, un), "up": s.u}
+
+sc_w3.evolve(rule.step(wave3, mirror_wave_step, substeps=4), dt=0.014)
+vw3.draw(
+    heatmap(wave3.u, cmap="coolwarm", range=(-0.75, 0.75)),
+    mirror_poly,
+    focus_ring,
+)

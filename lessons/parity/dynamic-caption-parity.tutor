@@ -1,0 +1,13 @@
+md("# 动态标题与公式对齐测试")
+sc = scene()
+x0 = sc.input(2.0)
+v = sc.view(title="动态标题与公式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+P = point(at=(x0, 0.5 * x0), fill=Color.blue, size=Size.lg, label=f"P({round(x0, 1)}, {round(0.5 * x0, 1)})") \
+    .on_drag(vary("x0", min=-4.0, max=4.0))
+v.draw(
+    P,
+    segment(a=(0, 0), b=P, stroke=Color.blue, weight=Weight.bold),
+    tex(tex=r"y = \frac{1}{2}x", at=(-3.5, 2.6), color=Color.purple, size=Size.lg),
+    text(text=f"当前斜率 k = 0.5, x = {round(x0, 2)}", at=(0.0, -3.1), color=Color.slate, size=Size.md),
+)

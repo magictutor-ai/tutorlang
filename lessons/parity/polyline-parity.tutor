@@ -1,0 +1,7 @@
+md("# 折线样式对齐测试")
+sc = scene()
+v = sc.view(title="折线样式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(polyline(pts=[(-5.0, 2.2), (-3.2, 3.2), (-1.4, 1.8), (0.4, 3.0)], stroke=Color.blue, weight=Weight.normal, label="实线折线"))
+v.draw(polyline(pts=[(1.2, 2.0), (2.6, 3.2), (4.0, 1.6), (5.2, 2.8)], stroke=Color.red, weight=Weight.bold, line_style=LineStyle.dashed, label="虚线折线"))
+v.draw(polyline(pts=[(-4.6, -1.6), (-2.0, -2.8), (0.8, -1.2), (3.6, -2.6), (5.0, -1.0)], stroke=Color.green, weight=Weight.thin, line_style=LineStyle.dotted, label="点线折线"))

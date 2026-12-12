@@ -1,0 +1,100 @@
+# 物理教学案例：磁场、磁感线与带电粒子 3D 洛伦兹力螺旋运动
+# 左图 2D 展示磁偶极磁感线（v.implicit）+ 垂直磁场平面的回旋圆投影、速度矢量 v 与向心洛伦兹力 F = qv×B
+# 右图 3D 展示通电螺线管线圈、沿 z 轴磁感线与带电粒子 3D 螺旋运动实时动画（play=True）
+# 拖动「磁场强度 B」观察回旋半径 R = mv⊥/(qB) 收缩，拖动「入射倾角 θ」改变螺距
+
+md("# 电磁学：磁场与带电粒子 3D 洛伦兹力螺旋运动")
+
+sc = scene(title="磁场与洛伦兹力 2D/3D 联动")
+b_field, pitch = sc.input(1.25), sc.input(0.52)
+t_fly = sc.input(0.0, min=0.0, max=6.283185, play=True, period=3800)
+
+v2 = sc.view(title="2D 磁感线截面与回旋投影", x=(-3.8, 3.8), y=(-3.2, 3.2), axes=True, grid=Grid.cartesian)
+v3 = sc.view(title="3D 螺线管磁场与粒子螺旋轨迹", x=(-3.2, 3.2), y=(-3.2, 3.2), z=(-2.8, 2.8), box3d=True, xy_plane3d=True)
+
+# 磁偶极子磁通函数 psi(x, y) = y^2 / (x^2 + y^2)^(3/2)（用于绘制经典闭合磁感线）
+def dipole_flux(x, y):
+    r2 = x * x + y * y + 0.14
+    r = sqrt(r2)
+    return (y * y) / (r2 * r)
+
+# 1. 左画板（2D）：静态磁偶极磁感线背景（0 状态依赖 -> 全部命中 dep_cache，拖拽零重算！）
+for lv in [0.22, 0.38, 0.62]:
+    v2.draw(implicit(
+        fn=lambda x, y: dipole_flux(x, y) - lv,
+        x=(-3.4, 3.4),
+        y=(-2.8, 2.8),
+        steps=(28, 24),
+        color=Color.blue,
+        weight=Weight.thin,
+        opacity=0.35,
+    ))
+
+# 磁极 N / S 标识（静态命中 dep_cache）
+v2.draw(point(at=(-0.65, 0.0), fill=Color.red, size=Size.md, label="N"))
+v2.draw(point(at=(0.65, 0.0), fill=Color.blue, size=Size.md, label="S"))
+
+# 回旋运动参数（v0 = 2.0，R = v⊥ / B，角速度 ω = B）
+v_perp2 = 2.0 * cos(pitch)
+r_cyc2 = v_perp2 / b_field
+ang2 = b_field * t_fly
+px2 = r_cyc2 * cos(ang2)
+py2 = r_cyc2 * sin(ang2)
+
+# 垂直磁场平面内的回旋圆投影
+v2.draw(circle(at=(0.0, 0.0), r=r_cyc2, stroke=Color.orange, fill=Fill.none, weight=Weight.bold, label="回旋圆"))
+
+# 切向速度矢量 v 与向心洛伦兹力矢量 F（严格正交）
+vx2 = -sin(ang2) * 0.95
+vy2 = cos(ang2) * 0.95
+fx2 = -cos(ang2) * (0.55 * b_field)
+fy2 = -sin(ang2) * (0.55 * b_field)
+v2.draw(vector(a=(px2, py2), b=(px2 + vx2, py2 + vy2), stroke=Color.green, weight=Weight.bold, label="v"))
+v2.draw(vector(a=(px2, py2), b=(px2 + fx2, py2 + fy2), stroke=Color.purple, weight=Weight.bold, label="F"))
+v2.draw(point(at=(px2, py2), fill=Color.red, size=Size.lg, label="q+"))
+
+# 底部两个参数拖拽手柄：磁场强度 B（左侧）与入射倾角 θ（右侧）
+v2.draw(segment(a=(-3.3, -2.75), b=(-0.4, -2.75), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+b_x = -3.3 + (b_field - 0.65) / 1.85 * 2.9
+v2.draw(point(at=(b_x, -2.75), fill=Color.blue, size=Size.lg, label="磁场 B") \
+    .on_drag(vary("b_field", min=0.65, max=2.50)))
+
+v2.draw(segment(a=(0.4, -2.75), b=(3.3, -2.75), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+p_x = 0.4 + (pitch - 0.05) / 1.15 * 2.9
+v2.draw(point(at=(p_x, -2.75), fill=Color.teal, size=Size.lg, label="倾角 θ") \
+    .on_drag(vary("pitch", min=0.05, max=1.20)))
+
+# 2. 右画板（3D）：通电螺线管线圈 + 沿 +z 轴匀强磁感线（纯静态 -> 全部命中 dep_cache！）
+for zk in [-2.0, -1.0, 0.0, 1.0, 2.0]:
+    v3.draw(circle(at=(0.0, 0.0, zk), r=2.45, normal=(0.0, 0.0, 1.0), stroke=Color.orange, fill=Fill.none, weight=Weight.thin, opacity=0.42))
+
+for gx in [-1.5, 0.0, 1.5]:
+    for gy in [-1.5, 0.0, 1.5]:
+        v3.draw(segment(a=(gx, gy, -2.5), b=(gx, gy, 2.5), stroke=Color.blue, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.30))
+
+# 3D 螺旋轨迹（120 点高密参数曲线，仅依赖 b_field 与 pitch -> 动画飞行时轨迹本身命中 dep_cache！）
+v_perp3 = 2.0 * cos(pitch)
+v_par3 = 2.0 * sin(pitch)
+r_cyc3 = v_perp3 / b_field
+z_span3 = 2.4 * sin(pitch) + 0.35
+
+v3.draw(curve(
+    fn=lambda s: (r_cyc3 * cos(b_field * s), r_cyc3 * sin(b_field * s), -z_span3 + (2.0 * z_span3) * (s / 6.283185)),
+    t=(0.0, 6.283185),
+    steps=120,
+    color=Color.orange,
+    weight=Weight.bold,
+))
+
+# 实时沿 3D 螺旋线飞行的带电粒子 + 3D 速度/洛伦兹力矢量
+ang3 = b_field * t_fly
+px3 = r_cyc3 * cos(ang3)
+py3 = r_cyc3 * sin(ang3)
+pz3 = -z_span3 + (2.0 * z_span3) * (t_fly / 6.283185)
+v3.draw(sphere(at=(px3, py3, pz3), r=0.17, color=Color.red, fill=Color.red, label="q+"))
+v3.draw(segment(a=(px3, py3, pz3), b=(px3 - sin(ang3) * 0.85, py3 + cos(ang3) * 0.85, pz3 + 0.35 * v_par3), stroke=Color.green, weight=Weight.bold))
+v3.draw(segment(a=(px3, py3, pz3), b=(px3 - cos(ang3) * (0.45 * b_field), py3 - sin(ang3) * (0.45 * b_field), pz3), stroke=Color.purple, weight=Weight.bold))
+
+# 3D 画板内直接拖拽调节磁场强度的控制球
+v3.draw(sphere(at=(2.45, 0.0, -2.0 + (b_field - 0.65) / 1.85 * 4.0), r=0.18, color=Color.blue, fill=Color.blue, label="磁场 B") \
+    .on_drag(vary("b_field", min=0.65, max=2.50)))

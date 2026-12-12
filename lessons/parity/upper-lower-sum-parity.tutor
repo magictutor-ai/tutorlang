@@ -1,0 +1,19 @@
+md("# 上下和渲染对齐测试")
+sc = scene()
+n = sc.input(6)
+v = sc.view(title="上下和渲染对齐测试", x=(-0.5, 5.5), y=(-0.5, 4.5), axes=True)
+
+curve_pts = [(i * 0.1, 0.4 + 0.14 * (i * 0.1) * (i * 0.1)) for i in range(51)]
+v.draw(polyline(pts=curve_pts, stroke=Color.blue, weight=Weight.bold, label="y = 0.4 + 0.14x²"))
+
+dx = 4.5 / n
+for i in range(int(n)):
+    x0 = 0.5 + i * dx
+    x1 = x0 + dx
+    y_lo = 0.4 + 0.14 * x0 * x0
+    y_hi = 0.4 + 0.14 * x1 * x1
+    v.draw(
+        rect(at=(x0, 0.0), w=dx, h=y_hi, from_corner=True, key=i, stroke=Color.red, fill=Color.red, opacity=0.14),
+        rect(at=(x0, 0.0), w=dx, h=y_lo, from_corner=True, key=100 + i, stroke=Color.green, fill=Color.green, opacity=0.24),
+    )
+v.draw(text(text=f"分割份数 n = {int(n)}", at=(1.8, 4.0), color=Color.slate, size=Size.md))

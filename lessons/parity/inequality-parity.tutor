@@ -1,0 +1,10 @@
+md("# 不等式渲染对齐测试")
+sc = scene()
+v = sc.view(title="不等式区域渲染对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+# y <= 0.5x + 1 半平面阴影
+v.draw(polygon(pts=[(-6, -4), (6, -4), (6, 4), (-6, -2)], stroke=Color.blue, fill=Fill.light, opacity=0.35))
+v.draw(segment(a=(-6, -2), b=(6, 4), stroke=Color.blue, weight=Weight.bold, label="y ≤ 0.5x + 1"))
+
+# 严格不等式圆盘 x^2 + y^2 < 4
+v.draw(circle(at=(0, 0), r=2.0, stroke=Color.red, line_style=LineStyle.dashed, fill=Color.red, opacity=0.18, label="x²+y² < 4"))

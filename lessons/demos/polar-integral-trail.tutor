@@ -1,0 +1,44 @@
+# 极坐标网格、π 刻度、两曲线涂色、沿对象拖拽与动点留痕演示
+
+md("# 极坐标心形线与定积分面积（统一坐标体系演示）")
+
+sc = scene(title="极坐标与定积分")
+
+# 1. 极坐标视口：grid=Grid.polar + r=2.6 简写 + polar_curve + polar() + trail=True + along()
+th = sc.input(deg(60), min=0.0, max=2 * pi, play=True, period=6000)
+v1 = sc.view(title="极坐标心形线 r = 1 + cos θ（拖蓝点 P 看极坐标读数与渐隐轨迹）", r=2.6, grid=Grid.polar)
+
+cardioid = polar_curve(fn=lambda t: 1.0 + cos(t), stroke=Color.red, weight=Weight.bold, label="r = 1 + cos θ")
+r_now = 1.0 + cos(th)
+P = point(at=polar(r_now, th), size=Size.lg, fill=Color.blue, label="P", trail=True) \
+    .on_drag(along("th", min=0.0, max=2 * pi))
+v1.draw(cardioid, P, segment(a=(0, 0), b=P, stroke=Color.blue, line_style=LineStyle.dashed, label="r"))
+
+md("切换到极坐标底纸后，拖动蓝点 P 绕心形线滑动，气泡实时显示 (r, θ) 并留下渐隐轨迹。").say().at("心形线", [
+    spotlight(cardioid, P),
+    highlight(cardioid),
+])
+
+# 2. 直角视口：x_step=pi + fill_between 正负双色涂色 + 沿圆拖拽 along(circle)
+a, b = sc.input(-pi / 2), sc.input(3 * pi / 2)
+v2 = sc.view(title="三角定积分与两曲线涂色（拖边界点 a, b；X 轴自动标 π/2, π, 3π/2）", x=(-pi, 2 * pi), y=(-2.0, 2.2), x_step=pi)
+
+f_curve = plot(fn=lambda x: sin(x), x=(-pi, 2 * pi), stroke=Color.blue, weight=Weight.bold, label="sin x")
+area = fill_between(
+    upper=lambda x: sin(x),
+    lower=0.0,
+    x=(a, b),
+    fill=Color.blue,
+    neg_fill=Color.red,
+    opacity=0.26,
+)
+pa = point(at=(a, 0.0), size=Size.md, fill=Color.blue, label="a") \
+    .on_drag(vary("a", min=-pi, max=2 * pi))
+pb = point(at=(b, 0.0), size=Size.md, fill=Color.orange, label="b") \
+    .on_drag(vary("b", min=-pi, max=2 * pi))
+v2.draw(f_curve, area, pa, pb)
+
+md("在 π 刻度坐标轴下，正面积涂蓝、负面积涂红，拖动边界点 a、b 直观看到积分正负抵消。").say().at("正面积", [
+    highlight(f_curve),
+    enclose(pa, pb, label="积分区间 [a, b]"),
+])

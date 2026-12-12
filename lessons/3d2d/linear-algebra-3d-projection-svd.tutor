@@ -1,0 +1,86 @@
+# 3D+2D 跨学科示例 3（线性代数）：三维线性变换、行列式体积缩放与 XY 正交投影
+
+md(r"""
+# 线性代数：三维基变换、行列式与二维投影
+
+矩阵 $A = [\mathbf{v}_1,\; \mathbf{v}_2,\; \mathbf{v}_3]$ 将单位立方体映射为三维平行六面体，其有向体积恰为 $|\det A|$：
+- 拖动右侧 2D 画板上的蓝色基向量终点 $\mathbf{v}_1$ 或绿色基向量终点 $\mathbf{v}_2$，实时联动左侧 3D 平行六面体变形；
+- 调节 Z 轴拉伸 $s_z$ 与剪切 $k_z$，观察 2D 投影面积 $|\det A_{xy}|$ 保持不变，而 3D 体积随 $s_z$ 线性缩放（剪切不改体积！）。
+""")
+
+sc = scene(title="三维线性变换与二维 XY 投影联动")
+a11 = sc.input(1.4, min=-2.2, max=2.4, step=0.05, ui=slider("v₁·x"))
+a21 = sc.input(0.3, min=-2.0, max=2.0, step=0.05, ui=slider("v₁·y"))
+a12 = sc.input(0.4, min=-2.0, max=2.0, step=0.05, ui=slider("v₂·x"))
+a22 = sc.input(1.3, min=-2.2, max=2.4, step=0.05, ui=slider("v₂·y"))
+kz = sc.input(0.45, min=-1.2, max=1.2, step=0.05, ui=slider("Z 轴剪切 k_z"))
+sz = sc.input(1.3, min=0.2, max=2.2, step=0.05, ui=slider("Z 轴高度 s_z"))
+
+v3 = sc.view(
+    title="3D 变换后的平行六面体（灰框=原单位立方体）",
+    x=(-2.5, 3.2), y=(-2.5, 3.2), z=(-0.5, 3.0),
+    box3d=True,
+    xy_plane3d=True,
+)
+v2 = sc.view(
+    title="2D XY 正交投影（拖动红/绿基向量终点）",
+    x=(-2.5, 3.2), y=(-2.5, 3.2),
+    axes=True,
+    x_label="x",
+    y_label="y",
+)
+
+# 原单位立方体参考框
+v3.draw(box(at=(0.5, 0.5, 0.5), size=1.0, color=Color.slate, fill=Fill.none, opacity=0.45))
+
+# 变换后三个基向量：v1=(a11, a21, 0), v2=(a12, a22, 0), v3=(kz, 0, sz)
+p000 = (0.0, 0.0, 0.0)
+p100 = (a11, a21, 0.0)
+p010 = (a12, a22, 0.0)
+p110 = (a11 + a12, a21 + a22, 0.0)
+p001 = (kz, 0.0, sz)
+p101 = (a11 + kz, a21, sz)
+p011 = (a12 + kz, a22, sz)
+p111 = (a11 + a12 + kz, a21 + a22, sz)
+
+# 3D 平行六面体底面、顶面与四条侧棱
+v3.draw(polygon(pts=[p000, p100, p110, p010], fill=Color.blue, stroke=Color.blue, opacity=0.22))
+v3.draw(polygon(pts=[p001, p101, p111, p011], fill=Color.teal, stroke=Color.teal, opacity=0.28))
+for e_a, e_b in [
+    (p000, p001), (p100, p101), (p010, p011), (p110, p111),
+    (p100, p110), (p010, p110), (p001, p101), (p001, p011), (p101, p111), (p011, p111),
+]:
+    v3.draw(segment(a=e_a, b=e_b, stroke=Color.blue, weight=Weight.normal, opacity=0.75))
+
+# 三条主基向量箭头
+v3.draw(vector(a=p000, b=p100, stroke=Color.red, weight=Weight.bold, label="v₁"))
+v3.draw(vector(a=p000, b=p010, stroke=Color.green, weight=Weight.bold, label="v₂"))
+v3.draw(vector(a=p000, b=p001, stroke=Color.purple, weight=Weight.bold, label="v₃"))
+
+# 2D XY 投影平行四边形与可拖拽基向量
+v2.draw(polygon(
+    pts=[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
+    fill=Color.slate,
+    stroke=Color.slate,
+    opacity=0.12,
+))
+v2.draw(polygon(
+    pts=[(0.0, 0.0), (a11, a21), (a11 + a12, a21 + a22), (a12, a22)],
+    fill=Color.blue,
+    stroke=Color.blue,
+    opacity=0.25,
+))
+v2.draw(vector(a=(0.0, 0.0), b=(a11, a21), stroke=Color.red, weight=Weight.bold, label="v₁"))
+v2.draw(vector(a=(0.0, 0.0), b=(a12, a22), stroke=Color.green, weight=Weight.bold, label="v₂"))
+v2.draw(point(at=(a11, a21), fill=Color.red, stroke=Color.white, size=Size.lg) \
+    .on_drag(vary(["a11", "a21"], min=-2.0, max=2.2)))
+v2.draw(point(at=(a12, a22), fill=Color.green, stroke=Color.white, size=Size.lg) \
+    .on_drag(vary(["a12", "a22"], min=-2.0, max=2.2)))
+
+det_xy = abs(a11 * a22 - a12 * a21)
+det_3d = det_xy * abs(sz)
+v2.draw(tex(
+    tex=rf"|\det A_{{xy}}| = {round(det_xy, 2)},\; |\det A| = {round(det_3d, 2)}",
+    at=(0.35, 2.75),
+    color=Color.blue,
+))

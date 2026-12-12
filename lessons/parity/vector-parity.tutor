@@ -1,0 +1,10 @@
+md("# 向量样式对齐测试")
+sc = scene()
+v = sc.view(title="向量样式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(vector(a=(-4.5, 2.2), b=(-1.2, 3.2), stroke=Color.blue, weight=Weight.normal, label="a"))
+v.draw(vector(a=(-4.5, 0.4), b=(-1.0, 1.2), stroke=Color.red, weight=Weight.bold, label="b"))
+v.draw(vector(a=(-4.5, -1.6), b=(-1.2, -2.6), stroke=Color.green, weight=Weight.thin, line_style=LineStyle.dashed, label="c"))
+v.draw(vector(a=(1.0, 0.0), b=(4.2, 2.4), stroke=Color.purple, weight=Weight.bold, label="u + v"))
+v.draw(vector(a=(1.0, 0.0), b=(4.2, 0.0), stroke=Color.orange, weight=Weight.normal, label="u"))
+v.draw(vector(a=(4.2, 0.0), b=(4.2, 2.4), stroke=Color.teal, weight=Weight.normal, label="v"))

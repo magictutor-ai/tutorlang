@@ -1,0 +1,71 @@
+# 标杆课：水流冲转四叶水车（`fluid_2d` + `domain.bodies` 铰链旋转双向耦合）
+
+md(r"""
+# 流体力学：下击式水车叶片受力与旋转力矩耦合
+
+左侧导流挡板将来流引导至四叶水车下半部。流体求解器通过 `no_slip(mech[wheel], traction=newtonian(...))` 实时对四枚叶片做牛顿水动力与压差力矩归约，直接汇入 `rule.rigid_dynamics` 铰链水车刚体驱动其持续旋转。拖动来流速度控制点或直接拨动叶片观察力矩平衡！
+""")
+
+sc = scene(title="下击式水流冲转水车")
+u_in = sc.input(1.75, min=0.4, max=2.8, step=0.05, ui=slider("来流速度 u₀"))
+
+v_wf = sc.view(title="二维粘性水流与四叶水车", x=(-5.0, 5.0), y=(-3.0, 3.0), axes=False)
+
+# 上游上半侧导流板：遮挡水车上半部，让水流集中冲击下半部叶片产生净逆时针力矩
+baffle = rect(at=(-2.4, 1.35), w=2.2, h=2.1, fill=Color.slate, stroke=Color.white, weight=Weight.bold, label="导流堰")
+
+wheel = body(
+    [
+        rect(w=2.9, h=0.22),
+        rect(w=0.22, h=2.9),
+        circle(r=0.32),
+    ],
+    at=(0.35, 0.25),
+    rot=0.26,
+    mass=2.4,
+    inertia=1.2,
+    damping=0.42,
+    fill=Color.amber,
+    stroke=Color.white,
+)
+
+mech = sc.state(domain.bodies([wheel]))
+
+flow = sc.state(
+    domain.grid((104, 60), x=(-5.0, 5.0), y=(-3.0, 3.0), edges="clamp"),
+    vel=(1.75, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    plan.split(
+        fluid_2d(
+            flow,
+            nu=0.0025,
+            vorticity=1.8,
+            iters=32,
+            boundaries=[
+                inlet("xmin", velocity=(u_in, 0.0)),
+                no_slip(baffle),
+                no_slip(mech[wheel], traction=newtonian(mu=0.0025)),
+            ],
+        ),
+        rule.rigid_dynamics(mech, joints=[joint.pin(wheel, at=(0.35, 0.25))]),
+    ),
+    dt=0.018,
+)
+
+theta_deg = (mech[wheel].rot * 180.0 / 3.14159265) % 360.0
+
+v_wf.draw(
+    heatmap(flow.speed, cmap="magma"),
+    arrows(flow, step=6),
+    baffle,
+    bodies(mech, fill=Color.amber, stroke=Color.white).on_drag(),
+    segment(a=(1.8, 2.55), b=(4.5, 2.55), stroke=Color.white, weight=Weight.thin),
+    point(
+        at=(1.8 + (u_in - 0.4) / 2.4 * 2.7, 2.55),
+        fill=Color.teal, stroke=Color.white, size=Size.md, label=rf"u_0 = {round(u_in, 2)}",
+    ).on_drag(vary("u_in", min=0.4, max=2.8)),
+    tex(tex=rf"\theta = {round(theta_deg, 1)}^\circ", at=(3.2, -2.55), color=Color.amber),
+)

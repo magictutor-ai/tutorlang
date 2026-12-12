@@ -1,0 +1,126 @@
+# 天体物理（3D 流体辐射蒸发体积场 + `fluid_3d` + `volume(...)`）：创生之柱实时演化
+
+md(r"""
+# 实时 3D 光蒸发雕刻：从分子云自己长出的“创生之柱”
+
+本课由通用三维 `fluid_3d`（辐射风向下吹扫 + 速度平流 + 最终不可压缩投影 + 尘埃浓度 `dye` 平流）与 `volume(cloud.dye, cmap="inferno")` 实时驱动：
+- **三根巨柱从方程中自然涌现**：顶部 O 型星团 `NGC 6611` 向下吹出电离辐射风，而 **3 颗致密分子云核（EGGs）** 挡住迎光气流并持续补给冷尘埃，在背光面自然雕出三座高耸尘埃巨柱；
+- **互动探索**：在右侧 $(x, z)$ 控制图里**直接拖动 3 颗致密核或 O 型星团**，观察 3D 阴影柱体实时重塑；拖动波长滑块在哈勃可见光与韦布近红外间切换！
+""")
+
+sc = scene(title="实时 3D 辐射流体：创生之柱自雕刻实验室")
+uv_power = sc.input(2.2, min=0.4, max=4.5, step=0.2, ui=slider("NGC 6611 紫外辐射功率"))
+lam = sc.input(0.65, min=0.5, max=4.4, step=0.1, ui=slider("观测波长 λ (μm)（哈勃 ↔ 韦布）"))
+sx_star = sc.input(1.6, min=-2.6, max=2.6)
+sz_star = sc.input(4.8, min=3.6, max=5.3)
+c1x = sc.input(-1.55, min=-2.6, max=2.4)
+c1z = sc.input(3.35, min=1.4, max=4.0)
+c2x = sc.input(0.10, min=-2.4, max=2.4)
+c2z = sc.input(2.85, min=1.4, max=3.8)
+c3x = sc.input(1.65, min=-2.4, max=2.6)
+c3z = sc.input(2.25, min=1.2, max=3.4)
+
+v3 = sc.view(
+    title="3D 辐射光蒸发体积场（拖拽旋转）",
+    x=(-3.4, 3.4),
+    y=(-2.4, 2.4),
+    z=(0.0, 5.4),
+    axes=False,
+    box3d=False,
+    xy_plane3d=False,
+    bg=rgb(4, 6, 15),
+    camera=(18.0, 10.0),
+)
+v2 = sc.view(
+    title="2D (x, z) 操控图：拖动青色 O 型星团或 3 颗致密云核重塑 3D 阴影柱",
+    x=(-3.4, 3.4),
+    y=(0.0, 5.5),
+    axes=True,
+    x_label="x (ly)",
+    y_label="z (ly)",
+    bg=rgb(6, 9, 20),
+)
+
+o_star = sphere(at=(sx_star, 0.45, sz_star), r=0.18, color=Color.teal, fill=Color.teal)
+egg1 = sphere(at=(c1x, -0.05, c1z), r=0.42, color=Color.amber, fill=Color.orange, opacity=0.35)
+egg2 = sphere(at=(c2x, 0.10, c2z), r=0.38, color=Color.amber, fill=Color.orange, opacity=0.35)
+egg3 = sphere(at=(c3x, -0.15, c3z), r=0.34, color=Color.amber, fill=Color.orange, opacity=0.35)
+
+halo1 = sphere(at=(c1x, -0.05, c1z), r=0.58, fill=Color.amber, opacity=0.0)
+halo2 = sphere(at=(c2x, 0.10, c2z), r=0.52, fill=Color.amber, opacity=0.0)
+halo3 = sphere(at=(c3x, -0.15, c3z), r=0.48, fill=Color.amber, opacity=0.0)
+
+cloud = sc.state(
+    domain.grid(
+        (24, 18, 24),
+        x=(-3.4, 3.4),
+        y=(-2.4, 2.4),
+        z=(0.0, 5.4),
+        edges="clamp",
+        regions=[
+            region(halo1, dye=0.95),
+            region(halo2, dye=0.92),
+            region(halo3, dye=0.88),
+        ],
+    ),
+    vel=(0.0, 0.0, -0.6),
+    dye=0.0,
+    p=unknown(0.0),
+    bounds={"dye": (0.0, 1.2)},
+)
+
+def photo_evap(s):
+    dx = s.x - sx_star
+    dy = s.y - 0.45
+    dz = s.z - sz_star
+    inv_r = 1.0 / np.sqrt(dx * dx + dy * dy + dz * dz + 0.64)
+    return {
+        "vx": 0.42 * uv_power * dx * inv_r,
+        "vy": 0.42 * uv_power * dy * inv_r,
+        "vz": 0.42 * uv_power * dz * inv_r,
+        "dye": 0.006 * s.dye.lap() - 0.06 * s.dye,
+    }
+
+sc.evolve(
+    plan.split(
+        rule.rate(cloud, photo_evap),
+        fluid_3d(
+            cloud,
+            nu=0.004,
+            iters=20,
+            boundaries=[no_slip(egg1), no_slip(egg2), no_slip(egg3)],
+            scalars=[("dye", 0.985)],
+        ),
+    ),
+    dt=0.04,
+)
+
+dust_op = min(1.45, max(0.14, 1.25 * ((0.55 / lam) ** 1.35)))
+v3.draw(
+    o_star,
+    sphere(at=(sx_star - 0.55, 0.70, sz_star + 0.12), r=0.11, color=Color.white, fill=Color.white),
+    sphere(at=(sx_star + 0.48, 0.20, sz_star - 0.18), r=0.10, color=Color.blue, fill=Color.blue),
+    egg1,
+    egg2,
+    egg3,
+    volume(cloud.dye, cmap="inferno", range=(0.0, 1.0), opacity=dust_op),
+)
+
+v2.draw(
+    segment(a=(sx_star, sz_star), b=(c1x, c1z), color=Color.teal, line_style=LineStyle.dashed, opacity=0.55),
+    segment(a=(sx_star, sz_star), b=(c2x, c2z), color=Color.teal, line_style=LineStyle.dashed, opacity=0.55),
+    segment(a=(sx_star, sz_star), b=(c3x, c3z), color=Color.teal, line_style=LineStyle.dashed, opacity=0.55),
+    point(at=(sx_star, sz_star), fill=Color.teal, stroke=Color.white, size=Size.lg, label="NGC 6611")
+      .on_drag(vary(["sx_star", "sz_star"])),
+    point(at=(c1x, c1z), fill=Color.amber, stroke=Color.white, size=Size.lg, label="云核Ⅰ")
+      .on_drag(vary(["c1x", "c1z"])),
+    point(at=(c2x, c2z), fill=Color.orange, stroke=Color.white, size=Size.lg, label="云核Ⅱ")
+      .on_drag(vary(["c2x", "c2z"])),
+    point(at=(c3x, c3z), fill=Color.red, stroke=Color.white, size=Size.lg, label="云核Ⅲ")
+      .on_drag(vary(["c3x", "c3z"])),
+    tex(
+        tex=rf"P_{{\text{{UV}}}} = {round(uv_power, 1)},\; \lambda = {round(lam, 2)}\,\mu\text{{m}}",
+        at=(-1.55, 5.12),
+        color=Color.amber,
+    ),
+)

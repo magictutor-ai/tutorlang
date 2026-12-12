@@ -1,0 +1,30 @@
+# 交互演示：Simple Triangle（可拖顶点三角形 + 重心与面积联动）
+# 纯交互教具（无旁白），演示多顶点 2D vary(["x", "y"]) 与几何不变量实时联动
+
+sc = scene(title="Dragology：可拖顶点三角形（Simple Triangle）")
+v = sc.view(x=(0, 14), y=(0, 9), axes=False)
+ax, ay, bx, by, cx, cy = sc.input(3.0), sc.input(2.0), sc.input(11.0), sc.input(2.2), sc.input(6.5), sc.input(7.0)
+
+area = abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) * 0.5
+gx = (ax + bx + cx) / 3.0
+gy = (ay + by + cy) / 3.0
+
+v.draw(text(text=f"拖动任意顶点 A / B / C   |   三角形面积 S = {int(area * 10) / 10.0}", at=(7.0, 8.3), fill=Color.gray))
+
+# 三角形本体与三条中线
+v.draw(polygon(pts=[(ax, ay), (bx, by), (cx, cy)], fill=Color.blue, stroke=Color.blue))
+v.draw(segment(a=(ax, ay), b=((bx + cx) * 0.5, (by + cy) * 0.5), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+v.draw(segment(a=(bx, by), b=((ax + cx) * 0.5, (ay + cy) * 0.5), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+v.draw(segment(a=(cx, cy), b=((ax + bx) * 0.5, (ay + by) * 0.5), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+
+# 重心 G
+g_node = circle(at=(gx, gy), r=0.28, fill=Color.red, stroke=Color.white, weight=Weight.thin, label="G")
+v.draw(g_node)
+
+# 3 个自由顶点
+va = circle(at=(ax, ay), r=0.42, fill=Color.blue, stroke=Color.white, label="A").on_drag(vary(["ax", "ay"], min=0.6, max=13.4))
+v.draw(va)
+vb = circle(at=(bx, by), r=0.42, fill=Color.orange, stroke=Color.white, label="B").on_drag(vary(["bx", "by"], min=0.6, max=13.4))
+v.draw(vb)
+vc = circle(at=(cx, cy), r=0.42, fill=Color.green, stroke=Color.white, label="C").on_drag(vary(["cx", "cy"], min=0.6, max=13.4))
+v.draw(vc)

@@ -1,0 +1,117 @@
+# 全能力综合演示：统一 \span 跨块联动 + Dragology 4 大新原语 + 100% 强类型 DSL
+
+title = md(r"# 全能力综合演示：\span{span_tag}{\span 联动} 与 Dragology 新原语")
+
+intro = md(r"本课集中演示近期落地的 5 项核心能力：文档中 \span{doc_term}{标题、正文与公式} 均支持 \\span 精确标注并参与高亮/连线；下方两个交互视口分别演示元件库拖出复制与跨等号变号门控。")
+
+eq = md(r"$$2x \span{lhs_b}{+ 3} = \span{rhs_val}{11} \implies 2x = 11 \span{rhs_b}{- 3}$$")
+
+md("先看文档与公式的统一标注：点击或播放旁白时，标题、正文与公式中的关键片段可以直接跨块高亮并连线。").say().at("跨块高亮", [
+    highlight(title.span("span_tag"), intro.span("doc_term"), color=Color.blue),
+]).at("连线", [
+    link(eq.span("lhs_b"), eq.span("rhs_b"), label="跨等号变号", color=Color.orange),
+])
+
+# =============================================================================
+# 1. 视口一：元件库拖出复制（switch_to_state_and_follow + emerge_from）
+# =============================================================================
+md(r"## 1. 元件库拖出复制：\span{p1}{switch_to_state_and_follow} + emerge_from")
+
+sc1 = scene()
+v1 = sc1.view(title="从左侧元件库拖出 2kg 砝码到右侧秤盘", x=(-5.5, 5.5), y=(-3.2, 3.2), axes=False)
+placed = sc1.input(False)
+tray_x = sc1.input(2.2)
+
+# 左侧模板区与右侧秤盘
+v1.draw(rect(at=(-3.4, 0.0), w=2.6, h=4.4, fill=Color.slate, opacity=0.14, stroke=Color.slate))
+v1.draw(text(text="元件库（拖出不消失）", at=(-3.4, 1.85), color=Color.slate, size=Size.sm))
+v1.draw(rect(at=(2.2, -0.3), w=4.8, h=3.6, fill=Color.blue, opacity=0.12, stroke=Color.blue))
+v1.draw(text(text="实验秤盘区", at=(2.2, 1.2), color=Color.blue, size=Size.sm))
+
+# 模板砝码：拖动即切换状态并把拖拽权无缝转交给新克隆出的砝码
+palette_w = rect(
+    at=(-3.4, 0.0),
+    w=1.5,
+    h=1.1,
+    fill=Color.orange,
+    opacity=0.28,
+    stroke=Color.orange,
+    weight=Weight.bold,
+    label="2 kg",
+).on_drag(
+    switch_to_state_and_follow({"placed": True, "tray_x": 2.2}, "cloned_w")
+)
+v1.draw(palette_w)
+
+if placed:
+    # 克隆砝码从模板位置平滑浮现，并可在秤盘内左右微调
+    cloned_w = rect(
+        at=(tray_x, -0.4),
+        w=1.5,
+        h=1.1,
+        fill=Color.green,
+        opacity=0.28,
+        stroke=Color.green,
+        weight=Weight.bold,
+        label="已放 2 kg",
+    ).emerge_from(palette_w).on_drag(vary("tray_x", min=0.5, max=3.9))
+    v1.draw(cloned_w)
+
+    v1.draw(text(
+        text=f"总质量：2.0 kg（位置 x = {round(tray_x, 1)}）",
+        at=(2.2, -1.7),
+        color=Color.green,
+        size=Size.md,
+    ).emerge_from(palette_w))
+
+md("拖动左侧橙色 2 kg 砝码：原件稳稳留在元件库，克隆体从原位平滑生出并无缝跟随你的手势。").say().at("无缝跟随", [
+    highlight(palette_w),
+])
+
+# =============================================================================
+# 2. 视口二：跨等号变号门控（when_pointer + floating(while_missing=True)）
+# =============================================================================
+md(r"## 2. 跨等号门控：\span{p2}{when_pointer} + floating(while_missing=True)")
+
+sc2 = scene()
+v2 = sc2.view(title="把 +3 拖过中间等号（x = 0）变号为 -3", x=(-5.5, 5.5), y=(-2.6, 2.6), axes=False)
+side = sc2.input("lhs")
+
+# 中间等号分界线
+v2.draw(segment(a=(0.0, -2.0), b=(0.0, 2.0), stroke=Color.slate, line_style=LineStyle.dashed))
+v2.draw(tex(tex="=", at=(0.0, 0.0), size=Size.lg, color=Color.slate))
+v2.draw(tex(tex="2x", at=(-3.6, 0.0), size=Size.lg, color=Color.blue))
+v2.draw(tex(tex="11", at=(2.0, 0.0), size=Size.lg, color=Color.blue))
+
+# 统一节点名 term_b，确保 lhs/rhs 两态共享同一稳定身份，拖过等号 x = 0 时平滑浮空并变号吸合
+term_b = rect(
+    at=(-1.8 if side == "lhs" else 3.8, 0.0),
+    w=1.5,
+    h=1.0,
+    fill=Color.orange if side == "lhs" else Color.purple,
+    opacity=0.28,
+    stroke=Color.orange if side == "lhs" else Color.purple,
+    weight=Weight.bold,
+    label="+ 3" if side == "lhs" else "- 3",
+).on_drag(
+    closest([
+        fixed({"side": "lhs"}).when_pointer(max_x=0.15) if side == "rhs" else fixed({"side": "lhs"}),
+        fixed({"side": "rhs"}).when_pointer(min_x=0.15) if side == "lhs" else fixed({"side": "rhs"}),
+    ]).floating(ghost=0.35).drop_transition(0.2)
+)
+v2.draw(term_b)
+v2.draw(text(
+    text="向右拖过虚线等号 →" if side == "lhs" else "← 拖回左侧还原 +3",
+    at=(-1.8 if side == "lhs" else 3.8, -1.2),
+    color=Color.orange if side == "lhs" else Color.purple,
+    size=Size.sm,
+))
+
+md("拖动橙色 +3 项向右跨过等号虚线：未过线前保持原态，一旦指针跨过等号立即翻转成 -3。").say().at("跨过等号", [
+    enclose(eq.span("lhs_b"), eq.span("rhs_b"), label="等价移项"),
+])
+
+think(
+    "为什么全部采用 100% 强类型 DSL 与统一 \\span 标记？",
+    r"所有顶层文档块、视口配置与动效指令均由 Starlark **强类型签名**校验；拼错参数名、类型不匹配或引用不存在的 `span` 都会在编译期立即拦截。",
+)

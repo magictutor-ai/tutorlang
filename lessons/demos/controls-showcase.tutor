@@ -1,0 +1,110 @@
+# 交互控件实验室：演示原生 Slider（连续 + 离散刻度）/ Toggle（滑动拨片）/ Choice（分段切换）与 span() 图文公式同色联动
+
+md("# 交互控件实验室")
+
+WAVE_COL = Color.blue
+FREQ_COL = Color.amber
+ENV_COL = Color.green
+
+md(f"""
+本演示集中展示画布下方原生控件条（HeroUI 风格大胶囊滑块、滑动拨片开关、分段切换器）以及正文与公式的同色绑定：
+调节 {span("波形振幅 A", WAVE_COL, key="amp")} 与 {span("谐波频率 f", FREQ_COL, key="freq")}，切换波形种类，并开关 {span("包络线", ENV_COL, key="env")} 与采样点。
+
+$$ y(x) = {span("A", WAVE_COL)} \\cdot \\text{{wave}}({span("f", FREQ_COL)} x) $$
+""")
+
+# =============================================================================
+# 1. 单视口波形合成器：Slider（连续 + 离散步进）+ Toggle + Choice + 双向画布拖拽
+# =============================================================================
+sc_wave = scene(frameless=True)
+v_wave = sc_wave.view(
+    title="波形合成器 · 可直接拖动画布上的峰值点，或拖动下方胶囊滑块（两者实时双向同步）",
+    x=(-0.3, 6.6),
+    y=(-2.9, 2.9),
+)
+
+amp = sc_wave.input(1.4, min=0.2, max=2.4, step=0.1, ui=slider("振幅 A"))
+freq = sc_wave.input(2.0, min=1.0, max=6.0, step=1.0, ui=slider("频率 f", unit=" Hz"))
+wave_type = sc_wave.input("sine", ui=choice([("sine", "正弦波"), ("square", "方波近似"), ("triangle", "三角波")], label="波形"))
+show_env = sc_wave.input(True, ui=toggle("包络线"))
+show_pts = sc_wave.input(True, ui=toggle("采样点"))
+
+def eval_wave(x):
+    u = freq * x
+    if wave_type == "square":
+        return amp * (sin(u) + sin(3.0 * u) / 3.0 + sin(5.0 * u) / 5.0) * 1.15
+    if wave_type == "triangle":
+        return amp * (sin(u) - sin(3.0 * u) / 9.0 + sin(5.0 * u) / 25.0) * 1.25
+    return amp * sin(u)
+
+xs = [i * 6.2831853 / 120.0 for i in range(121)]
+wave_pts = [(x, eval_wave(x)) for x in xs]
+
+if show_env:
+    v_wave.draw(segment(a=(0.0, amp), b=(6.2831853, amp), stroke=ENV_COL, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.72))
+    v_wave.draw(segment(a=(0.0, -amp), b=(6.2831853, -amp), stroke=ENV_COL, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.72))
+
+v_wave.draw(polyline(pts=wave_pts, stroke=WAVE_COL, weight=Weight.bold))
+
+if show_pts:
+    for si in range(17):
+        sx = si * 6.2831853 / 16.0
+        v_wave.draw(circle(at=(sx, eval_wave(sx)), r=0.075, fill=FREQ_COL, stroke=Color.white, weight=Weight.thin, key=f"samp_{si}"))
+
+# 画布内峰值拖拽手柄：与下方「振幅 A」滑块共享同一 state，双向同步
+peak_x = 1.5707963 / freq
+v_wave.draw(point(
+    at=(peak_x, amp),
+    size=Size.lg,
+    fill=WAVE_COL,
+    stroke=Color.white,
+    label=f"A = {round(amp, 1)}",
+).on_drag(vary("amp", min=0.2, max=2.4)))
+
+# =============================================================================
+# 2. 双视口跨图共享控件：sc.state 驱动左右视口同步
+# =============================================================================
+SIN_COL = Color.blue
+COS_COL = Color.orange
+
+md(f"""
+## 跨视口共享控件（`sc.state`）
+
+下方控件绑定在场景级 `sc.state` 上，一次拖动或切换同时驱动左侧单位圆与右侧波形展开中的 {span("正弦 sin θ", SIN_COL)} 与 {span("余弦 cos θ", COS_COL)}：
+""")
+
+sc_sync = scene(frameless=True)
+v_circle = sc_sync.view(title="单位圆", x=(-2.4, 2.4), y=(-2.4, 2.4))
+v_proj = sc_sync.view(title="角度展开", x=(-0.3, 6.6), y=(-2.4, 2.4))
+
+theta_deg = sc_sync.input(45.0, min=0.0, max=360.0, step=15.0, ui=slider("角度 θ", unit="°"))
+radius_val = sc_sync.input(1.0, ui=choice([(1.0, "R = 1"), (1.5, "R = 1.5"), (2.0, "R = 2")], label="半径"))
+show_cos = sc_sync.input(True, ui=toggle("显示余弦"))
+
+theta = theta_deg * pi / 180.0
+px_c = radius_val * cos(theta)
+py_c = radius_val * sin(theta)
+
+# 左视口：圆 + 旋转半径 + 正弦/余弦投影
+v_circle.draw(circle(at=(0.0, 0.0), r=radius_val, stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+v_circle.draw(segment(a=(0.0, 0.0), b=(px_c, py_c), stroke=Color.black, weight=Weight.bold))
+v_circle.draw(segment(a=(px_c, 0.0), b=(px_c, py_c), stroke=SIN_COL, weight=Weight.bold))
+if show_cos:
+    v_circle.draw(segment(a=(0.0, 0.0), b=(px_c, 0.0), stroke=COS_COL, weight=Weight.bold))
+v_circle.draw(point(
+    at=(px_c, py_c),
+    size=Size.lg,
+    fill=SIN_COL,
+    stroke=Color.white,
+    label=f"{int(round(theta_deg))}°",
+).on_drag(vary("theta_deg", min=0.0, max=360.0)))
+
+# 右视口：正弦 / 余弦曲线 + 当前相位垂直线
+sin_curve = [(i * 6.2831853 / 90.0, radius_val * sin(i * 6.2831853 / 90.0)) for i in range(91)]
+v_proj.draw(polyline(pts=sin_curve, stroke=SIN_COL, weight=Weight.bold))
+if show_cos:
+    cos_curve = [(i * 6.2831853 / 90.0, radius_val * cos(i * 6.2831853 / 90.0)) for i in range(91)]
+    v_proj.draw(polyline(pts=cos_curve, stroke=COS_COL, weight=Weight.normal, line_style=LineStyle.dashed))
+    v_proj.draw(point(at=(theta, px_c), size=Size.sm, fill=COS_COL, stroke=Color.white))
+v_proj.draw(segment(a=(theta, -radius_val), b=(theta, radius_val), stroke=Color.slate, weight=Weight.thin, opacity=0.45))
+v_proj.draw(point(at=(theta, py_c), size=Size.md, fill=SIN_COL, stroke=Color.white))

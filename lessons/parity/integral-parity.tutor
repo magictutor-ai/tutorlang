@@ -1,0 +1,24 @@
+md("# 定积分与函数面积对齐测试")
+sc = scene()
+b = sc.input(4.2)
+v = sc.view(title="定积分与函数面积对齐测试", x=(-1, 6), y=(-1, 4.5), axes=True)
+
+curve_pts = [(i * 0.1, 1.5 + 1.2 * sin(i * 0.1) + 0.18 * (i * 0.1)) for i in range(56)]
+
+area_pts = (
+    [(0.5, 0.0)]
+    + [
+        (
+            0.5 + (b - 0.5) * i / 40.0,
+            1.5 + 1.2 * sin(0.5 + (b - 0.5) * i / 40.0) + 0.18 * (0.5 + (b - 0.5) * i / 40.0),
+        )
+        for i in range(41)
+    ]
+    + [(b, 0.0)]
+)
+v.draw(
+    polyline(pts=curve_pts, stroke=Color.blue, weight=Weight.bold, label="f(x)"),
+    polygon(pts=area_pts, stroke=Color.blue, fill=Color.blue, opacity=0.22),
+    point(at=(b, 0.0), fill=Color.red, size=Size.lg, label=f"b = {round(b, 2)}").on_drag(vary("b", min=1.0, max=5.2)),
+    tex(tex=r"\int_{0.5}^{b} f(x)\,dx", at=(2.0, 3.6), color=Color.blue, size=Size.md),
+)

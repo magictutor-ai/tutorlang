@@ -1,0 +1,106 @@
+# 3D+2D 跨学科示例 1（多元微积分）：偏导数、切平面与纵向切片联动
+
+md(r"""
+# 多元微积分：偏导数、切平面与梯度切片
+
+固定 $y = y_0$ 将三维曲面 $z = f(x, y)$ 竖直切开，截线 $z = f(x, y_0)$ 在切点处的斜率正是偏导数 $\frac{\partial f}{\partial x}(x_0, y_0)$：
+- 在左侧 3D 曲面或右侧 2D 剖面上拖动红点 $(x_0, y_0)$，观察橙色切平面如何始终紧贴曲面旋转；
+- 调节切片位置 $y_0$ 滑块，实时对比绿色截线形态与红色切线斜率 $\frac{\partial f}{\partial x}$ 的同步变化。
+""")
+
+sc = scene(title="多元微积分：三维曲面切平面与二维偏导切片")
+x0 = sc.input(0.8, min=-2.2, max=2.2, step=0.05, ui=slider("切点 x₀"))
+y0 = sc.input(0.5, min=-2.0, max=2.0, step=0.05, ui=slider("切片 y₀"))
+
+v3 = sc.view(
+    title="3D 曲面 z = f(x, y) 与切平面（可拖拽旋转）",
+    x=(-2.8, 2.8), y=(-2.8, 2.8), z=(-2.2, 2.6),
+    box3d=True,
+    xy_plane3d=True,
+)
+v2 = sc.view(
+    title="2D 剖面 y = y₀：截线与切线斜率 ∂f/∂x",
+    x=(-2.8, 2.8), y=(-2.2, 2.6),
+    axes=True,
+    x_label="x",
+    y_label="z",
+)
+
+def surf_f(x, y):
+    return 1.35 * sin(0.85 * x) * cos(0.85 * y) - 0.14 * (x * x - y * y)
+
+def df_dx(x, y):
+    return 1.35 * 0.85 * cos(0.85 * x) * cos(0.85 * y) - 0.28 * x
+
+def df_dy(x, y):
+    return -1.35 * 0.85 * sin(0.85 * x) * sin(0.85 * y) + 0.28 * y
+
+# 静态 3D 曲面（0 状态依赖 -> 命中 dep_cache，拖拽丝滑零重算）
+v3.draw(surface(
+    fn=surf_f,
+    x=(-2.5, 2.5),
+    y=(-2.5, 2.5),
+    steps=(34, 34),
+    cmap="coolwarm",
+    opacity=0.84,
+))
+
+z0 = surf_f(x0, y0)
+fx = df_dx(x0, y0)
+fy = df_dy(x0, y0)
+
+# 3D 绿色 y = y0 截线
+v3.draw(curve(
+    fn=lambda t: (t, y0, surf_f(t, y0) + 0.04),
+    t=(-2.5, 2.5),
+    steps=80,
+    color=Color.green,
+    weight=Weight.bold,
+))
+
+# 3D 切平面局部正方形片（半透明橙色）
+d = 0.85
+tp_pts = [
+    (x0 - d, y0 - d, z0 - fx * d - fy * d + 0.03),
+    (x0 + d, y0 - d, z0 + fx * d - fy * d + 0.03),
+    (x0 + d, y0 + d, z0 + fx * d + fy * d + 0.03),
+    (x0 - d, y0 + d, z0 - fx * d + fy * d + 0.03),
+]
+v3.draw(polygon(pts=tp_pts, fill=Color.orange, stroke=Color.orange, opacity=0.35))
+
+# 3D 切线向量与法向量
+v3.draw(vector(
+    a=(x0, y0, z0 + 0.05),
+    b=(x0 + 1.0, y0, z0 + fx + 0.05),
+    stroke=Color.red,
+    weight=Weight.bold,
+    label="∂f/∂x",
+))
+n_len = sqrt(fx * fx + fy * fy + 1.0)
+v3.draw(vector(
+    a=(x0, y0, z0 + 0.05),
+    b=(x0 - fx / n_len, y0 - fy / n_len, z0 + 1.0 / n_len + 0.05),
+    stroke=Color.purple,
+    weight=Weight.normal,
+    label="法向量",
+))
+v3.draw(sphere(at=(x0, y0, z0 + 0.05), r=0.13, color=Color.red, fill=Color.red, label="P") \
+    .on_drag(vary(["x0", "y0"], min=-2.0, max=2.0)))
+
+# 右侧 2D 截线 z = f(x, y0) 与红色切线
+v2.draw(plot(fn=lambda x: surf_f(x, y0), x=(-2.5, 2.5), color=Color.green, weight=Weight.bold, label="f(x, y₀)"))
+v2.draw(plot(
+    fn=lambda x: z0 + fx * (x - x0),
+    x=(x0 - 1.5, x0 + 1.5),
+    color=Color.red,
+    line_style=LineStyle.dashed,
+    weight=Weight.bold,
+))
+v2.draw(segment(a=(x0, 0.0), b=(x0, z0), stroke=Color.slate, line_style=LineStyle.dotted))
+v2.draw(point(at=(x0, z0), fill=Color.red, stroke=Color.white, size=Size.lg, label="P") \
+    .on_drag(vary("x0", min=-2.2, max=2.2)))
+v2.draw(tex(
+    tex=rf"f_x = {round(fx, 2)},\; f_y = {round(fy, 2)}",
+    at=(0.0, 2.2),
+    color=Color.red,
+))

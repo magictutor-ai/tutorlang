@@ -1,0 +1,9 @@
+md("# 嵌入与微件对齐测试")
+sc = scene()
+v = sc.view(title="嵌入与微件布局示意", x=(-6, 6), y=(-4, 4), axes=False)
+
+v.draw(rect(at=(-5.0, -2.8), w=10.0, h=5.6, stroke=Color.slate, fill=Fill.light, opacity=0.14))
+v.draw(rect(at=(-4.4, -2.0), w=4.2, h=4.0, stroke=Color.blue, fill=Fill.light, opacity=0.22))
+v.draw(text(text="交互面板 A", at=(-2.3, 0.2), color=Color.blue, size=Size.md))
+v.draw(rect(at=(0.4, -2.0), w=4.0, h=4.0, stroke=Color.teal, fill=Fill.light, opacity=0.22))
+v.draw(text(text="微件预览 B", at=(2.4, 0.2), color=Color.teal, size=Size.md))

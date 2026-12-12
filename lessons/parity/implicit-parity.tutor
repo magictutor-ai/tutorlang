@@ -1,0 +1,22 @@
+md("# 隐式曲线与隐式多项式对齐测试")
+sc = scene()
+v = sc.view(title="隐式曲线对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+lem = [
+    (
+        3.2 * sqrt(max(0.0, cos(2.0 * (-pi / 4.0 + i * (pi / 2.0) / 72.0)))) * cos(-pi / 4.0 + i * (pi / 2.0) / 72.0),
+        3.2 * sqrt(max(0.0, cos(2.0 * (-pi / 4.0 + i * (pi / 2.0) / 72.0)))) * sin(-pi / 4.0 + i * (pi / 2.0) / 72.0),
+    )
+    for i in range(73)
+]
+v.draw(polyline(pts=lem, stroke=Color.blue, weight=Weight.bold, label="双纽线右叶"))
+v.draw(polyline(pts=[(-x, y) for (x, y) in lem], stroke=Color.blue, weight=Weight.bold))
+
+ast = [
+    (
+        2.6 * cos(i * 2 * pi / 72) * cos(i * 2 * pi / 72) * cos(i * 2 * pi / 72),
+        2.6 * sin(i * 2 * pi / 72) * sin(i * 2 * pi / 72) * sin(i * 2 * pi / 72),
+    )
+    for i in range(73)
+]
+v.draw(polyline(pts=ast, stroke=Color.orange, weight=Weight.normal, line_style=LineStyle.dashed, label="星形线"))

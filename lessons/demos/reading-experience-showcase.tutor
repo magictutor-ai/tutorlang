@@ -1,0 +1,152 @@
+# 阅读体验全元素验收课：涵盖 h1/h2/think(md)、长短正文、多形态公式、单/双视口 2D 坐标与无轴示意图、\span 联动与时间轴播讲
+
+hero = md(r"# 2.4 抛体运动的分解：\span{key_idea}{独立性原理}")
+
+intro = md(r"阅读体验验收示范课：本课刻意覆盖 \span{elem_list}{标题层级、长短中英数混排正文、分数与向量公式、带坐标轴的交互画板、双视口并排对比、无坐标轴概念示意图以及折叠思考题}，用于真实检验长时阅读的舒适度、视觉主次与节奏感。")
+
+md("用“抛体运动分解”串联全部文档与交互元素，真实检验阅读舒适度与视觉主次。").say().at("文档与交互元素", [
+    highlight(hero.span("key_idea"), intro.span("elem_list"), color=Color.blue),
+])
+
+# =============================================================================
+# 1. 长段正文 + 核心公式 + 带坐标轴单视口交互画板
+# =============================================================================
+md("## 1. 把一条弯抛物线，拆成两条最简单的直线运动")
+
+md("斜向上或水平抛出一个物体，它在空中的轨迹是一条优美的抛物线。如果直接去算曲线上的速度和位置，会觉得无从下手；但伽利略发现了一个极简规律：忽略空气阻力时，水平方向没有任何受力，速度始终保持不变；竖直方向只受重力，加速度恒为 g = 9.8 m/s²。两个方向互不干扰，各自独立演进。")
+
+eq_decomp = md(r"$$\span{eq_x}{x(t) = v_0 t} \qquad \span{eq_y}{y(t) = h - \frac{1}{2} g t^2} \implies y = h - \frac{g}{2 v_0^2} x^2$$")
+
+sc_proj = scene()
+v_proj = sc_proj.view(
+    title="1. 平抛轨迹与瞬时速度分解（拖动蓝色滑点改变时刻 t）",
+    x=(-4.0, 48.0),
+    y=(-4.0, 26.0),
+    axes=True,
+    x_label="水平距离 x",
+    y_label="高度 y",
+    unit="m",
+    step=10,
+)
+t_now, v0 = sc_proj.input(0.0), sc_proj.input(18.0)
+g = 9.8
+h0 = 20.0
+px = v0 * t_now
+py = max(0.0, h0 - 0.5 * g * t_now * t_now)
+vx = v0
+vy = -g * t_now
+
+# 抛物线参考轨迹
+v_proj.draw(plot(
+    fn=lambda x: h0 - 0.5 * g * (x / v0) * (x / v0),
+    x=(0.0, 36.4),
+    stroke=Color.slate,
+    weight=Weight.thin,
+    line_style=LineStyle.dashed,
+    opacity=0.65,
+))
+
+# 水平与竖直投影虚线
+v_proj.draw(segment(a=(px, 0.0), b=(px, py), stroke=Color.slate, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.55))
+v_proj.draw(segment(a=(0.0, py), b=(px, py), stroke=Color.slate, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.55))
+
+# 水平分速度、竖直分速度与合速度矢量（按视觉比例缩放）
+v_proj.draw(vector(a=(px, py), b=(px + vx * 0.35, py), stroke=Color.blue, label=f"vx = {round(vx, 1)} m/s"))
+v_proj.draw(vector(a=(px, py), b=(px, py + vy * 0.35), stroke=Color.orange, label=f"vy = {round(vy, 1)} m/s"))
+v_proj.draw(vector(a=(px, py), b=(px + vx * 0.35, py + vy * 0.35), stroke=Color.purple, weight=Weight.bold, label="合速度 v"))
+
+# 可拖动小球（拖动横坐标联动时刻 t）
+v_proj.draw(point(
+    at=(px, py),
+    size=Size.lg,
+    fill=Color.blue,
+    stroke=Color.white,
+    label=f"t = {round(t_now, 2)} s",
+).on_drag(vary("t_now", min=0.0, max=2.02)))
+
+md("蓝色水平分速度 [vₓ|v x] 恒定不变，橙色竖直分速度 [vᵧ|v y] 随时间线性增长，两者合成为切线合速度 v。").say().at("蓝色水平分速度", [
+    highlight(eq_decomp.span("eq_x"), color=Color.blue),
+    v_proj.to(t_now=1.1, duration=1200),
+]).at("橙色竖直分速度", [
+    highlight(eq_decomp.span("eq_y"), color=Color.orange),
+    v_proj.to(t_now=1.85, duration=1200),
+])
+
+# =============================================================================
+# 2. 双视口并排对比（检验多图并排密度与可读性）
+# =============================================================================
+md("## 2. 并排对照：水平投影与竖直投影完全解耦")
+
+md("如果我们在正上方和正左侧各架一台摄像机，同时拍下小球的影子：俯视图里的影子做严格匀速直线运动，侧视图里的影子则是标准自由落体。两张画面并排放在一起，独立性原理一目了然。")
+
+sc_dual = scene()
+v_top = sc_dual.view(
+    title="俯视投影 · 水平匀速 x(t)",
+    x=(-4.0, 42.0),
+    y=(-5.0, 5.0),
+    axes=True,
+    x_label="x (m)",
+    y_label="",
+    step=10,
+)
+v_side = sc_dual.view(
+    title="侧视投影 · 竖直自由落体 y(t)",
+    x=(-5.0, 5.0),
+    y=(-2.0, 24.0),
+    axes=True,
+    x_label="",
+    y_label="y (m)",
+    step=5,
+)
+tau = sc_dual.input(0.0)
+tau_s = sc_dual.input(0.0)
+sx = 18.0 * tau
+sy = max(0.0, 20.0 - 0.5 * 9.8 * tau_s * tau_s)
+
+v_top.draw(segment(a=(0.0, 0.0), b=(sx, 0.0), stroke=Color.blue, weight=Weight.bold))
+v_top.draw(point(at=(sx, 0.0), size=Size.lg, fill=Color.blue, stroke=Color.white, label=f"x = {round(sx, 1)} m") \
+    .on_drag(vary("tau", min=0.0, max=2.02)))
+
+v_side.draw(segment(a=(0.0, 20.0), b=(0.0, sy), stroke=Color.orange, weight=Weight.bold))
+v_side.draw(point(at=(0.0, sy), size=Size.lg, fill=Color.orange, stroke=Color.white, label=f"y = {round(sy, 1)} m") \
+    .on_drag(vary("tau_s", min=0.0, max=2.02)))
+
+md("左图水平匀速、右图竖直自由落体：加大水平初速度不会改变落地时间。").say().at("水平匀速", [
+    v_top.to(tau=1.6, duration=1100),
+    v_side.to(tau_s=1.6, duration=1100),
+])
+
+# =============================================================================
+# 3. 无坐标轴概念示意图 + 多步推导公式 + 折叠思考题
+# =============================================================================
+md("## 3. 受力本质与落地时间推导")
+
+md("为什么水平方向能保持匀速？因为一旦离开桌面，手对小球的推力就消失了。忽略空气阻力后，空中飞行的小球只受到竖直向下的唯一一个力——重力 mg。")
+
+sc_fbd = scene()
+v_fbd = sc_fbd.view(title="空中任意时刻的受力示意图（左右拖动小球感受受力不变）", x=(-5.0, 5.0), y=(-3.2, 3.2), axes=False)
+bx = sc_fbd.input(0.0)
+v_fbd.draw(circle(at=(bx, 0.6), r=0.72, fill=Color.blue, opacity=0.20, stroke=Color.blue, weight=Weight.bold) \
+    .on_drag(vary("bx", min=-2.4, max=2.4)))
+v_fbd.draw(text(text="小球 m", at=(bx, 0.6), color=Color.blue, size=Size.sm))
+v_fbd.draw(vector(a=(bx, -0.15), b=(bx, -2.2), stroke=Color.orange, weight=Weight.bold, label="重力 G = mg"))
+v_fbd.draw(vector(a=(bx + 0.75, 0.6), b=(bx + 3.1, 0.6), stroke=Color.slate, line_style=LineStyle.dashed, label="水平无受力 (Fx = 0)"))
+
+eq_time = md(r"$$\span{fall_h}{h = \frac{1}{2} g t^2} \implies \span{fall_t}{t = \sqrt{\frac{2h}{g}}} \qquad \span{range_r}{R = v_0 \sqrt{\frac{2h}{g}}}$$")
+
+md("落地时间 [t = √(2h/g)|t 等于根号下二 h 除以 g] 仅由高度决定，水平射程 [R = v₀ · t|R 等于 v 零乘 t] 才与初速度成正比。").say().at("落地时间", [
+    link(eq_time.span("fall_h"), eq_time.span("fall_t"), label="解出时间 t", color=Color.orange),
+]).at("决定", [
+    highlight(eq_time.span("range_r"), color=Color.purple),
+])
+
+think(
+    "如果把初速度 v₀ 加倍，小球会在空中飞得更久吗？",
+    r"""**不会。** 初速度 `v₀` 是纯水平量，只决定“每秒向右飞多远”，不影响竖直方向的重力加速度 `g`。
+
+- 竖直方向只受重力，下落时间完全由抛出高度 `h` 决定：
+
+$$t = \sqrt{\frac{2h}{g}}$$
+
+- 水平方向做匀速直线运动，因此落点射程 `R = v₀ · t` 会精确变成原来的 **2 倍**。""",
+)

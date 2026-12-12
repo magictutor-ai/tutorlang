@@ -1,0 +1,88 @@
+# 3D+2D 跨学科示例 10（生态学与种群动力学）：三维种群守恒势面与 Lotka-Volterra 相平面极限环
+
+md(r"""
+# 生态学：捕食者-猎物三维守恒曲面与相平面周期环
+
+Lotka-Volterra 生态方程 $\dot{x} = \alpha x - \beta xy,\; \dot{y} = \delta xy - \gamma y$ 存在严格守恒的李雅普诺夫不变量：
+$$H(x, y) = \delta x - \gamma \ln x + \beta y - \alpha \ln y$$
+- 左侧 3D 展示碗状守恒势面 $H(x, y)$，生态种群状态球始终在同一等高线水平面上做周期滑行；
+- 右侧 2D 接入真实 `sc.state(domain.scalar())` + `sc.evolve` 引擎，实时画出猎物-捕食者相轨线与动态平衡中心 $(x^*, y^*)$，调节捕食率 $\beta$ 观察生态平衡点实时迁移！
+""")
+
+sc = scene(title="生态学：Lotka-Volterra 3D 守恒势面与 2D 可拖拽实时相轨线")
+beta = sc.input(0.40, min=0.22, max=0.72, step=0.02, ui=slider("捕食率 β"))
+alpha = sc.input(1.10, min=0.60, max=1.60, step=0.05, ui=slider("猎物增殖 α"))
+
+v3 = sc.view(
+    title="3D 生态守恒势面 H(x, y) 与种群状态球",
+    x=(0.4, 12.0), y=(0.4, 7.0), z=(0.0, 2.4),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 实时相平面 (猎物 x, 捕食者 y)",
+    x=(0.0, 12.5), y=(0.0, 8.2),
+    axes=True,
+    x_label="猎物 x",
+    y_label="捕食者 y",
+)
+
+gamma_v = 0.40
+delta_v = 0.10
+x_eq = gamma_v / delta_v
+y_eq = alpha / beta
+
+# 以平衡点为最低点归零的真实守恒势面 H(x, y) - H(x*, y*)
+h_min = delta_v * x_eq - gamma_v * log(x_eq) + beta * y_eq - alpha * log(y_eq)
+
+def eco_h(x, y):
+    xx = max(x, 0.35)
+    yy = max(y, 0.35)
+    val = delta_v * xx - gamma_v * log(xx) + beta * yy - alpha * log(yy) - h_min
+    return min(val, 2.25)
+
+# 真实实时 Lotka-Volterra 0D 动力系统（拖动红点修改状态，松手即续演）
+eco = sc.state(
+    domain.scalar(),
+    prey_x=2.0,
+    pred_y=1.0,
+    bounds={"prey_x": (0.2, 12.0), "pred_y": (0.2, 8.0)},
+)
+
+def lv_rate(s):
+    return {
+        "prey_x": alpha * s.prey_x - beta * s.prey_x * s.pred_y,
+        "pred_y": delta_v * s.prey_x * s.pred_y - gamma_v * s.pred_y,
+    }
+
+sc.evolve(rule.rate(eco, lv_rate, integrator="rk45"), dt=4.0 / 60.0)
+ph = eco.measure(eco.pred_y, vs=eco.prey_x, history=400)
+
+# 3D 生态守恒碗状势面与实时种群状态球
+px_now = max(min(eco.prey_x, 11.6), 0.5)
+py_now = max(min(eco.pred_y, 6.8), 0.5)
+pz_now = eco_h(px_now, py_now) + 0.12
+v3.draw(
+    surface(
+        fn=eco_h,
+        x=(0.5, 11.6),
+        y=(0.5, 6.8),
+        steps=(26, 24),
+        cmap="viridis",
+        opacity=0.84,
+    ),
+    sphere(at=(x_eq, y_eq, 0.08), r=0.22, color=Color.amber, fill=Color.amber, label="平衡点"),
+    sphere(at=(px_now, py_now, pz_now), r=0.26, color=Color.red, fill=Color.red, label="种群态"),
+)
+
+# 2D 实时相平面轨迹与可直接拖拽的“当前态”红点
+v2.draw(
+    polyline(pts=ph.pts, color=Color.purple, weight=Weight.bold, label="相轨线"),
+    point(at=(x_eq, y_eq), fill=Color.amber, stroke=Color.white, size=Size.md, label="平衡点"),
+    point(at=(eco.prey_x, eco.pred_y), fill=Color.red, stroke=Color.white, size=Size.lg, label="当前态")
+      .on_drag(vary([eco.prey_x, eco.pred_y])),
+    tex(
+        tex=rf"x = {round(eco.prey_x, 2)},\; y = {round(eco.pred_y, 2)},\; y^* = {round(y_eq, 2)}",
+        at=(6.2, 7.45),
+        color=Color.purple,
+    ),
+)

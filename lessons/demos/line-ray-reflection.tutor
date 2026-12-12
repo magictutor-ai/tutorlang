@@ -1,0 +1,29 @@
+# 无限直线与射线演示：镜面反射（Line & Ray Reflection）
+# 演示 line(...) 无限延伸直线与 ray(...) 单向射线随视口自动裁剪，以及拖拽点实时联动
+
+sc = scene(title="无限直线与射线：镜面反射演示")
+v = sc.view(x=(-6, 6), y=(-4, 5), axes=True, grid=Grid.cartesian)
+sx, sy, px, py = sc.input(-3.5), sc.input(3.0), sc.input(0.0), sc.input(0.0)
+
+# 镜面倾斜角（固定水平镜面，或通过可拖镜面端点旋转）
+mx = 1.0
+my = 0.0
+
+# 1. 无限延伸镜面直线与法线
+v.draw(line(a=(-5.0, 0.0), b=(5.0, 0.0), color=Color.slate, weight=Weight.bold, label="镜面直线"))
+v.draw(line(a=(px, py), b=(px, py + 1.0), color=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed, label="法线"))
+
+# 2. 入射射线（光源 S -> 入射点 P）与反射射线（P -> 对称方向）
+dx = px - sx
+dy = py - sy
+v.draw(segment(a=(sx, sy), b=(px, py), color=Color.orange, weight=Weight.bold, label="入射光"))
+v.draw(ray(a=(px, py), b=(px + dx, py - dy), color=Color.blue, weight=Weight.bold, label="反射射线"))
+v.draw(ray(a=(px, py), b=(px + dx, py + dy), color=Color.purple, weight=Weight.thin, line_style=LineStyle.dotted, label="虚像延长线"))
+
+# 3. 入射角与反射角标注
+v.draw(angle(a=(sx, sy), at=(px, py), b=(px, py + 2.0), color=Color.orange))
+v.draw(angle(a=(px, py + 2.0), at=(px, py), b=(px + dx, py - dy), color=Color.blue))
+
+# 4. 可拖拽光源 S 与入射点 P
+v.draw(point(at=(sx, sy), size=Size.lg, color=Color.orange, label="S（拖我）").on_drag(vary(["sx", "sy"], min=-5.2, max=4.5)))
+v.draw(point(at=(px, py), size=Size.lg, color=Color.red, label="P（入射点）").on_drag(vary("px", min=-4.0, max=4.0)))

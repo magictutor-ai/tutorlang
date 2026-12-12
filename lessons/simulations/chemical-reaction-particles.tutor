@@ -1,0 +1,85 @@
+# 反应动力学（`domain.points` + `rule.step` + 离散 `species` 跃迁）：放热化学反应 A + B -> C
+
+md(r"""
+# 反应动力学：碰撞活化能门槛与放热反应 $A + B \to C$
+
+本课在统一可编程粒子载体上用 **10 行 SSA 规则** 表达双分子碰撞化学反应 $A + B \to C$：
+- 左侧区域播种蓝色反应物 $A$，右侧区域播种琥珀色反应物 $B$，分子经热运动自由扩散并在界面相遇；
+- **Arrhenius 活化能判据**：当 $A$ 与 $B$ 间距小于反应半径 $r_{\text{react}}$ 且相对动能超过活化能门槛 $E_a$ 时，触发离散物种跃迁 `species -> C`（翡翠绿产物）；
+- **放热化学键能转化**：每次反应释放键能 $\Delta H$ 转化为产物动能（NVE 隔离系），驱动体系实时温度 $T(t)$ 同步攀升！
+""")
+
+sc = scene(title="放热化学反应 A + B → C（碰撞活化能 + 物种跃迁）")
+ea = sc.input(1.2, min=0.2, max=5.0, step=0.2, ui=slider("活化能门槛 Ea"))
+delta_h = sc.input(1.6, min=0.0, max=3.5, step=0.2, ui=slider("反应放热 ΔH"))
+
+v_box = sc.view(
+    title="反应腔：A(蓝) + B(琥珀) → C(翡翠绿)",
+    x=(-3.6, 3.6), y=(-2.4, 2.4),
+    axes=True, bg=rgb(8, 12, 22),
+)
+v_kin = sc.view(
+    title="产物转化率 [C] 与反应温升曲线",
+    x=(0.0, 20.0), y=(0.0, 1.15),
+    axes=True, x_label="时间 t", y_label="产物占比 [C]",
+)
+
+sp_A = species(sigma=0.16, mass=1.0, color=Color.blue, label="A")
+sp_B = species(sigma=0.16, mass=1.0, color=Color.amber, label="B")
+sp_C = species(sigma=0.18, mass=1.0, color=Color.green, label="C")
+
+left_zone = rect(at=(-1.7, 0.0), w=3.2, h=4.4, opacity=0.0)
+right_zone = rect(at=(1.7, 0.0), w=3.2, h=4.4, opacity=0.0)
+
+chem = sc.state(
+    domain.points(
+        160,
+        x=(-3.6, 3.6),
+        y=(-2.4, 2.4),
+        species=[sp_A, sp_B, sp_C],
+        init_T=2.2,
+        init=[seed(left_zone, sp_A, phase="gas"), seed(right_zone, sp_B, phase="gas")],
+    ),
+)
+
+def react_step(i):
+    # 检测反应截断半径内是否存在满足相对动能 > Ea 的异种反应物
+    hit_b = i.neighbors(0.42).any(
+        lambda j: (abs(j.species - 1.0) < 0.5) & ((j.dvx * j.dvx + j.dvy * j.dvy) > ea)
+    )
+    hit_a = i.neighbors(0.42).any(
+        lambda j: (abs(j.species - 0.0) < 0.5) & ((j.dvx * j.dvx + j.dvy * j.dvy) > ea)
+    )
+    reacts = ((abs(i.species - 0.0) < 0.5) & hit_b) | ((abs(i.species - 1.0) < 0.5) & hit_a)
+    # 放热反应将化学键能 ΔH 注入产物动能
+    spd = sqrt(i.vx * i.vx + i.vy * i.vy + 1e-4)
+    boost = np.where(reacts, sqrt(spd * spd + 2.0 * delta_h) / spd, 1.0)
+    return {
+        "species": np.where(reacts, 2.0, i.species),
+        "vx": i.vx * boost,
+        "vy": i.vy * boost,
+    }
+
+sc.evolve(
+    plan.split(
+        rule.force(chem, mie=[force.mie(sp_A, 0.02), force.mie(sp_B, 0.02), force.mie(sp_C, 0.02)]),
+        rule.step(chem, react_step, substeps=2),
+    ),
+    dt=0.03,
+)
+
+frac_c = chem.measure("species == 2", reduce="mean", history=160)
+temp_m = chem.measure("temperature", history=160)
+
+v_box.draw(
+    points(chem),
+)
+
+v_kin.draw(
+    polyline(pts=frac_c.pts, color=Color.green, weight=Weight.bold),
+    tex(
+        tex=rf"[C] = {round(frac_c.val * 100.0, 1)}\%,\; T = {round(temp_m.val, 2)}",
+        at=(11.0, 1.02),
+        color=Color.green,
+    ),
+)

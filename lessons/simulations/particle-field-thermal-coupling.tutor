@@ -1,0 +1,65 @@
+# 阶段 6 标杆课：粒子 ↔ 连续温度场双向能量守恒热耦合（`rule.exchange`）
+
+md(r"""
+# 热力学能量账本：高温气体分子与二维导热场双向耦合
+
+绝热盒内的高温分子群通过 `rule.exchange(kinetic_energy(gas), thermal_energy(heat.T, cv=8.0), locate=cell_at(heat, gas), coeff=3.0)` 与二维导热场 `heat` 逐格双向交换热能：
+$$\Delta E_{\text{particles}} + \Delta E_{\text{field}} = 0,\quad E_{\text{field}} = \sum_{i,j} C_v T_{i,j} \Delta V$$
+观察高温粒子冷却的同时将局部热斑写入连续温度场并向外热扩散，右侧曲线实时追踪分子温度与场平均温度趋近热平衡。
+""")
+
+sc = scene(title="高温粒子 ↔ 二维导热场能量守恒耦合")
+alpha = sc.input(0.08, min=0.01, max=0.18, step=0.01, ui=slider("热扩散系数 α"))
+
+v_sim = sc.view(title="二维温度场与绝热高温粒子", x=(-3.0, 3.0), y=(-2.0, 2.0))
+v_eq = sc.view(title="粒子温度 vs 场平均温度", x=(0.0, 8.0), y=(0.0, 3.0), x_label="t", y_label="T")
+
+heat = sc.state(
+    domain.grid((36, 24), x=(-3.0, 3.0), y=(-2.0, 2.0), edges="clamp"),
+    T=0.25,
+)
+
+def heat_diff(s):
+    return {"T": alpha * s.T.lap()}
+
+hot_mol = species(sigma=0.10, mass=1.0, color=Color.orange, label="HotGas")
+gas = sc.state(
+    domain.points(
+        96,
+        x=(-3.0, 3.0),
+        y=(-2.0, 2.0),
+        species=[hot_mol],
+        init_T=2.2,
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.rate(heat, heat_diff, substeps=2),
+        rule.force(gas, gravity=(0.0, 0.0)),
+        rule.exchange(
+            kinetic_energy(gas),
+            thermal_energy(heat.T, cv_density=8.0),
+            at=cell_at(heat, gas.pos),
+            coeff=3.0,
+        ),
+    ),
+    dt=0.04,
+)
+
+t_part = gas.measure("temperature", history=240)
+t_field = heat.measure(heat.T, reduce="mean", history=240)
+
+v_sim.draw(
+    heatmap(heat.T, cmap="inferno", range=(0.0, 2.5)),
+    points(gas),
+)
+v_eq.draw(
+    polyline(pts=t_part.pts, color=Color.orange, weight=Weight.bold),
+    polyline(pts=t_field.pts, color=Color.teal, weight=Weight.bold),
+    tex(
+        tex=rf"T_p = {round(t_part.val, 2)},\quad T_f = {round(t_field.val, 2)}",
+        at=(4.5, 2.55),
+        color=Color.orange,
+    ),
+)

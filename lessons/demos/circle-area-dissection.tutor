@@ -1,0 +1,80 @@
+# 教学标杆 2：圆面积割补拼成长方形（动态几何证明）
+# 综合验收：between 连续展开变形 + emerge_from 结论/尺寸从圆心平滑长出 + vary 细分份数
+
+md("# 圆的面积公式：割补法拼成长方形")
+
+sc = scene(title="圆面积割补证明：S = πr²")
+v = sc.view(title="向右拖动橙色展开手柄将圆剪开拼成近似长方形，拖动下方蓝色滑块加密扇形份数", x=(-6.2, 6.6), y=(-3.8, 3.8), axes=False)
+unfold, pairs = sc.input(0.0), sc.input(6)
+
+r = 1.9
+raw_pairs = int(pairs)
+n_pairs = 4 if raw_pairs < 4 else (12 if raw_pairs > 12 else raw_pairs)
+dtheta = pi / n_pairs
+chord = 2.0 * r * sin(dtheta * 0.5)
+total_w = n_pairs * chord
+left_x = -total_w * 0.5 + 0.35
+
+# 圆心基准锚点（供 emerge_from 使用）
+origin_anchor = point(at=(-2.6, 0.3), size=Size.sm, fill=Color.slate, opacity=0.25)
+v.draw(origin_anchor)
+
+# 上半圆（蓝色扇形）与下半圆（橙色扇形）在「圆」与「交错长方形」之间连续插值
+for i in range(n_pairs):
+    # 上半圆扇形：圆态角度从 pi - (i+1)*dtheta 到 pi - i*dtheta；展开态尖朝下排成上排
+    a0_top = pi - (i + 1) * dtheta
+    a1_top = pi - i * dtheta
+    # 展开态顶点落在底边 y = -0.65，圆弧朝上
+    tx_top = left_x + (i + 0.5) * chord
+    ty_top = -0.65
+    cx_t = -2.6 * (1.0 - unfold) + tx_top * unfold
+    cy_t = 0.3 * (1.0 - unfold) + ty_top * unfold
+    # 展开态圆弧对称向上：中心角 pi/2
+    mid_top = (a0_top + a1_top) * 0.5
+    cur_mid_top = mid_top * (1.0 - unfold) + (pi * 0.5) * unfold
+    s_top = cur_mid_top - dtheta * 0.5
+    e_top = cur_mid_top + dtheta * 0.5
+    v.draw(arc(at=(cx_t, cy_t), r=r, start=s_top, end=e_top, sector=True, fill=Color.blue, stroke=Color.white, opacity=0.72))
+
+    # 下半圆扇形：圆态角度从 -pi + i*dtheta 到 -pi + (i+1)*dtheta；展开态尖朝上错半格插入下排
+    a0_bot = -pi + i * dtheta
+    a1_bot = -pi + (i + 1) * dtheta
+    tx_bot = left_x + (i + 1.0) * chord
+    ty_bot = -0.65 + r * cos(dtheta * 0.5)
+    cx_b = -2.6 * (1.0 - unfold) + tx_bot * unfold
+    cy_b = 0.3 * (1.0 - unfold) + ty_bot * unfold
+    mid_bot = (a0_bot + a1_bot) * 0.5
+    cur_mid_bot = mid_bot * (1.0 - unfold) + (-pi * 0.5) * unfold
+    s_bot = cur_mid_bot - dtheta * 0.5
+    e_bot = cur_mid_bot + dtheta * 0.5
+    v.draw(arc(at=(cx_b, cy_b), r=r, start=s_bot, end=e_bot, sector=True, fill=Color.orange, stroke=Color.white, opacity=0.72))
+
+# 展开完成后，用 emerge_from 从圆心平滑长出近似长方形底边 πr、高 r 与面积公式！
+if unfold > 0.82:
+    y_bot = -0.65
+    y_top = -0.65 + r * cos(dtheta * 0.5)
+    v.draw(segment(a=(left_x, y_bot - 0.35), b=(left_x + total_w, y_bot - 0.35), stroke=Color.teal, weight=Weight.bold).emerge_from(origin_anchor))
+    v.draw(text(text="底 ≈ 半圆周长 = πr", at=(left_x + total_w * 0.5, y_bot - 0.72), fill=Color.teal).emerge_from(origin_anchor))
+    v.draw(segment(a=(left_x + total_w + 0.55, y_bot), b=(left_x + total_w + 0.55, y_top), stroke=Color.purple, weight=Weight.bold).emerge_from(origin_anchor))
+    v.draw(text(text="高 ≈ r", at=(left_x + total_w + 1.15, (y_bot + y_top) * 0.5), fill=Color.purple).emerge_from(origin_anchor))
+    v.draw(text(text="S = πr × r = πr²", at=(0.2, 2.75), size=Size.lg, fill=Color.green).emerge_from(origin_anchor))
+else:
+    v.draw(text(text=f"当前等分为 {2 * n_pairs} 个扇形（向右拖动橙色手柄展开割补）", at=(0.2, 2.75), fill=Color.slate))
+
+# 展开滑块轨道（连续 vary，支持拖到任意展开进度观察扇形交错）
+v.draw(segment(a=(-4.5, -2.4), b=(0.5, -2.4), stroke=Color.orange, weight=Weight.bold, opacity=0.45))
+v.draw(text(text="割补展开", at=(-5.4, -2.4), size=Size.sm, fill=Color.orange))
+hx = -4.5 + unfold * 5.0
+v.draw(circle(at=(hx, -2.4), r=0.28, fill=Color.orange, stroke=Color.white).on_drag(
+    vary("unfold", min=0.0, max=1.0)
+))
+
+# 份数细分滑块（4~12 对 = 8~24 份）
+v.draw(segment(a=(1.8, -2.4), b=(5.4, -2.4), stroke=Color.blue, weight=Weight.bold, opacity=0.45))
+v.draw(text(text=f"份数 {2 * n_pairs}", at=(3.6, -2.95), size=Size.sm, fill=Color.blue))
+px_knob = 1.8 + (n_pairs - 4.0) / 8.0 * 3.6
+v.draw(circle(at=(px_knob, -2.4), r=0.26, fill=Color.blue, stroke=Color.white).on_drag(
+    vary("pairs", min=4.0, max=12.0)
+))
+
+md("向右拖动橙色手柄把圆切开拼成近似长方形，再拉大扇形份数，观察上下锯齿如何趋近于一条长度为 πr 的直线！")

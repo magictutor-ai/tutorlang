@@ -1,0 +1,77 @@
+# 3D 示例 9（微流控芯片 / 伯努利文丘里效应）：三维收缩喉道射流加速与速度探针
+
+md(r"""
+# 微流控芯片：三维文丘里喉道与伯努利加速
+
+左侧 3D 微流道内置上下对称的两块收缩模块，流体自左向右进入三维文丘里喷口；由于不可压缩流体连续性方程 $A_1 v_1 = A_2 v_2$，通道收窄使喉道处流线聚拢、流速骤增；右侧 $z=0$ 芯片中截面实时可视化流速分布并对比入口与喉道速度探针：
+- 上下拖动 3D 上喉道壁改变收缩壁位 $y_w$，直观观察喉道越窄、中心射流加速比 $v_{\text{throat}}/v_{\text{in}}$ 越大；
+- 调节入口流速 $u_{\text{in}}$ 与流体黏度 $\nu$，观察高黏度层流扩散与低黏度高速射流尾迹。
+""")
+
+sc = scene(title="三维微流控文丘里喷口")
+u_in = sc.input(1.6, min=0.5, max=3.0, step=0.1, ui=slider("入口流速 u_in"))
+wall_y = sc.input(1.12, min=0.82, max=1.55, step=0.05, ui=slider("喉道壁位 y"))
+visc = sc.input(0.014, min=0.004, max=0.06, step=0.002, ui=slider("黏度 ν"))
+
+v_mf = sc.view(
+    title="三维微流控通道与流线管（可拖拽喉道壁 / 旋转）",
+    x=(-3.2, 3.2), y=(-1.8, 1.8), z=(-1.3, 1.3),
+    box3d=True,
+)
+v_slice = sc.view(
+    title="z=0 芯片中截面速度场与双点探针",
+    x=(-3.2, 3.2), y=(-1.8, 1.8),
+    axes=True,
+)
+
+top_blk = box(
+    at=(0.0, wall_y, 0.0),
+    size=(1.45, 0.96, 2.4),
+    fill=Color.slate,
+    opacity=0.58,
+    label="上喉道壁",
+).on_drag(vary("wall_y", min=0.82, max=1.55))
+
+bot_blk = box(
+    at=(0.0, -wall_y, 0.0),
+    size=(1.45, 0.96, 2.4),
+    fill=Color.slate,
+    opacity=0.58,
+    label="下喉道壁",
+)
+
+flow = sc.state(
+    domain.grid((28, 16, 12), x=(-3.2, 3.2), y=(-1.8, 1.8), z=(-1.3, 1.3), edges="clamp"),
+    vel=(1.6, 0.0, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_3d(
+        flow,
+        nu=visc,
+        iters=24,
+        boundaries=[inlet("xmin", velocity=(u_in, 0.0, 0.0)), no_slip(top_blk), no_slip(bot_blk)],
+    ),
+    dt=0.024,
+)
+
+v_inlet = flow.measure("speed", at=(-2.3, 0.0, 0.0))
+v_throat = flow.measure("speed", at=(0.0, 0.0, 0.0))
+
+v_mf.draw(
+    top_blk,
+    bot_blk,
+    streamlines(flow, count=40, cmap="viridis"),
+)
+
+v_slice.draw(
+    heatmap(flow.speed, slice=("z", 0.0), cmap="viridis", portal_label="芯片中截面"),
+    point(at=(-2.3, 0.0), fill=Color.teal, stroke=Color.white, size=Size.md, label="入口探针"),
+    point(at=(0.0, 0.0), fill=Color.amber, stroke=Color.white, size=Size.md, label="喉道探针"),
+    tex(
+        tex=rf"v_{{\text{{in}}}} = {round(v_inlet.val, 2)},\quad v_{{\text{{throat}}}} = {round(v_throat.val, 2)}",
+        at=(0.0, 1.48),
+        color=Color.amber,
+    ),
+)

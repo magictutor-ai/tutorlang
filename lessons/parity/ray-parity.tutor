@@ -1,0 +1,10 @@
+md("# 射线对齐测试")
+sc = scene()
+v = sc.view(title="射线对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(point(at=(-4.5, 1.8), fill=Color.blue, label="O1"))
+v.draw(vector(a=(-4.5, 1.8), b=(4.5, 3.2), stroke=Color.blue, weight=Weight.normal, label="r1"))
+v.draw(point(at=(-4.5, -0.4), fill=Color.green, label="O2"))
+v.draw(vector(a=(-4.5, -0.4), b=(4.8, -0.4), stroke=Color.green, weight=Weight.bold, line_style=LineStyle.dashed, label="r2"))
+v.draw(point(at=(-3.5, -2.4), fill=Color.red, label="O3"))
+v.draw(vector(a=(-3.5, -2.4), b=(3.5, -1.0), stroke=Color.red, weight=Weight.thin, line_style=LineStyle.dotted, label="r3"))

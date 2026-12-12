@@ -1,0 +1,7 @@
+md("# 3D 二次曲面、拉伸体与锥体对齐测试")
+sc = scene()
+v = sc.view(title="3D 球体、圆柱与圆锥对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+v.draw(sphere(at=(-2.6, 0.0, 1.2), r=1.4, fill=Color.blue, opacity=0.45, label="球体"))
+v.draw(cylinder(a=(0.5, -1.2, 0.0), b=(0.5, -1.2, 3.0), r=1.0, fill=Color.orange, opacity=0.45, label="圆柱"))
+v.draw(cone(base=(2.8, 1.2, 0.0), apex=(2.8, 1.2, 3.2), r=1.1, fill=Color.purple, opacity=0.45, label="圆锥"))

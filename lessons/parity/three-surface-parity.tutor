@@ -1,0 +1,42 @@
+# 3D 参数曲面与旋转曲面演示：单叶双曲面 (x^2 + y^2)/a^2 - z^2/c^2 = 1
+# 拖动喉部红色控制点改变喉部半径 a；拖动橙色切片点沿母线上下滑动观察水平截圆半径变化
+
+md("# 3D 参数曲面与旋转曲面：单叶双曲面")
+sc = scene(title="3D 参数旋转曲面")
+v = sc.view(title="单叶双曲面与水平截圆", x=(-3.6, 3.6), y=(-3.6, 3.6), z=(-2.8, 2.8), box3d=True, xy_plane3d=True)
+
+a, z_slice = sc.input(1.05), sc.input(1.1)
+
+# 1. 连续 3D 参数旋转曲面：r(z) = a * sqrt(1 + (z / 1.45)^2)
+v.draw(surface(
+    fn=lambda u, z: (
+        a * sqrt(1.0 + (z / 1.45) * (z / 1.45)) * cos(u),
+        a * sqrt(1.0 + (z / 1.45) * (z / 1.45)) * sin(u),
+        z,
+    ),
+    u=(0.0, 6.283185),
+    v=(-2.2, 2.2),
+    steps=(40, 24),
+    color=Color.blue,
+    opacity=0.82,
+))
+
+# 2. 旋转母线（右侧双曲线轮廓）
+v.draw(curve(
+    fn=lambda z: (a * sqrt(1.0 + (z / 1.45) * (z / 1.45)), 0.0, z),
+    t=(-2.2, 2.2),
+    steps=48,
+    color=Color.teal,
+    weight=Weight.bold,
+))
+
+# 3. 喉部圆（z = 0）与可拖拽喉部半径控制点
+v.draw(circle(at=(0.0, 0.0, 0.0), r=a, normal=(0.0, 0.0, 1.0), stroke=Color.red, fill=Fill.none, weight=Weight.bold))
+v.draw(sphere(at=(a, 0.0, 0.0), r=0.16, color=Color.red, fill=Color.red, label="喉部半径 a") \
+    .on_drag(vary("a", min=0.45, max=1.85)))
+
+# 4. 滑动水平截圆与可拖拽高度控制点
+r_slice = a * sqrt(1.0 + (z_slice / 1.45) * (z_slice / 1.45))
+v.draw(circle(at=(0.0, 0.0, z_slice), r=r_slice, normal=(0.0, 0.0, 1.0), stroke=Color.orange, fill=Color.orange, opacity=0.28))
+v.draw(sphere(at=(r_slice, 0.0, z_slice), r=0.16, color=Color.orange, fill=Color.orange, label="截圆高度 z") \
+    .on_drag(vary("z_slice", min=-2.0, max=2.0)))

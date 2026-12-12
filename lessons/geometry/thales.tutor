@@ -1,0 +1,33 @@
+# 强类型 D2 课例：泰勒斯定理（直径所对圆周角恒为 90°）
+md("# 泰勒斯定理：圆周上的直角")
+md("在半圆上任取一点 C 并连接直径两端，∠ACB 为什么总是直角？拖动点 C 观察并连出半径辅助线。").say()
+
+md("## 1. 拖动实证与半径辅助线")
+sc1 = scene()
+v1 = sc1.view(title="拖动圆周上的点 C（观察 ∠ACB 与等腰三角形拆分）", x=(-4.8, 4.8), y=(-3.8, 3.8), axes=False)
+theta, show_radius = sc1.input(1.15), sc1.input(False)
+
+r = 3.0
+cx, cy = r * cos(theta), r * sin(theta)
+v1.draw(circle(at=(0, 0), r=r, stroke=Color.slate, fill=Fill.none))
+v1.draw(segment(a=(-r, 0), b=(r, 0), stroke=Color.slate, weight=Weight.normal))
+v1.draw(segment(a=(-r, 0), b=(cx, cy), stroke=Color.blue, weight=Weight.bold))
+v1.draw(segment(a=(r, 0), b=(cx, cy), stroke=Color.blue, weight=Weight.bold))
+v1.draw(segment(a=(0, 0), b=(cx, cy), stroke=Color.orange, weight=Weight.bold, line_style=LineStyle.dashed, opacity=1.0 if show_radius else 0.0, label="半径 r"))
+v1.draw(angle(a=(-r, 0), at=(cx, cy), b=(r, 0), color=Color.green, label="90°"))
+v1.draw(point(at=(0, 0), size=Size.sm, fill=Color.slate, label="O"))
+v1.draw(point(at=(-r, 0), size=Size.md, fill=Color.black, label="A"))
+v1.draw(point(at=(r, 0), size=Size.md, fill=Color.black, label="B"))
+v1.draw(point(at=(cx, cy), size=Size.lg, fill=Color.orange, stroke=Color.white, label="C") \
+  .on_drag(vary("theta", min=0.25, max=2.89)))
+
+md("先拖动点 C 沿半圆滑动，看看 ∠ACB 的度数会不会变。").say().at("拖动点 C", [
+    v1.to(theta=2.1, duration=1400),
+])
+md("从圆心 O 连出半径 OC，因为 OA = OB = OC = r，瞬间拆出两个等腰三角形。").say().at("连出半径", [
+    v1.to(show_radius=True, duration=600),
+])
+
+md("## 2. 内角和消元得出 90°")
+md(r"$$2(\alpha + \beta) = 180^\circ \implies \alpha + \beta = 90^\circ$$")
+md("两个等腰三角形的底角分别记作 α 和 β，三角形内角和相加立刻消元得到 90°。").say()

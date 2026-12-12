@@ -1,0 +1,71 @@
+# 压力测试标杆课 1：二维 TMz 麦克斯韦电磁波 Yee 交错网格 FDTD（零引擎电磁特判，纯 `.shift` + `s.dx/s.dy` 涌现）
+
+md(r"""
+# 电动力学：麦克斯韦方程组（Yee 交错网格 FDTD）与介质透镜聚焦
+
+直接将麦克斯韦旋度方程组离散到交错网格，通过通用模板平移算子 `.shift(di, dj)` 与物理步长 `s.dx`、`s.dy` 编写：
+$$\frac{\partial H_x}{\partial t} = -\frac{\partial E_z}{\partial y},\qquad \frac{\partial H_y}{\partial t} = \frac{\partial E_z}{\partial x},\qquad \varepsilon(\mathbf{r})\frac{\partial E_z}{\partial t} = \frac{\partial H_y}{\partial x} - \frac{\partial H_x}{\partial y} + J_z$$
+拖动右侧介质透镜中心或调节折射率 $n$，实时观察电磁波折射聚焦、磁场矢量箭头 $(H_x, H_y)$ 环绕与焦点光强分布。
+""")
+
+sc = scene(title="麦克斯韦方程组 Yee 交错网格电磁波传播")
+n_lens = sc.input(1.65, min=1.0, max=2.4, step=0.05, ui=slider("透镜折射率 n"))
+freq = sc.input(5.5, min=2.5, max=9.0, step=0.25, ui=slider("波源角频率 ω"))
+lens_x = sc.input(-0.2, min=-1.4, max=1.4, step=0.05, ui=slider("透镜 X 坐标"))
+
+v_em = sc.view(title="电场 Ez 与磁场矢量 (Hx, Hy)", x=(-4.2, 4.2), y=(-3.0, 3.0), axes=False)
+v_prof = sc.view(title="探测屏光强分布 I(y) = ⟨Ez²⟩", x=(0.0, 0.35), y=(-3.0, 3.0), x_label="I", y_label="y")
+
+# 透镜与探测屏几何（纯值声明）
+lens_geom = circle(at=(lens_x, 0.0), r=1.15, fill=Fill.light, stroke=Color.cyan)
+screen = segment(a=(3.1, -2.5), b=(3.1, 2.5), stroke=Color.amber, weight=Weight.bold)
+
+em = sc.state(
+    domain.grid(
+        (120, 84),
+        x=(-4.2, 4.2),
+        y=(-3.0, 3.0),
+        edges="clamp",
+        regions=[region(lens_geom, inv_eps=1.0 / (n_lens * n_lens))],
+    ),
+    Ez=0.0,
+    Hx=0.0,
+    Hy=0.0,
+    inv_eps=1.0,
+)
+
+# 2D TMz 交错 Yee 旋度：Hx/Hy 用前向差分，Ez 用后向差分，四周软吸收海绵层抑制边界反射
+def maxwell_yee_rate(s):
+    # 前向差分计算 ∇ × E -> ∂H/∂t
+    dEz_dy = (s.Ez.shift(0, 1) - s.Ez) / s.dy
+    dEz_dx = (s.Ez.shift(1, 0) - s.Ez) / s.dx
+    # 后向差分计算 ∇ × H -> ∂E/∂t
+    dHy_dx = (s.Hy - s.Hy.shift(-1, 0)) / s.dx
+    dHx_dy = (s.Hx - s.Hx.shift(0, -1)) / s.dy
+    # 四周 8 格吸收海绵阻尼层
+    damp = 2.8 * np.clip((8.0 - s.edist) / 8.0, 0.0, 1.0) ** 2
+    # 左侧高斯线波源（准平面/柱面电磁波入射透镜）
+    src = 18.0 * np.exp(-((s.x + 3.1) ** 2) / 0.04 - (s.y ** 2) / 3.2) * np.sin(freq * s.t)
+    return {
+        "Hx": -dEz_dy - damp * s.Hx,
+        "Hy": dEz_dx - damp * s.Hy,
+        "Ez": s.inv_eps * (dHy_dx - dHx_dy + src) - damp * s.Ez,
+    }
+
+sc.evolve(rule.rate(em, maxwell_yee_rate, integrator="rk2", substeps=3), dt=0.024)
+
+# 探测屏时间平均电场光强剖面 + 全域电磁场总能量
+em_profile = em.measure("Ez*Ez", on=screen, reduce="profile", samples=96, ema=0.06, swap_xy=True)
+em_energy = em.measure(lambda s: 0.5 * (s.Ez * s.Ez + s.Hx * s.Hx + s.Hy * s.Hy), reduce="sum", history=200)
+
+v_em.draw(
+    heatmap(em.Ez, cmap="coolwarm", range=(-0.65, 0.65)),
+    arrows((em.Hx, em.Hy), step=7, scale=1.35, opacity=0.72),
+    lens_geom,
+    screen,
+    point(at=(lens_x, 0.0), color=Color.cyan).on_drag(vary("lens_x", min=-1.4, max=1.4)),
+)
+v_prof.draw(
+    polyline(pts=em_profile.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"U_{{EM}} = {round(em_energy.val, 2)}", at=(0.18, 2.45), color=Color.amber),
+)

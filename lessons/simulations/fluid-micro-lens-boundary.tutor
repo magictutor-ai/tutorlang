@@ -1,0 +1,60 @@
+# M4 标杆课 2：宏微观同源流场联动（风洞绕流 + 局部边界层放大视口）
+
+md(r"""
+# 宏微观同源联动：圆柱绕流与局部边界层视口
+
+左右两个视口同源投影同一个场景级不可压缩流体状态 `water = sc.state(domain.grid(...))`（每帧严格步进 1 次，零重复求解）：
+- 拖动左图**蓝色圆柱**观察绕流尾迹演变，拖动**金色测速探针 `(lx, ly)`** 在两视口同步实时采样局部流速 $|\mathbf{v}|$；
+- 右侧在边界层局部视口叠加更密的速度矢量箭头，直观展现圆柱表层绕流偏转与背风回流涡。
+""")
+
+sc = scene(title="风洞绕流与同源边界层局部视口")
+ox, oy = sc.input(2.8, min=1.5, max=6.5), sc.input(0.0, min=-1.4, max=1.4)
+lx, ly = sc.input(2.8, min=1.4, max=4.2), sc.input(0.75, min=-1.0, max=1.8)
+
+v_flow = sc.view(title="宏观风洞流场（拖动圆柱或金色测速探针）", x=(0.0, 10.0), y=(-2.6, 2.6), axes=True)
+v_lens = sc.view(title="同源边界层局部视口（高密速度矢量）", x=(1.3, 4.3), y=(-1.1, 1.9), axes=False)
+
+rock = circle(
+    at=(ox, oy), r=0.58,
+    fill=Color.slate, stroke=Color.blue, weight=Weight.bold, label="圆柱",
+).on_drag(vary("ox", min=1.5, max=6.5), vary("oy", min=-1.4, max=1.4))
+
+water = sc.state(
+    domain.grid((96, 52), x=(0.0, 10.0), y=(-2.6, 2.6), edges="clamp"),
+    vel=(1.55, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_2d(
+        water,
+        nu=0.0025,
+        vorticity=2.0,
+        iters=28,
+        boundaries=[inlet("xmin", velocity=(1.55, 0.0)), no_slip(rock)],
+    ),
+    dt=0.018,
+)
+
+probe_ring = circle(
+    at=(lx, ly), r=0.14, fill=Color.amber, stroke=Color.white, weight=Weight.bold, label="测速探针",
+).on_drag(vary("lx", min=1.4, max=4.2), vary("ly", min=-1.0, max=1.8))
+
+v_probe = water.measure("speed", on=probe_ring, reduce="value", history=120)
+
+v_flow.draw(
+    heatmap(water.speed, cmap="magma"),
+    arrows(water, step=6),
+    rock,
+    rect(at=(2.8, 0.4), w=3.0, h=3.0, fill=Fill.none, stroke=Color.amber, weight=Weight.thin, line_style=LineStyle.dashed),
+    probe_ring,
+)
+
+v_lens.draw(
+    heatmap(water.speed, cmap="magma", portal_label="同源边界层放大"),
+    arrows(water, step=3, scale=1.2),
+    circle(at=(ox, oy), r=0.58, fill=Fill.none, stroke=Color.blue, weight=Weight.bold, opacity=0.75),
+    point(at=(lx, ly), fill=Color.amber, stroke=Color.white, size=Size.md),
+    tex(tex=rf"|v| = {round(v_probe.val, 2)}", at=(3.55, 1.65), color=Color.amber),
+)

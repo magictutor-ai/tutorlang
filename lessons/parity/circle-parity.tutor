@@ -1,0 +1,11 @@
+md("# 圆图元对齐测试")
+sc = scene()
+v = sc.view(title="圆图元对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(circle(at=(-4.2, 2.1), r=0.55, stroke=Color.blue, weight=Weight.normal, fill=Fill.none, label="c1"))
+v.draw(circle(at=(-2.0, 2.1), r=1.05, stroke=Color.green, weight=Weight.bold, fill=Fill.none, label="c2"))
+v.draw(circle(at=(0.8, 2.1), r=1.15, stroke=Color.orange, weight=Weight.normal, fill=Fill.light, label="c3"))
+v.draw(circle(at=(3.8, 2.1), r=1.1, stroke=Color.red, weight=Weight.normal, line_style=LineStyle.dashed, label="虚线圆"))
+v.draw(circle(at=(-3.2, -1.6), r=1.25, stroke=Color.purple, weight=Weight.thin, line_style=LineStyle.dotted, fill=Fill.light, label="点线圆"))
+v.draw(circle(at=(0.5, -1.6), r=1.35, stroke=Color.teal, weight=Weight.bold, fill=Color.teal, opacity=0.22, label="半透明"))
+v.draw(circle(at=(3.9, -1.6), r=1.15, stroke=Color.slate, weight=Weight.normal, fill=Fill.solid, opacity=0.35, label="实心"))

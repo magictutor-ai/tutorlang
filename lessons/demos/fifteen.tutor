@@ -1,0 +1,47 @@
+# 交互演示：8-Puzzle / Fifteen（滑动数字华容道）
+# 纯交互教具（无旁白），演示相邻空格约束的连续滑轨拖拽（between + drop_transition）
+
+sc = scene(title="Dragology：数字华容道（Sliding Puzzle）")
+board = sc.input([1, 2, 3, 4, 5, 6, 7, 0, 8])
+v = sc.view(x=(0, 12), y=(0, 10), axes=False)
+
+solved = board == [1, 2, 3, 4, 5, 6, 7, 8, 0]
+v.draw(
+    text(
+        text="拼图完成！" if solved else "拖动与空格相邻的数字方块滑入空位",
+        at=(6.0, 9.1),
+        fill=Color.green if solved else Color.gray,
+    ),
+    # 棋盘外框
+    rect(at=(2.7, 1.3), w=6.6, h=6.6, rx=0.35, fill=Color.gray, stroke=Color.gray),
+)
+
+empty_idx = board.index(0)
+er, ec = empty_idx // 3, empty_idx % 3
+
+for idx in range(9):
+    val = board[idx]
+    if val != 0:
+        r, c = idx // 3, idx % 3
+        cx = 3.9 + c * 2.1
+        cy = 6.7 - r * 2.1
+        adj = abs(r - er) + abs(c - ec) == 1
+        tile = rect(
+            at=(cx - 0.92, cy - 0.92),
+            w=1.84,
+            h=1.84,
+            rx=0.25,
+            fill=Color.blue if adj else Color.white,
+            stroke=Color.blue if adj else Color.gray,
+            weight=Weight.normal if adj else Weight.thin,
+            label=f"{val}",
+            key=val,
+        )
+        if adj:
+            next_board = list(board)
+            next_board[empty_idx] = val
+            next_board[idx] = 0
+            tile = tile.on_drag(
+                between([{"board": board}, {"board": next_board}]).drop_transition(0.18)
+            )
+        v.draw(tile)

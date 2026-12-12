@@ -1,0 +1,12 @@
+md("# 音频控件对齐测试")
+sc = scene()
+v = sc.view(title="音频波形与声强示意", x=(-6, 6), y=(-4, 4), axes=False)
+freq = sc.input(2.0)
+
+v.draw(rect(at=(-5.2, -2.4), w=10.4, h=4.8, stroke=Color.slate, fill=Fill.light, opacity=0.18))
+wave = [(-4.8 + i * 0.12, 1.4 * sin(freq * (-4.8 + i * 0.12))) for i in range(81)]
+v.draw(polyline(pts=wave, stroke=Color.blue, weight=Weight.bold, label=f"f = {round(freq, 1)} Hz"))
+knob = point(at=(-4.0 + freq * 1.4, -1.8), fill=Color.orange, size=Size.lg, label="调频") \
+    .on_drag(vary("freq", min=0.5, max=5.0))
+v.draw(knob)
+v.draw(segment(a=(-4.0, -1.8), b=(3.5, -1.8), stroke=Color.gray, weight=Weight.thin))

@@ -1,0 +1,8 @@
+md("# 2D 曲面投影样式对齐测试")
+sc = scene()
+v = sc.view(title="2D 等高线与网格投影", x=(-5, 5), y=(-4, 4), axes=True)
+
+for idx, r in enumerate([0.8, 1.5, 2.2, 2.9, 3.6]):
+    col = Color.red if idx < 2 else (Color.orange if idx < 4 else Color.blue)
+    v.draw(circle(at=(0, 0), r=r, key=idx, stroke=col, weight=Weight.normal, fill=Fill.none))
+v.draw(text(text="高斯曲面等高线投影", at=(0, 3.7), color=Color.slate, size=Size.sm))

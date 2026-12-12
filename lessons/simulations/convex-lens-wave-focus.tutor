@@ -1,0 +1,81 @@
+# M2 标杆课 3：凸透镜波动光学折射聚焦与右屏焦点光强剖面 I(y)
+
+md(r"""
+# 波动光学：凸透镜折射率场与焦点光强 I(y)
+
+左侧准直平面波穿过折射率为 $n$ 的双凸透镜区域（`regions=[region(lens, inv_n2=1.0 / (n_idx * n_idx))]`，局部波速 $v = c/n$）。拖动透镜折射率滑块，观察波前弯曲聚焦与右屏实时积分出的焦斑光强分布 $I(y)$。
+""")
+
+sc = scene(title="凸透镜波前聚焦与焦斑光强分布")
+n_idx = sc.input(1.65, min=1.0, max=2.25, step=0.05, ui=slider("透镜折射率 n"))
+
+v_opt = sc.view(title="二维折射率波场与双凸透镜", x=(-5.0, 5.0), y=(-3.0, 3.0), axes=True)
+v_scr = sc.view(title="右屏时间平均光强分布 I(y)", x=(0.0, 0.95), y=(-3.0, 3.0), axes=True, x_label="I(y)", y_label="y")
+
+# 构造平滑双凸透镜多边形（半高 2.1，中心半厚 0.56，n=1.65 时焦点约落在 x=2.2）
+lens_pts = [
+    (-0.85 + 0.56 * (1.0 - (-1.0 + 2.0 * i / 16.0) ** 2), 2.1 * (-1.0 + 2.0 * i / 16.0))
+    for i in range(17)
+] + [
+    (-0.85 - 0.56 * (1.0 - (1.0 - 2.0 * i / 16.0) ** 2), 2.1 * (1.0 - 2.0 * i / 16.0))
+    for i in range(17)
+]
+
+lens = polygon(
+    pts=lens_pts,
+    fill=Fill.light,
+    stroke=Color.teal,
+    weight=Weight.bold,
+    opacity=0.65,
+    label=rf"n = {round(n_idx, 2)}",
+)
+
+screen = segment(a=(2.3, -2.6), b=(2.3, 2.6), stroke=Color.amber, weight=Weight.bold, line_style=LineStyle.dashed, label="焦平面探测屏")
+
+wave = sc.state(
+    domain.grid(
+        (180, 108),
+        x=(-5.0, 5.0),
+        y=(-3.0, 3.0),
+        regions=[region(lens, inv_n2=1.0 / (n_idx * n_idx))],
+    ),
+    u=0.0,
+    up=0.0,
+    inv_n2=1.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def lens_wave_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.002 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.18 * (10.0 / 180.0) ** 2 * s.inv_n2 * s.u.lap()) / (1.0 + damp)
+    is_src = (s.i >= 16.0) * (s.i <= 17.0) * (s.j >= 10.0) * (s.j <= s.ny - 11.0)
+    drive = 1.15 * np.sin(2.0 * pi * 2.5 * s.t)
+    return {
+        "u": np.where(is_src > 0.5, drive, un),
+        "up": s.u,
+    }
+
+sc.evolve(rule.step(wave, lens_wave_step, substeps=4), dt=0.014)
+
+focus = wave.measure("u*u", on=screen, reduce="profile", samples=96, ema=0.04, swap_xy=True)
+
+v_opt.draw(
+    heatmap(wave.u, cmap="coolwarm", range=(-0.68, 0.68)),
+    lens,
+    # 折射率调节拖点（沿底部滑槽拖动）
+    segment(a=(-3.0, -2.55), b=(1.0, -2.55), stroke=Color.slate, weight=Weight.thin),
+    point(
+        at=(-3.0 + (n_idx - 1.0) / 1.25 * 4.0, -2.55),
+        fill=Color.teal,
+        stroke=Color.white,
+        size=Size.md,
+        label="调折射率 n",
+    ).on_drag(vary("n_idx", min=1.0, max=2.25)),
+    screen,
+)
+v_scr.draw(
+    polyline(pts=focus.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"I_{{\max}} = {round(focus.val, 3)}", at=(0.56, 2.45), color=Color.amber),
+)

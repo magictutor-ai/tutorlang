@@ -1,0 +1,19 @@
+[package]
+name = "tutorlang-dsl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+allocative = "0.3.6"
+anyhow.workspace = true
+serde_json.workspace = true
+starlark.workspace = true
+starlark_syntax.workspace = true
+tutorlang-geom = { path = "../tutorlang-geom" }
+tutorlang-ir = { path = "../tutorlang-ir" }
+tutorlang-starlark = { path = "../tutorlang-starlark" }
+
+[dev-dependencies]
+tutorlang-dragology = { path = "../tutorlang-dragology" }

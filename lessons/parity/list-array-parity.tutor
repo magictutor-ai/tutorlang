@@ -1,0 +1,9 @@
+md("# 列表与数组渲染对齐测试")
+sc = scene()
+v = sc.view(title="列表与数组渲染对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+palette = [Color.blue, Color.red, Color.green, Color.orange, Color.purple, Color.teal]
+for i, col in enumerate(palette):
+    x = -4.5 + i * 1.8
+    v.draw(point(at=(x, 1.5), key=i, fill=col, size=Size.lg, label=f"a[{i}]"))
+    v.draw(circle(at=(x, -1.4), r=0.55, key=10 + i, stroke=col, fill=Fill.light))

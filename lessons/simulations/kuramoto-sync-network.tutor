@@ -1,0 +1,52 @@
+# 图状态标杆课 1：Kuramoto 耦合振子网络自发同步（`sc.state(domain.graph)` + `rule.rate`）
+
+md(r"""
+# 复杂网络同步：Kuramoto 振子相变与序参量 $r(t)$
+
+环形分布的 16 个振子各自拥有不同固有频率 $\omega_i$，沿邻接边按耦合强度 $K$ 遵循：
+$$\dot{\theta}_i = \omega_i + \frac{K}{N} \sum_{j \in \mathcal{N}(i)} w_{ij}\sin(\theta_j - \theta_i)$$
+调节耦合强度 $K$，观察相位环颜色趋同与右侧同步序参量 $r(t) = \frac{1}{N}\left|\sum e^{i\theta_j}\right|$ 的相变跃迁。
+""")
+
+sc = scene(title="Kuramoto 耦合振子网络同步")
+K = sc.input(2.8, min=0.0, max=6.0, step=0.1, ui=slider("耦合强度 K"))
+
+v_net = sc.view(title="振子相位网络", x=(-2.8, 2.8), y=(-2.8, 2.8), axes=False)
+v_ord = sc.view(title="同步序参量 r(t)", x=(0.0, 12.0), y=(0.0, 1.1), x_label="t", y_label="r")
+
+N = 16
+nodes_list = [
+    node(
+        at=(2.0 * np.cos(2.0 * pi * i / N), 2.0 * np.sin(2.0 * pi * i / N)),
+        theta=(2.0 * pi * i / N) + 0.35 * np.sin(3.0 * i),
+        omega=0.35 * np.sin(2.0 * pi * i / N),
+    )
+    for i in range(N)
+]
+
+edges_list = []
+for i in range(N):
+    for j in range(i + 1, N):
+        # 小世界连接：近邻 2 跳 + 对径长程桥
+        d = (j - i) % N
+        if d <= 2 or d >= N - 2 or d == N // 2:
+            edges_list.append(edge(a=nodes_list[i], b=nodes_list[j], w=1.0))
+
+net = sc.state(domain.graph(nodes=nodes_list, edges=edges_list))
+
+def kuramoto_rate(n):
+    return {
+        "theta": n.omega + (K / 5.0) * n.sum(lambda nb, e: e.w * np.sin(nb.theta - n.theta)),
+    }
+
+sc.evolve(rule.rate(net, kuramoto_rate, substeps=2), dt=0.04)
+
+order_r = net.measure(net.theta, reduce="phase_order", history=240)
+
+v_net.draw(
+    edges(net, color=net.theta, cmap="twilight", range=(0.0, 6.283), node_radius=0.22, width=1.6),
+)
+v_ord.draw(
+    polyline(pts=order_r.pts, color=Color.teal, weight=Weight.bold),
+    tex(tex=rf"r = {round(order_r.val, 3)}", at=(9.0, 0.92), color=Color.teal),
+)

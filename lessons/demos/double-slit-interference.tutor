@@ -1,0 +1,98 @@
+# 物理教学案例：杨氏双缝干涉与 3D 实时波动曲面
+# 左图 2D 展示两相干波源、真实波长光谱着色、相干加强双曲线（v.implicit）与屏幕光强分布（v.plot）
+# 右图 3D 展示两列相干波叠加后的实时行波曲面（surface + play=True）
+# 拖动波源改变缝距 d，或拖动底部波长点切换 420–680 nm 可见光颜色
+
+md("# 杨氏双缝干涉：相干波叠加与 3D 波面")
+
+sc = scene(title="双缝干涉 2D/3D 联动")
+d, lam_nm = sc.input(1.35), sc.input(540.0)
+phase = sc.input(0.0, min=0.0, max=6.283185, play=True, period=2600)
+
+v2 = sc.view(title="2D 干涉条纹与屏幕光强", x=(-4.2, 4.8), y=(-3.6, 3.6), axes=True, grid=Grid.cartesian)
+v3 = sc.view(title="3D 实时相干波面", x=(-3.6, 3.6), y=(-3.6, 3.6), z=(-2.4, 2.4), box3d=True, xy_plane3d=True)
+
+# 真实可见光波长着色（420nm 紫 -> 540nm 绿 -> 650nm 红）
+wave_col = wavelength(lam_nm)
+lam_world = lam_nm / 450.0
+src_x = -2.8
+
+# 1. 左画板（2D）：双波源相干加强双曲线（|r1 - r2| = m * lam）
+def path_diff(x, y, sx, d_val):
+    r1 = sqrt((x - sx) * (x - sx) + (y - d_val) * (y - d_val) + 1e-4)
+    r2 = sqrt((x - sx) * (x - sx) + (y + d_val) * (y + d_val) + 1e-4)
+    return r1 - r2
+
+v2.draw(implicit(
+    fn=lambda x, y: path_diff(x, y, src_x, d) - lam_world,
+    x=(-2.6, 3.2),
+    y=(-3.4, 3.4),
+    steps=(28, 28),
+    color=wave_col,
+    weight=Weight.thin,
+    opacity=0.55,
+))
+v2.draw(implicit(
+    fn=lambda x, y: path_diff(x, y, src_x, d) + lam_world,
+    x=(-2.6, 3.2),
+    y=(-3.4, 3.4),
+    steps=(28, 28),
+    color=wave_col,
+    weight=Weight.thin,
+    opacity=0.55,
+))
+v2.draw(segment(a=(src_x, 0.0), b=(3.2, 0.0), stroke=wave_col, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.5, label="中央明纹"))
+
+# 实时传播的同心波阵面（随 phase 向外扩张）
+r_shift = (phase / 6.283185) * lam_world
+for m in range(5):
+    rr = r_shift + m * lam_world + 0.15
+    v2.draw(circle(at=(src_x, d), r=rr, stroke=wave_col, fill=Fill.none, weight=Weight.thin, opacity=0.32))
+    v2.draw(circle(at=(src_x, -d), r=rr, stroke=wave_col, fill=Fill.none, weight=Weight.thin, opacity=0.32))
+
+# 右侧接收屏与光强分布曲线 I(y) = cos^2(pi * delta_r / lam)
+v2.draw(segment(a=(3.2, -3.4), b=(3.2, 3.4), stroke=Color.slate, weight=Weight.normal, opacity=0.7))
+def build_intensity_curve(sx, d_val, lw):
+    pts = []
+    for i in range(85):
+        yy = -3.3 + i * (6.6 / 84.0)
+        dr = path_diff(3.2, yy, sx, d_val)
+        c_val = cos(3.1415926 * dr / lw)
+        pts.append((3.2 + 1.25 * c_val * c_val, yy))
+    return pts
+
+screen_curve = build_intensity_curve(src_x, d, lam_world)
+v2.draw(polyline(pts=screen_curve, stroke=wave_col, weight=Weight.bold, label="光强 I(y)"))
+
+# 可拖拽上波源 S1（改变缝距 d）与对称波源 S2
+v2.draw(point(at=(src_x, d), fill=wave_col, size=Size.lg, label="波源 S1") \
+    .on_drag(vary("d", min=0.55, max=2.4)))
+v2.draw(point(at=(src_x, -d), fill=wave_col, size=Size.md, label="波源 S2"))
+
+# 底部波长调节控制点（420..680 nm）
+v2.draw(segment(a=(-2.0, -3.15), b=(2.4, -3.15), stroke=Color.slate, weight=Weight.normal, opacity=0.45))
+lam_x = -2.0 + (lam_nm - 420.0) / 260.0 * 4.4
+v2.draw(point(at=(lam_x, -3.15), fill=wave_col, size=Size.lg, label="波长 λ") \
+    .on_drag(vary("lam_nm", min=420.0, max=680.0)))
+
+# 2. 右画板（3D）：两列相干波实时叠加的 3D 波动曲面（高密度 36x36 网格随 phase 实时起伏）
+def wave_z(x, y, d_val, k_val, ph):
+    r1 = sqrt((x + 2.2) * (x + 2.2) + (y - d_val) * (y - d_val) + 0.18)
+    r2 = sqrt((x + 2.2) * (x + 2.2) + (y + d_val) * (y + d_val) + 0.18)
+    w1 = sin(k_val * r1 - ph) / (1.0 + 0.28 * r1)
+    w2 = sin(k_val * r2 - ph) / (1.0 + 0.28 * r2)
+    return 1.15 * (w1 + w2)
+
+wave_col3 = wavelength(lam_nm)
+k_num3 = 6.283185 / (lam_nm / 450.0)
+v3.draw(surface(
+    fn=lambda x, y: wave_z(x, y, d, k_num3, phase),
+    x=(-3.2, 3.2),
+    y=(-3.2, 3.2),
+    steps=(36, 36),
+    color=wave_col3,
+    opacity=0.9,
+))
+v3.draw(sphere(at=(-2.2, d, 0.0), r=0.24, color=wave_col3, fill=wave_col3, label="波源 S1") \
+    .on_drag(vary("d", min=0.55, max=2.4)))
+v3.draw(sphere(at=(-2.2, -d, 0.0), r=0.22, color=wave_col3, fill=wave_col3))

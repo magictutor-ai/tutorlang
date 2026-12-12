@@ -1,0 +1,80 @@
+# 声波-刚体跨载体耦合（`rule.surface_load`）：超声声辐射压悬浮与微粒推举
+
+md(r"""
+# 跨载体物理：超声声辐射压与悬浮微珠（统一 `rule.surface_load` 表面应力积分）
+
+本课完全基于 **2D 标量波动方程** + **刚体动力学** + **声明式表面载荷 `rule.surface_load`**，零 Rust 声学特化代码：
+- **底层超声换能器**：在底壁 $y < -1.85$ 发射频率为 $\omega$ 的高频连续声波 $u(x, y, t)$；
+- **声学硬边界散射**：`rule.surface_load(ac_wave, mech[bead], pressure=lambda s: 0.5*(s.u*s.u + s.v*s.v), scale=26.0, pin={"u": 0.0, "v": 0.0})` 将微珠实时位置光栅化为硬散射边界，声波在微珠下表面反射形成强驻波区、上方形成声影区；
+- **声辐射压推举**：通用 SSA 表面应力积分 $\mathbf{F} = \oint (-k\cdot \tfrac{1}{2}(u^2+v^2)\,\hat{\mathbf{n}})\,ds$ 产生净向上的声辐射推力，对抗重力托起微珠！拖动换能器振幅滑块，实时观察微珠悬浮高度升降。
+""")
+
+sc = scene(title="超声声辐射压与微珠悬浮（rule.surface_load 场↔刚体耦合）")
+amp = sc.input(1.6, min=0.0, max=2.8, step=0.1, ui=slider("换能器声压振幅 A"))
+grav_y = sc.input(-1.1, min=-2.6, max=-0.2, step=0.1, ui=slider("重力加速度 g_y"))
+
+v_ac = sc.view(
+    title="2D 超声声场与声辐射悬浮微珠",
+    x=(-3.0, 3.0), y=(-2.4, 2.4),
+    axes=True, bg=rgb(6, 10, 20),
+)
+v_h = sc.view(
+    title="微珠质心高度 y(t) 与声压悬浮响应",
+    x=(0.0, 20.0), y=(-2.0, 2.0),
+    axes=True, x_label="时间 t", y_label="微珠高度 y",
+)
+
+bead = body(circle(r=0.42, fill=Color.amber, stroke=Color.white), at=(0.0, -0.55), mass=0.35, damping=2.2)
+floor_wall = rect(at=(0.0, -2.35), w=6.0, h=0.2, fill=Color.slate)
+mech = sc.state(domain.bodies([bead], solids=[floor_wall]))
+
+ac_wave = sc.state(
+    domain.grid((64, 52), x=(-3.0, 3.0), y=(-2.4, 2.4), edges="clamp"),
+    u=0.0,
+    v=0.0,
+    bounds={"u": (-4.0, 4.0), "v": (-8.0, 8.0)},
+)
+
+def acoustic_rate(s):
+    # 底部超声换能器在 y < -1.85, |x| < 1.35 处谐波激励，四周边界阻尼吸收防止无限反射
+    transducer = np.where((s.y < -1.85) & (abs(s.x) < 1.35), amp * np.sin(5.5 * s.t), 0.0)
+    pml = np.where((abs(s.x) > 2.45) | (s.y > 1.85), 1.8, 0.06)
+    return {
+        "u": s.v,
+        "v": 4.0 * s.u.lap() - pml * s.v + 18.0 * transducer,
+    }
+
+sc.evolve(
+    plan.split(
+        rule.rate(ac_wave, acoustic_rate, substeps=3),
+        rule.surface_load(
+            ac_wave,
+            mech[bead],
+            pressure=lambda s: 0.5 * (s.u * s.u + s.v * s.v),
+            scale=26.0,
+            pin={"u": 0.0, "v": 0.0},
+        ),
+        rule.force(mech, gravity=(0.0, grav_y)),
+        rule.rigid_dynamics(mech, substeps=4),
+    ),
+    dt=0.04,
+)
+
+bead_y = mech.measure(lambda b: b[bead].y, history=180)
+ac_energy = ac_wave.measure(lambda s: 0.5 * (s.u * s.u + s.v * s.v), reduce="mean", history=180)
+
+v_ac.draw(
+    heatmap(ac_wave.u, cmap="coolwarm", range=(-1.4, 1.4)),
+    floor_wall,
+    bodies(mech),
+    tex(tex="\\text{超声换能器}", at=(0.0, -2.08), color=Color.cyan),
+)
+
+v_h.draw(
+    polyline(pts=bead_y.pts, color=Color.amber, weight=Weight.bold),
+    tex(
+        tex=rf"y_{{\text{{bead}}}} = {round(bead_y.val, 2)},\; \langle I \rangle = {round(ac_energy.val, 2)}",
+        at=(10.5, 1.55),
+        color=Color.amber,
+    ),
+)

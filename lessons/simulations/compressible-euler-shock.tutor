@@ -1,0 +1,80 @@
+# 压力测试标杆课 2：二维可压缩欧拉方程激波管（零引擎可压缩流特判，纯复合表达式 `.shift` 通量守恒涌现）
+
+md(r"""
+# 气体动力学：可压缩欧拉方程激波管（Rusanov 守恒通量格式）
+
+以质量密度 $\rho$、动量密度 $(\rho u, \rho v)$ 与总能密度 $E$ 为守恒通道，直接在 `.tutor` 中用复合表达式 `.shift(±1, 0)` 与 `.shift(0, ±1)` 构造局部 Lax-Friedrichs（Rusanov）数值通量：
+$$\frac{\partial \mathbf{U}}{\partial t} + \frac{\partial \mathbf{F}(\mathbf{U})}{\partial x} + \frac{\partial \mathbf{G}(\mathbf{U})}{\partial y} = 0,\qquad p = (\gamma - 1)\left(E - \frac{m_x^2 + m_y^2}{2\rho}\right)$$
+无需任何内置激波求解器，即可自动涌现右行激波阵面、接触间断与左行稀疏波扇！
+""")
+
+sc = scene(title="可压缩欧拉方程 Sod 激波管")
+p_ratio = sc.input(1.0, min=0.4, max=2.2, step=0.1, ui=slider("左侧高压 p_L"))
+gamma_val = sc.input(1.4, min=1.2, max=1.67, step=0.05, ui=slider("绝热指数 γ"))
+
+v_shock = sc.view(title="密度场 ρ(x, y) 与动量矢量", x=(-3.0, 3.0), y=(-1.0, 1.0), axes=False)
+v_prof = sc.view(title="中心轴密度剖面 ρ(x)", x=(-3.0, 3.0), y=(0.0, 1.35), x_label="x", y_label="ρ")
+
+probe_line = segment(a=(-2.85, 0.0), b=(2.85, 0.0), stroke=Color.cyan, weight=Weight.bold)
+
+def rusanov_div(U, Fx, Fy, a_x, a_y, dx, dy):
+    # 右/左界面 Rusanov 数值通量：F_{i+1/2} = 0.5*(F_{i+1}+F_i) - 0.5*a*(U_{i+1}-U_i)
+    Fp_x = 0.5 * (Fx.shift(1, 0) + Fx) - 0.5 * a_x * (U.shift(1, 0) - U)
+    Fm_x = 0.5 * (Fx + Fx.shift(-1, 0)) - 0.5 * a_x * (U - U.shift(-1, 0))
+    Fp_y = 0.5 * (Fy.shift(0, 1) + Fy) - 0.5 * a_y * (U.shift(0, 1) - U)
+    Fm_y = 0.5 * (Fy + Fy.shift(0, -1)) - 0.5 * a_y * (U - U.shift(0, -1))
+    return -((Fp_x - Fm_x) / dx + (Fp_y - Fm_y) / dy)
+
+# 经典 Sod 激波管初态：x < 0 高压高密 (ρ=1.0, p=p_L)，x >= 0 低压低密 (ρ=0.125, p=0.1)
+gas = sc.state(
+    domain.grid((120, 40), x=(-3.0, 3.0), y=(-1.0, 1.0), edges="clamp"),
+    rho=lambda c: np.where(c.x < 0.0, 1.0, 0.125),
+    mx=0.0,
+    my=0.0,
+    E=lambda c: np.where(c.x < 0.0, 2.5, 0.25),
+    bounds={"rho": (0.05, None), "E": (0.05, None)},
+)
+
+def euler_shock_rate(s):
+    rho = np.clip(s.rho, 0.05, 20.0)
+    u = s.mx / rho
+    v = s.my / rho
+    ke = 0.5 * rho * (u * u + v * v)
+    pres = np.clip((gamma_val - 1.0) * (s.E - ke), 0.02, 50.0)
+    cs = np.sqrt(gamma_val * pres / rho)
+    # 局部最大特征波速（保证间断处单调无振荡）
+    a_loc = np.abs(u) + np.abs(v) + cs
+    a_x = np.maximum(a_loc, np.maximum(a_loc.shift(1, 0), a_loc.shift(-1, 0)))
+    a_y = np.maximum(a_loc, np.maximum(a_loc.shift(0, 1), a_loc.shift(0, -1)))
+
+    # 守恒通量向量 F(U) 与 G(U)
+    F_rho = s.mx
+    G_rho = s.my
+    F_mx = s.mx * u + pres
+    G_mx = s.mx * v
+    F_my = s.my * u
+    G_my = s.my * v + pres
+    F_E = (s.E + pres) * u
+    G_E = (s.E + pres) * v
+
+    return {
+        "rho": rusanov_div(s.rho, F_rho, G_rho, a_x, a_y, s.dx, s.dy),
+        "mx": rusanov_div(s.mx, F_mx, G_mx, a_x, a_y, s.dx, s.dy),
+        "my": rusanov_div(s.my, F_my, G_my, a_x, a_y, s.dx, s.dy),
+        "E": rusanov_div(s.E, F_E, G_E, a_x, a_y, s.dx, s.dy),
+    }
+
+sc.evolve(rule.rate(gas, euler_shock_rate, integrator="rk2", substeps=4), dt=0.004)
+
+rho_prof = gas.measure("rho", on=probe_line, reduce="profile", samples=96)
+mass_tot = gas.measure("rho", reduce="sum", history=200)
+
+v_shock.draw(
+    heatmap(gas.rho, cmap="inferno", range=(0.1, 1.15)),
+    arrows((gas.mx, gas.my), step=6, scale=1.2, opacity=0.72),
+    probe_line,
+)
+v_prof.draw(
+    polyline(pts=rho_prof.pts, color=Color.cyan, weight=Weight.bold),
+    tex(tex=rf"M_{{tot}} = {round(mass_tot.val, 1)}", at=(1.6, 1.18), color=Color.cyan),
+)

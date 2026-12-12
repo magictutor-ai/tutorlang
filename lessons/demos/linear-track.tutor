@@ -1,0 +1,30 @@
+# 交互演示：Linear Track（多档位连续插值轨道）
+# 纯交互教具（无旁白），演示 between + sharpness + drop_transition + Group 指针卡片
+
+sc = scene(title="Dragology：线性轨道（Linear Track）")
+v = sc.view(x=(-1, 13), y=(-3, 3), axes=False)
+step = sc.input(0)
+
+v.draw(text(text="沿轨道拖动滑块，松手自动吸附到最近档位", at=(6.0, 2.2), fill=Color.gray))
+v.draw(polyline(pts=[(1.5, 0.0), (10.5, 0.0)], stroke=Color.gray, weight=Weight.bold))
+
+for i in range(4):
+    tx = 1.5 + i * 3.0
+    v.draw(circle(at=(tx, 0.0), r=0.35, fill=Color.white, stroke=Color.gray, key=i))
+    v.draw(text(text=f"档位 {i}", at=(tx, -1.2), fill=Color.gray, key=i))
+
+knob_x = 1.5 + step * 3.0
+knob = circle(
+    at=(knob_x, 0.0),
+    r=0.65,
+    fill=Color.blue,
+    stroke=Color.white,
+    weight=Weight.bold,
+    label=f"{step}",
+).on_drag(
+    between(
+        [{"step": 0}, {"step": 1}, {"step": 2}, {"step": 3}],
+        sharpness=1.5,
+    ).drop_transition(0.2)
+)
+v.draw(knob)

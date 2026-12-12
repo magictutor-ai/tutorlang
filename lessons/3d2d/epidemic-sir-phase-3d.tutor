@@ -1,0 +1,96 @@
+# 解锁场景 4：流行病 SIR 3D 感染峰值热力曲面 + 可拖拽相空间实时演化
+
+md(r"""
+# 公共卫生与生物数学：SIR 传染病 3D 峰值曲面与群体免疫相图
+
+经典 SIR 模型用 3 行方程刻画易感者 $S$、感染者 $I$、康复者 $R$ 的实时演化：
+$$\dot{S} = -\beta S I, \qquad \dot{I} = \beta S I - \gamma I, \qquad \dot{R} = \gamma I$$
+- **左侧 3D（自动 Graph 缩放 + `thermal` 色带）**：直接画出真实理论峰值曲面 $I_{\max}(\beta, \gamma) \in [0, 1]$，Z 轴打印真实感染比例刻度（无需任何假倍率），白色/红色脊线直观展现 $R_0 = \beta/\gamma = 1$ 的群体免疫临界线；
+- **右侧 2D（有状态 Dragology）**：实时演化 $(S, I)$ 轨线——**直接拖动红点改变当前易感比例（如接种疫苗降低 $S$）或注入新病例，松手立即观察疫情是否反弹！**
+""")
+
+sc = scene(title="公共卫生 SIR：3D 感染峰值热力面与可拖拽实时演化")
+beta = sc.input(0.55, min=0.10, max=0.95, step=0.02, ui=slider("传播率 β"))
+gamma = sc.input(0.18, min=0.08, max=0.50, step=0.02, ui=slider("康复率 γ"))
+
+v3 = sc.view(
+    title="3D 感染峰值比例曲面 I_max(β, γ)（Z 轴真实比例 0..1）",
+    x=(0.10, 0.95),
+    y=(0.08, 0.50),
+    z=(0.0, 0.90),
+    box3d=True,
+    camera=(42.0, 26.0),
+)
+v2 = sc.view(
+    title="2D 实时相平面 (易感 S, 感染 I)（拖动红点模拟疫苗接种或新输入病例）",
+    x=(0.0, 1.05),
+    y=(0.0, 0.85),
+    axes=True,
+    x_label="易感比例 S",
+    y_label="感染比例 I",
+)
+
+def sir_peak(b, g):
+    r0 = b / max(g, 0.05)
+    if r0 <= 1.0:
+        return 0.02
+    return max(0.02, min(0.88, 1.0 - (1.0 + log(r0)) / r0))
+
+cur_peak = sir_peak(beta, gamma)
+v3.draw(
+    # 左图 3D：真实 [0, 0.90] 比例高度场 + thermal 色带
+    surface(
+        fn=sir_peak,
+        x=(0.10, 0.95),
+        y=(0.08, 0.50),
+        steps=(28, 24),
+        cmap="thermal",
+        opacity=0.88,
+    ),
+    # R0 = 1 群体免疫临界线 (beta = gamma)
+    curve(
+        fn=lambda g: (g, g, 0.04),
+        t=(0.10, 0.50),
+        steps=30,
+        color=Color.teal,
+        weight=Weight.bold,
+        line_style=LineStyle.dashed,
+    ),
+    sphere(at=(beta, gamma, cur_peak + 0.03), r=0.035, color=Color.blue, fill=Color.blue, label="当前 R₀"),
+)
+
+# 右图 2D：SIR 微分方程驱动 0D 状态 sir (S, I)
+sir = sc.state(domain.scalar(), S=0.95, I=0.05, bounds={"S": (0.0, 1.0), "I": (0.0, 1.0)})
+
+def sir_rate(s):
+    return {
+        "S": -beta * s.S * s.I,
+        "I": beta * s.S * s.I - gamma * s.I,
+    }
+
+sc.evolve(rule.rate(sir, sir_rate, integrator="rk45"), dt=5.0 / 60.0)
+si_ph = sir.measure(sir.I, vs=sir.S, history=400)
+
+r0_now = beta / max(gamma, 0.05)
+s_crit = min(1.0, gamma / max(beta, 0.05))
+
+v2.draw(
+    # 群体免疫阈值竖线 S_c = 1 / R_0（位于此线左侧 I 自动下降，右侧 I 爆发上升！）
+    segment(
+        a=(s_crit, 0.0),
+        b=(s_crit, 0.80),
+        stroke=Color.teal,
+        line_style=LineStyle.dashed,
+        weight=Weight.bold,
+        label="群体免疫线 1/R₀",
+    ),
+    segment(a=(0.0, 1.0), b=(1.0, 0.0), stroke=Color.slate, line_style=LineStyle.dotted, opacity=0.4),
+    polyline(pts=si_ph.pts, color=Color.red, weight=Weight.bold, label="疫情相轨线"),
+    point(at=(sir.S, sir.I), fill=Color.red, stroke=Color.white, size=Size.lg, label="(S, I)")
+      .on_drag(vary([sir.S, sir.I])),
+    tex(
+        tex=rf"R_0 = {round(r0_now, 2)},\; S = {round(sir.S, 2)},\; I = {round(sir.I, 2)}",
+        at=(0.52, 0.77),
+        color=Color.red,
+    ),
+)

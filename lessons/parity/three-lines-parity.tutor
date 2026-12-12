@@ -1,0 +1,8 @@
+md("# 3D 直线、线段、射线、向量、折线与角对齐测试")
+sc = scene()
+v = sc.view(title="3D 线元与空间向量对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+v.draw(segment(a=(-3, -2, 0), b=(3, 2, 2.5), stroke=Color.blue, weight=Weight.bold, label="线段 AB"))
+v.draw(vector(a=(0, 0, 0), b=(2.5, -2.0, 3.0), stroke=Color.red, weight=Weight.bold, label="向量 v"))
+v.draw(vector(a=(0, 0, 0), b=(-2.5, 2.5, 1.8), stroke=Color.green, weight=Weight.normal, label="向量 u"))
+v.draw(polyline(pts=[(-3, 2, -1), (-1, 3, 1), (1, 1, 2.5), (3, -1, 1)], stroke=Color.orange, line_style=LineStyle.dashed, label="空间折线"))

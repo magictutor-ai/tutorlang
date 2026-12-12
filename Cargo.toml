@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/tutorlang-ir",
+    "crates/tutorlang-trace",
+    "crates/tutorlang-starlark",
+    "crates/tutorlang-tex",
+    "crates/tutorlang-geom",
+    "crates/tutorlang-dragology",
+    "crates/tutorlang-dsl",
+    "crates/tutorlang",
+    "crates/tutorlang-reader",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+ndarray = "0.16"
+nalgebra = "0.33"
+rapier2d = { version = "0.22", features = ["enhanced-determinism"] }
+rapier3d = { version = "0.22", features = ["enhanced-determinism"] }
+rustfft = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+starlark = "0.14.2"
+starlark_syntax = "0.14.2"
+ratex-layout = "0.1.15"
+ratex-parser = "0.1.15"
+ratex-types = "0.1.15"
+
+[patch.crates-io]
+starlark = { path = "third_party/starlark" }
+starlark_syntax = { path = "third_party/starlark_syntax" }

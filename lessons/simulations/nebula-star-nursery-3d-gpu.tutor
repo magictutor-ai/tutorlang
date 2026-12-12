@@ -1,0 +1,134 @@
+# 天体物理（全引擎终极同屏融合：3D 辐射分子云体积场 `fluid_3d` × 3,000 星 3D GPU 万有引力星团 `domain.points` × PBR 几何）
+
+md(r"""
+# 创生摇篮：3D 辐射分子云与 3,000 颗新生恒星同屏演化
+
+本课在同一块 3D 画布中融合了场景级连续辐射流体场与 3D GPU 粒子世界：
+1. **3D 辐射流体（`fluid_3d` + `volume(cloud.dye)`）**：O 型星团向四周沿径向吹出电离辐射风，将两颗致密分子云核表层的冷尘埃沿背光方向吹散成真实倾斜的尘埃阴影柱；
+2. **3D GPU 多体粒子（`domain.points`, $N = 3000$）**：3,000 颗蓝白新生恒星与暖金星尘在 256 宽共享内存瓦片 3D 引力场中绕行，零拷贝叠加到同一 HDR 帧缓冲；
+3. **跨场联控**：在右侧 $(x, z)$ 操控图**拖动青色 O 型星团**，其位置实时传入流体辐射风方程并同步移动粒子引力源，同时扭转 3D 尘埃尾迹倾角与恒星轨道；拖动观测波长 $\lambda$ 调节尘埃不透明度！
+""")
+
+sc = scene(title="全引擎同屏融合：3D 辐射分子云 × 3,000 星恒星摇篮")
+uv_power = sc.input(2.2, min=0.4, max=4.2, step=0.2, ui=slider("紫外辐射功率"))
+lam = sc.input(0.75, min=0.55, max=4.4, step=0.1, ui=slider("观测波长 λ (μm)"))
+g_val = sc.input(0.95, min=0.2, max=2.2, step=0.1, ui=slider("星团引力耦合 G"))
+sx = sc.input(1.15, min=-2.6, max=2.6)
+sz = sc.input(4.55, min=3.3, max=5.1)
+
+v3 = sc.view(
+    title="3D 同屏融合：辐射流体星云 + 3,000 星 GPU 恒星云（零拷贝 HDR）",
+    x=(-3.4, 3.4),
+    y=(-2.8, 2.8),
+    z=(0.0, 5.2),
+    axes=False,
+    box3d=False,
+    xy_plane3d=False,
+    bg=rgb(3, 5, 13),
+    camera=(20.0, 12.0),
+)
+v2 = sc.view(
+    title="2D (x, z) 操控图：拖动青色 O 型星团同步重塑阴影柱与星团引力场",
+    x=(-3.4, 3.4),
+    y=(0.0, 5.6),
+    axes=True,
+    x_label="x (ly)",
+    y_label="z (ly)",
+    bg=rgb(5, 8, 18),
+)
+
+o_star = sphere(at=(sx, 0.30, sz), r=0.22, color=Color.teal, fill=Color.teal)
+core1 = sphere(at=(-1.35, -0.05, 3.15), r=0.40, color=Color.amber, fill=Color.orange, opacity=0.35)
+core2 = sphere(at=(0.85, 0.10, 2.55), r=0.36, color=Color.amber, fill=Color.orange, opacity=0.35)
+halo1 = sphere(at=(-1.35, -0.05, 3.15), r=0.58, fill=Color.amber, opacity=0.0)
+halo2 = sphere(at=(0.85, 0.10, 2.55), r=0.54, fill=Color.amber, opacity=0.0)
+
+cloud = sc.state(
+    domain.grid(
+        (24, 18, 24),
+        x=(-3.4, 3.4),
+        y=(-2.4, 2.4),
+        z=(0.0, 5.2),
+        edges="clamp",
+        regions=[
+            region(halo1, dye=0.95),
+            region(halo2, dye=0.92),
+        ],
+    ),
+    vel=(0.0, 0.0, -0.6),
+    dye=0.0,
+    p=unknown(0.0),
+    bounds={"dye": (0.0, 1.2)},
+)
+
+def nebula_rate(s):
+    dx = s.x - sx
+    dy = s.y - 0.30
+    dz = s.z - sz
+    inv_r = 1.0 / np.sqrt(dx * dx + dy * dy + dz * dz + 0.64)
+    return {
+        "vx": 0.38 * uv_power * dx * inv_r,
+        "vy": 0.38 * uv_power * dy * inv_r,
+        "vz": 0.38 * uv_power * dz * inv_r,
+        "dye": 0.006 * s.dye.lap() - 0.05 * s.dye,
+    }
+
+ob_star = species(sigma=0.055, mass=0.9, color=rgb(135, 212, 255), label="ob_star")
+proto = species(sigma=0.052, mass=1.1, color=rgb(255, 182, 92), label="proto")
+
+stars = sc.state(
+    domain.points(
+        3000,
+        x=(-3.4, 3.4),
+        y=(-2.8, 2.8),
+        z=(0.4, 5.0),
+        species=[ob_star, proto],
+        init_T=0.09,
+        solids=[
+            solid(o_star, mass=3.2),
+            solid(core1, mass=2.2),
+            solid(core2, mass=1.8),
+        ],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.rate(cloud, nebula_rate),
+        fluid_3d(
+            cloud,
+            nu=0.004,
+            iters=20,
+            boundaries=[no_slip(core1), no_slip(core2)],
+            scalars=[("dye", 0.985)],
+        ),
+        plan.group(
+            rule.force(stars, mie=[force.mie(ob_star, 0.02), force.mie(proto, 0.02)]),
+            rule.force(stars, grav_const=g_val),
+        ),
+    ),
+    dt=0.04,
+)
+
+dust_op = min(1.40, max(0.14, 1.20 * ((0.55 / lam) ** 1.35)))
+v3.draw(
+    o_star,
+    core1,
+    core2,
+    volume(cloud.dye, cmap="inferno", range=(0.0, 1.0), opacity=dust_op),
+    points(stars, opacity=0.88),
+)
+
+v2.draw(
+    segment(a=(sx, sz), b=(-1.35, 3.15), color=Color.teal, line_style=LineStyle.dashed, opacity=0.6),
+    segment(a=(sx, sz), b=(0.85, 2.55), color=Color.teal, line_style=LineStyle.dashed, opacity=0.6),
+    point(at=(-1.35, 3.15), fill=Color.amber, stroke=Color.white, size=Size.lg, label="云核Ⅰ"),
+    point(at=(0.85, 2.55), fill=Color.orange, stroke=Color.white, size=Size.lg, label="云核Ⅱ"),
+    point(at=(sx, sz), fill=Color.teal, stroke=Color.white, size=Size.lg, label="O 型星团")
+      .on_drag(vary(["sx", "sz"])),
+    tex(
+        tex=rf"P_{{\text{{UV}}}} = {round(uv_power, 1)},\; \lambda = {round(lam, 2)}\,\mu\text{{m}},\; N = 3000",
+        at=(-3.15, 5.30),
+        color=Color.amber,
+    ),
+)

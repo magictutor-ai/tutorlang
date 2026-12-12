@@ -1,0 +1,10 @@
+md("# 文本与公式对齐测试")
+sc = scene()
+v = sc.view(title="文本与公式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(text(text="小号标注 sm", at=(-4.2, 2.6), color=Color.slate, size=Size.sm))
+v.draw(text(text="中号标注 md", at=(-4.2, 1.2), color=Color.blue, size=Size.md))
+v.draw(text(text="大号标题 lg", at=(-4.2, -0.4), color=Color.red, size=Size.lg))
+v.draw(tex(tex=r"E = mc^2", at=(2.2, 2.2), color=Color.purple, size=Size.lg))
+v.draw(tex(tex=r"\nabla \times \mathbf{E} = -\frac{\partial \mathbf{B}}{\partial t}", at=(2.2, -0.6), color=Color.teal, size=Size.md))
+v.draw(tex(tex=r"a^2 + b^2 = c^2", at=(0.0, -2.6), color=Color.green, size=Size.lg))

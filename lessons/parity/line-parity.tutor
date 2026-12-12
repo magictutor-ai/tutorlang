@@ -1,0 +1,9 @@
+md("# 无限直线对齐测试")
+sc = scene()
+v = sc.view(title="无限直线对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(segment(a=(-6, -2.5), b=(6, 3.5), stroke=Color.blue, weight=Weight.normal, label="l1: y=0.5x+0.5"))
+v.draw(segment(a=(-6, 3.0), b=(6, -3.0), stroke=Color.red, weight=Weight.bold, label="l2: y=-0.5x"))
+v.draw(segment(a=(-6, 1.8), b=(6, 1.8), stroke=Color.green, line_style=LineStyle.dashed, label="水平线"))
+v.draw(segment(a=(-2.2, -4), b=(-2.2, 4), stroke=Color.purple, line_style=LineStyle.dotted, label="铅垂线"))
+v.draw(point(at=(-0.5, 0.25), fill=Color.orange, size=Size.md, label="交点"))

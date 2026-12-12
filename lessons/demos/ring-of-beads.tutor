@@ -1,0 +1,39 @@
+# 交互演示：Ring of Beads（环形珠链排列）
+# 纯交互教具（无旁白），演示极坐标圆环上的离散重排（closest + floating + drop_transition）
+
+sc = scene(title="Dragology：环形珠链（Ring of Beads）")
+v = sc.view(x=(-5, 5), y=(-5, 5), axes=False)
+beads = sc.input(["红", "橙", "黄", "绿", "蓝", "紫"])
+
+palette = {
+    "红": (Color.red, Color.red),
+    "橙": (Color.orange, Color.orange),
+    "黄": (Color.orange, Color.orange),
+    "绿": (Color.green, Color.green),
+    "蓝": (Color.blue, Color.blue),
+    "紫": (Color.purple, Color.purple),
+}
+
+v.draw(text(text="拖动任意珠子沿圆环换位", at=(0.0, 4.3), fill=Color.gray))
+v.draw(circle(at=(0.0, 0.0), r=2.8, stroke=Color.gray, weight=Weight.bold, line_style=LineStyle.dashed))
+
+for idx in range(6):
+    name = beads[idx]
+    ang = (90.0 - idx * 60.0) * pi / 180.0
+    bx = 2.8 * cos(ang)
+    by = 2.8 * sin(ang)
+    scol, fcol = palette[name]
+    cands = []
+    for dst in range(6):
+        rest = [b for b in beads if b != name]
+        nxt = rest[:dst] + [name] + rest[dst:]
+        cands.append({"beads": nxt})
+    bead = circle(
+        at=(bx, by),
+        r=0.62,
+        fill=fcol,
+        stroke=scol,
+        label=name,
+        key=name,
+    ).on_drag(closest(cands).floating(ghost=0.35).drop_transition(0.22))
+    v.draw(bead)

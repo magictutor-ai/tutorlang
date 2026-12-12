@@ -1,0 +1,12 @@
+md("# 函数与参数曲线对齐测试")
+sc = scene()
+v = sc.view(title="函数与参数曲线对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+f_sin = [(-5.5 + i * 0.1, 1.8 * sin(-5.5 + i * 0.1)) for i in range(111)]
+v.draw(polyline(pts=f_sin, stroke=Color.blue, weight=Weight.bold, label="y = 1.8 sin(x)"))
+
+f_cos = [(-5.5 + i * 0.1, 1.2 * cos(0.7 * (-5.5 + i * 0.1)) + 1.4) for i in range(111)]
+v.draw(polyline(pts=f_cos, stroke=Color.red, weight=Weight.normal, line_style=LineStyle.dashed, label="y = 1.2 cos(0.7x) + 1.4"))
+
+lissajous = [(2.2 * sin(2 * t * 0.08), 1.4 * sin(3 * t * 0.08) - 1.5) for t in range(85)]
+v.draw(polyline(pts=lissajous, stroke=Color.purple, weight=Weight.normal, label="参数曲线"))

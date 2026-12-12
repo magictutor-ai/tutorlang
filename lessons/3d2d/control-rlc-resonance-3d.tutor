@@ -1,0 +1,98 @@
+# 3D+2D 跨学科示例 9（电路与控制工程）：RLC 三维阻尼响应地形与实时 f64 RK45 示波器
+
+md(r"""
+# 电路与控制工程：RLC 阻尼响应 3D 地形与实时示波器
+
+串联 RLC 回路的自由响应满足 $L\ddot{q} + R\dot{q} + \frac{q}{C} = 0$，临界阻尼电阻 $R_c = 2\sqrt{L/C}$ 将系统划分为**欠阻尼振荡**、**临界阻尼**与**过阻尼衰减**三种经典动态：
+- 左侧 3D 曲面展示 $L = 1,\; C = 0.5$ 时全阻尼谱 $(t, R) \mapsto V_C(t, R)$，红色切片线锁定当前电阻 $R$；
+- 右侧 2D 接入真实 f64 自适应 RK45 `sc.state(domain.scalar())` + `sc.evolve` 引擎，实时示波显示电容电压 $V_C(t)$ 与电流 $I(t)$ 波形！
+""")
+
+sc = scene(title="RLC 阻尼响应 3D 曲面与实时示波器联动")
+r_val = sc.input(0.6, min=0.1, max=4.0, step=0.1, ui=slider("电阻 R (Ω)"))
+v_drive = sc.input(0.0, min=0.0, max=2.0, step=0.2, ui=slider("激励幅值 V_in"))
+
+v3 = sc.view(
+    title="3D 全阻尼响应地形 V_C(t, R)（红线 = 当前 R）",
+    x=(0.0, 10.0), y=(0.0, 4.2), z=(-2.4, 2.4),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 实时 RK45 示波器：电容电压 V_C(t) 与电流 I(t)",
+    x=(0.0, 12.0), y=(-2.5, 2.5),
+    axes=True,
+    x_label="t (s)",
+    y_label="V_C / I",
+)
+
+# 解析计算自由响应 V_C(t, R)（L=1.0, C=0.5, q0=1.0 => V0=2.0, R_crit=2*sqrt(2)≈2.828）
+def rlc_vc_analytic(t, r):
+    w0_sq = 2.0
+    zeta_w = 0.5 * r
+    disc = zeta_w * zeta_w - w0_sq
+    if disc < -1e-4:
+        wd = sqrt(-disc)
+        return 2.0 * exp(-zeta_w * t) * (cos(wd * t) + (zeta_w / wd) * sin(wd * t))
+    if disc > 1e-4:
+        s = sqrt(disc)
+        r1 = -zeta_w + s
+        r2 = -zeta_w - s
+        c1 = -2.0 * r2 / (r1 - r2)
+        c2 = 2.0 * r1 / (r1 - r2)
+        return c1 * exp(r1 * t) + c2 * exp(r2 * t)
+    return 2.0 * exp(-zeta_w * t) * (1.0 + zeta_w * t)
+
+v3.draw(
+    # 静态 3D 阻尼响应地形（0 状态依赖 -> 命中 dep_cache！）
+    surface(
+        fn=rlc_vc_analytic,
+        x=(0.0, 9.6),
+        y=(0.1, 4.0),
+        steps=(34, 26),
+        cmap="coolwarm",
+        opacity=0.84,
+    ),
+    # 3D 红色当前 R 切片曲线 + 临界阻尼参考线 (R_c = 2.83)
+    curve(
+        fn=lambda t: (t, r_val, rlc_vc_analytic(t, r_val) + 0.06),
+        t=(0.0, 9.6),
+        steps=80,
+        color=Color.red,
+        weight=Weight.bold,
+    ),
+    curve(
+        fn=lambda t: (t, 2.828, rlc_vc_analytic(t, 2.828) + 0.05),
+        t=(0.0, 9.6),
+        steps=60,
+        color=Color.amber,
+        line_style=LineStyle.dashed,
+        weight=Weight.normal,
+    ),
+)
+
+# 真实实时自适应 f64 RK45 通用动力系统与只读示波器测量（直接写电路微分法则，零字符串方程）
+rlc = sc.state(domain.scalar(), q=1.0, i=0.0)
+
+def rlc_rate(s):
+    v_drv = v_drive * np.sin(2.0 * pi * 0.25 * s.t)
+    return {
+        "q": s.i,
+        "i": (v_drv - r_val * s.i - s.q / 0.5) / 1.0,
+    }
+
+sc.evolve(rule.rate(rlc, rlc_rate, integrator="rk45"), dt=0.05)
+vc_sig = rlc.measure(lambda s: s.q / 0.5, history=400)
+i_sig = rlc.measure(rlc.i, history=400)
+
+regime = r"\text{欠阻尼}" if r_val < 2.75 else (r"\text{临界阻尼}" if r_val <= 2.95 else r"\text{过阻尼}")
+v2.draw(
+    polyline(pts=vc_sig.pts, color=Color.blue, weight=Weight.bold, label="V_C(t)"),
+    polyline(pts=i_sig.pts, color=Color.orange, weight=Weight.normal, label="I(t)"),
+    point(at=vc_sig.point, fill=Color.red, stroke=Color.white, size=Size.md),
+    point(at=i_sig.point, fill=Color.orange, stroke=Color.white, size=Size.sm),
+    tex(
+        tex=rf"{regime},\; R = {round(r_val, 1)},\; V_C = {round(vc_sig.val, 2)}",
+        at=(6.0, 2.15),
+        color=Color.blue,
+    ),
+)

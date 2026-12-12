@@ -1,0 +1,94 @@
+# 教学演示：可拖拽移项、合并与约分解方程
+# 综合验收：when_pointer 指针跨等号门控 + drop_target(bounds_state=...) + floating + 嵌套步骤状态机
+# 操作步骤：
+#   1. 拖动「+ 3」跨过等号 `=`，看它自动移项变号为「- 3」；
+#   2. 把「- 3」拖到「11」上松手，合并同类项为「8」；
+#   3. 拖动系数「2」跨过等号 `=`，变成分数「8 / 2」；
+#   4. 把分母「2」拖到分子「8」上松手，约分得到最终解「x = 4」！
+
+md("# 可拖拽代数解方程")
+
+sc = scene(title="交互解方程：2x + 3 = 11")
+v = sc.view(title="按提示拖动数字项完成移项、合并与约分", x=(-6.5, 6.5), y=(-3.4, 3.6), axes=False)
+# step: 0("2x + 3 = 11") -> 1("2x = 11 - 3") -> 2("2x = 8") -> 3("x = 8 / 2") -> 4("x = 4")
+step = sc.input(0)
+
+hints = [
+    "步骤 1/4：向右拖动「+ 3」跨过等号 =（移项变号）",
+    "步骤 2/4：把「- 3」向左拖到「11」上松手（合并常数项）",
+    "步骤 3/4：向右拖动系数「2」跨过等号 =（两边同除以 2）",
+    "步骤 4/4：把分母「2」向上拖到「8」上松手（约分化简）",
+    "解出 x = 4！点击右上角「还原」可重新演练",
+]
+v.draw(text(text=hints[step], at=(0.0, 2.85), fill=Color.green if step == 4 else Color.blue))
+
+# 中心等号与虚线分界（x = 0.0 为移项门控线）
+v.draw(segment(a=(0.0, -2.2), b=(0.0, 2.1), stroke=Color.slate, weight=Weight.thin, line_style=LineStyle.dashed, opacity=0.35))
+v.draw(text(text="=", at=(0.0, 0.0), size=Size.lg, fill=Color.black))
+
+# 解题成功时的多层柔光圆角光环
+if step == 4:
+    v.draw(rect(at=(-3.4, -1.15), w=6.8, h=2.3, rx=1.15, fill=Color.yellow, stroke=Color.orange, opacity=0.22))
+    v.draw(rect(at=(-3.0, -0.9), w=6.0, h=1.8, rx=0.9, fill=Color.yellow, stroke=Color.orange, opacity=0.30))
+
+# 左侧表达式（2x / x）
+if step < 3:
+    # 系数 2（步骤 2 时允许拖过等号变为分母）
+    coef_2 = rect(at=(-3.3, -0.55), w=1.0, h=1.1, rx=0.2, fill=Color.blue if step == 2 else Color.slate, stroke=Color.blue if step == 2 else Color.gray, opacity=0.22 if step == 2 else 0.12, label="2")
+    if step == 2:
+        coef_2 = coef_2.on_drag(
+            closest([
+                fixed({"step": 2}),
+                fixed({"step": 3}).when_pointer(min_x=0.35),
+            ]).floating(ghost=0.35).drop_transition(0.22)
+        )
+    v.draw(coef_2)
+    v.draw(text(text="x", at=(-1.95, 0.0), size=Size.lg, fill=Color.black))
+else:
+    v.draw(text(text="x", at=(-1.55, 0.0), size=Size.lg, fill=Color.purple))
+
+# 步骤 0：左侧「+ 3」可拖过等号 x >= 0.35 移项变号
+if step == 0:
+    term_3 = rect(at=(-1.35, -0.55), w=1.15, h=1.1, rx=0.2, fill=Color.orange, stroke=Color.orange, opacity=0.25, label="+ 3").on_drag(
+        closest([
+            fixed({"step": 0}),
+            fixed({"step": 1}).when_pointer(min_x=0.35),
+        ]).floating(ghost=0.35).drop_transition(0.22)
+    )
+    v.draw(term_3)
+
+# 右侧表达式
+if step == 0:
+    v.draw(text(text="11", at=(1.65, 0.0), size=Size.lg, fill=Color.black))
+elif step == 1:
+    rhs_11 = rect(at=(1.0, -0.55), w=1.3, h=1.1, rx=0.2, fill=Color.teal, stroke=Color.teal, opacity=0.20, label="11")
+    v.draw(rhs_11)
+    term_3 = rect(at=(2.65, -0.55), w=1.3, h=1.1, rx=0.2, fill=Color.red, stroke=Color.red, opacity=0.25, label="- 3").on_drag(
+        closest([
+            fixed({"step": 1}),
+            drop_target(rhs_11, {"step": 2}, bounds_state={"step": 1}),
+        ]).floating(ghost=0.35).drop_transition(0.22)
+    )
+    v.draw(term_3)
+elif step == 2:
+    v.draw(rect(at=(1.1, -0.55), w=1.2, h=1.1, rx=0.2, fill=Color.green, stroke=Color.green, opacity=0.18, label="8"))
+elif step == 3:
+    num_8 = rect(at=(1.15, 0.25), w=1.3, h=0.95, rx=0.2, fill=Color.teal, stroke=Color.teal, opacity=0.20, label="8")
+    v.draw(num_8)
+    v.draw(segment(a=(1.0, 0.0), b=(2.6, 0.0), stroke=Color.black, weight=Weight.bold))
+    coef_2 = rect(at=(1.15, -1.2), w=1.3, h=0.95, rx=0.2, fill=Color.blue, stroke=Color.blue, opacity=0.25, label="2").on_drag(
+        closest([
+            fixed({"step": 3}),
+            drop_target(num_8, {"step": 4}, bounds_state={"step": 3}),
+        ]).floating(ghost=0.35).drop_transition(0.22)
+    )
+    v.draw(coef_2)
+else:
+    v.draw(text(text="4", at=(1.55, 0.0), size=Size.lg, fill=Color.green))
+
+# 底部步骤进度胶囊
+for idx in range(5):
+    cx = -2.4 + idx * 1.2
+    v.draw(circle(at=(cx, -2.55), r=0.14, fill=Color.green if idx <= step else Color.gray, stroke=Color.slate))
+
+md("按上方提示亲手拖动数字项！先向右拖动「+ 3」跨过等号，体会移项变号与合并约分的物理手感。")

@@ -1,0 +1,21 @@
+{
+  "name": "TutorLang Studio",
+  "id": "ai.magictutor.tutorlang.studio",
+  "version": "1.0.0",
+  "build": 1,
+  "rust": "crates/tutorlang-reader",
+  "web": {
+    "host": ".nsh/studio-web-host.js"
+  },
+  "capabilities": {
+    "host": ["tutorlang.tts"],
+    "application": true,
+    "statusBar": true,
+    "audio": true,
+    "network": {
+      "hosts": [
+        "*"
+      ]
+    }
+  }
+}

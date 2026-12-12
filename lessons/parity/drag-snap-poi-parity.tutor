@@ -1,0 +1,21 @@
+md("# 拖拽轻磁吸、实时坐标气泡与关键点测试")
+sc = scene()
+v = sc.view(title="拖拽轻磁吸与 POI 关键点画板", x=(-5, 5), y=(-4, 4), axes=True, grid=Grid.cartesian)
+a, b, px, py = sc.input(1.0), sc.input(0.5), sc.input(-2.0), sc.input(2.0)
+
+# 二次曲线与直线（悬停画板自动浮现零点、y 截距、极值点与两线交点 POI 灰点，点击可钉住）
+parabola = [(-4.8 + i * 0.12, 0.4 * (-4.8 + i * 0.12 - a) * (-4.8 + i * 0.12 - a) - 2.0) for i in range(81)]
+v.draw(polyline(pts=parabola, stroke=Color.blue, weight=Weight.bold, label="抛物线"))
+
+line_pts = [(-4.8, 0.5 * (-4.8) + b), (4.8, 0.5 * 4.8 + b)]
+v.draw(segment(a=line_pts[0], b=line_pts[1], stroke=Color.green, weight=Weight.normal, label="直线"))
+
+# 可拖拽控制点：同色半透明实心外环 + 6px 整点/半格轻磁吸（按 Alt 关闭）+ 实时坐标气泡 + 方向键精调
+v.draw(point(at=(a, -2.0), fill=Color.red, size=Size.lg, label="顶点 V") \
+    .on_drag(vary("a", min=-3.5, max=3.5)))
+
+v.draw(point(at=(0.0, b), fill=Color.green, size=Size.lg, label="截距 B") \
+    .on_drag(vary("b", min=-3.0, max=3.0)))
+
+v.draw(point(at=(px, py), fill=Color.purple, size=Size.lg, label="自由点 P") \
+    .on_drag(vary(["px", "py"], min=-4.0, max=4.0)))

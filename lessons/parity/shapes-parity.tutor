@@ -1,0 +1,9 @@
+md("# 基础几何图元对齐测试")
+sc = scene()
+v = sc.view(title="基础几何图元对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(rect(at=(-5.2, 0.8), w=2.4, h=2.2, stroke=Color.blue, fill=Fill.light, label="矩形"))
+v.draw(circle(at=(-0.8, 1.9), r=1.1, stroke=Color.green, fill=Fill.light, label="圆"))
+v.draw(polygon(pts=[(1.8, 0.8), (4.8, 0.8), (3.3, 3.2)], stroke=Color.red, fill=Fill.light, label="三角形"))
+v.draw(arc(at=(-3.2, -2.0), r=1.2, start=0, end=150, stroke=Color.purple, fill=Fill.light, label="扇形"))
+v.draw(vector(a=(0.2, -2.2), b=(4.2, -1.2), stroke=Color.orange, weight=Weight.bold, label="向量"))

@@ -1,0 +1,25 @@
+# 交互演示：Stretchy XY（弹性二维拉伸矩形）
+# 纯交互教具（无旁白），演示多手柄独立 vary 坐标与尺寸实时联动
+
+sc = scene(title="Dragology：弹性拉伸矩形（Stretchy XY）")
+v = sc.view(x=(0, 14), y=(0, 9), axes=False)
+x, y, w, h = sc.input(3.5), sc.input(2.2), sc.input(6.0), sc.input(4.0)
+
+area = w * h
+v.draw(text(
+    text=f"拖蓝色框体平移，拖橙色角点拉伸宽高：W={int(w * 10) / 10.0}  H={int(h * 10) / 10.0}  面积={int(area * 10) / 10.0}",
+    at=(7.0, 8.3),
+    fill=Color.gray,
+))
+
+# 框体本身可平移
+body = rect(at=(x, y), w=w, h=h, rx=0.22, fill=Color.blue, stroke=Color.blue, label="拖我平移").on_drag(
+    vary(["x", "y"], min=0.5, max=10.0)
+)
+v.draw(body)
+
+# 右上角拉伸手柄（同时改变 w 和 h）
+corner = circle(at=(x + w, y + h), r=0.34, fill=Color.orange, stroke=Color.white).on_drag(
+    vary(["w", "h"], min=1.2, max=9.0)
+)
+v.draw(corner)

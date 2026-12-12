@@ -1,0 +1,31 @@
+# 交互演示：Clock / Rotary Dial（连续旋转表盘）
+# 纯交互教具（无旁白），演示 Group 绕圆心旋转 + vary 连续角度参数
+
+sc = scene(title="Dragology：旋转表盘（Rotary Dial）")
+deg = sc.input(30.0)
+v = sc.view(x=(-5, 5), y=(-5, 5), axes=False)
+
+ticks = [
+    group(
+        segment(a=(2.7, 0.0), b=(3.15, 0.0), stroke=Color.gray, key=k),
+        at=(0.0, 0.0),
+        rot=k * 30.0,
+        key=k,
+    )
+    for k in range(12)
+]
+hand = group(
+    segment(a=(0.0, 0.0), b=(2.4, 0.0), stroke=Color.blue, weight=Weight.bold),
+    circle(at=(2.4, 0.0), r=0.42, fill=Color.blue, stroke=Color.white),
+    at=(0.0, 0.0),
+    rot=deg,
+).on_drag(vary("deg", min=-180.0, max=180.0))
+
+v.draw(
+    text(text=f"拖动蓝色指针旋转表盘：θ = {int(deg)}°", at=(0.0, 4.3), fill=Color.gray),
+    circle(at=(0.0, 0.0), r=3.3, fill=Color.white, stroke=Color.gray),
+    circle(at=(0.0, 0.0), r=2.8, fill=Color.white, stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed),
+    ticks,
+    hand,
+    circle(at=(0.0, 0.0), r=0.25, fill=Color.black, stroke=Color.white),
+)

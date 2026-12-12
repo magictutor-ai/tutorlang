@@ -1,0 +1,77 @@
+# 3D 示例 1（热力学与统计物理）：三维理想气体动理论、布朗追踪与实时压强温度探针
+
+md(r"""
+# 热力学：三维理想气体与布朗运动追踪
+
+左侧 3D 腔室演进真三维弹性硬球气体（$E_k = \frac{3}{2}k_BT$），金色高亮追踪单个分子的三维布朗折线轨迹；右侧实时记录压强与有效体积的关系 $(V, P)$ 与温度读数：
+- 拖动 3D 蓝色活塞墙向右/向左移动，改变右侧被压缩气体的空间体积，观察压强 $P$ 随体积反比变化；
+- 拖动顶部温度 $T$ 滑块，观察分子平均速率、压强读数及布朗扩散步幅同步增大。
+""")
+
+sc = scene(title="三维理想气体动理论与布朗运动")
+temp = sc.input(1.8, min=0.4, max=4.2, step=0.1, ui=slider("温度 T"))
+px = sc.input(1.6, min=-0.2, max=2.2, step=0.1, ui=slider("活塞位置 x"))
+
+v_gas = sc.view(
+    title="三维气体腔室与布朗轨迹（可拖拽旋转 / 启用显微镜）",
+    x=(-2.4, 2.4), y=(-1.8, 1.8), z=(-1.8, 1.8),
+    box3d=True,
+)
+v_pv = sc.view(
+    title="状态方程遥测：压强 P 随体积 V 演化",
+    x=(18.0, 62.0), y=(0.0, 22.0),
+    axes=True,
+    x_label="体积 V",
+    y_label="压强 P",
+)
+
+gas_zone = box(at=(-0.5, 0.0, 0.0), size=(3.4, 3.3, 3.3), fill=Fill.none, opacity=0.0)
+piston = box(
+    at=(px, 0.0, 0.0),
+    size=(0.22, 3.5, 3.5),
+    fill=Color.blue,
+    opacity=0.35,
+    label="活塞",
+).on_drag(vary("px", min=-0.2, max=2.2))
+
+he = species(sigma=0.16, mass=1.0, color=Color.teal, label="He")
+
+gas = sc.state(
+    domain.points(
+        160,
+        x=(-2.4, 2.4),
+        y=(-1.8, 1.8),
+        z=(-1.8, 1.8),
+        species=[he],
+        init_T=1.8,
+        solids=[piston],
+        init=[seed(gas_zone, he, phase="gas")],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.force(gas, mie_eps=0.1),
+        rule.thermostat(gas, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+vol = (px + 2.4) * 3.6 * 3.6
+p_now = gas.measure("pressure", vs=lambda s: (px + 2.4) * 3.6 * 3.6, history=240)
+t_now = gas.measure("temperature")
+
+v_gas.draw(
+    piston,
+    points(gas, track_first=True),
+)
+
+v_pv.draw(
+    polyline(pts=p_now.pts, color=Color.blue, weight=Weight.bold),
+    point(at=p_now.point, fill=Color.amber, stroke=Color.white, size=Size.md, label="当前态"),
+    tex(
+        tex=rf"P = {round(p_now.val, 2)},\; T = {round(t_now.val, 2)},\; V = {round(vol, 1)}",
+        at=(40.0, 19.5),
+        color=Color.blue,
+    ),
+)

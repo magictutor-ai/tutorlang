@@ -1,0 +1,17 @@
+md("# 海龟绘图对齐测试")
+sc = scene()
+v = sc.view(title="海龟绘图正多边形螺旋", x=(-6, 6), y=(-4, 4), axes=False)
+
+# 用 Starlark 模拟海龟前进与转向生成正六边形螺旋
+pts = [(0.0, 0.0)]
+x = 0.0
+y = 0.0
+ang = 0.0
+for step in range(1, 25):
+    dist = 0.28 * step
+    x = x + dist * cos(ang)
+    y = y + dist * sin(ang)
+    pts.append((x, y))
+    ang = ang + pi / 3.0
+v.draw(polyline(pts=pts, stroke=Color.teal, weight=Weight.bold, label="海龟螺旋"))
+v.draw(point(at=(x, y), fill=Color.orange, size=Size.lg, label="海龟当前位置"))

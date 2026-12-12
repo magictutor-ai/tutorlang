@@ -1,0 +1,92 @@
+# 3D 示例 8（化学工程 / 多相催化）：三维双球催化剂表面吸附与键合截面
+
+md(r"""
+# 化学工程：三维多相催化表面吸附与反应聚集
+
+左侧 3D 反应器内置两颗双金属催化剂球体，两种反应物分子（青色 A、紫色 B）在强跨物种亲和势（$\varepsilon_{AB} > \varepsilon_{AA}, \varepsilon_{BB}$）与微重力沉降下向催化剂表面富集、吸附并成键；右侧实时截取 $z=0$ 反应截面，观察催化剂间隙内的分子成键网络：
+- 拖动右侧金色催化剂球改变两球间距 $d$，观察狭窄孔道内的毛细凝聚与分子桥联现象；
+- 调节顶部反应温度 $T$，对比低温表面吸附成团与高温热脱附扩散。
+""")
+
+sc = scene(title="三维多相催化吸附反应器")
+temp = sc.input(0.55, min=0.12, max=2.4, step=0.05, ui=slider("反应温度 T"))
+sep = sc.input(1.05, min=0.68, max=1.65, step=0.05, ui=slider("催化剂半间距"))
+
+v_chem = sc.view(
+    title="三维催化反应器（可拖拽旋转 / 显微镜放大）",
+    x=(-2.4, 2.4), y=(-1.9, 1.9), z=(-1.9, 1.9),
+    box3d=True,
+)
+v_cut = sc.view(
+    title="z=0 催化间隙原子与成键剖面",
+    x=(-2.4, 2.4), y=(-1.9, 1.9),
+    axes=True,
+)
+
+cat_l = sphere(
+    at=(-sep, 0.0, 0.0),
+    r=0.58,
+    fill=Color.amber,
+    opacity=0.68,
+    label="催化剂 A",
+)
+cat_r = sphere(
+    at=(sep, 0.0, 0.0),
+    r=0.58,
+    fill=Color.amber,
+    opacity=0.68,
+    label="催化剂 B",
+).on_drag(vary("sep", min=0.68, max=1.65))
+
+sp_a = species(sigma=0.24, mass=1.0, color=Color.teal, label="A")
+sp_b = species(sigma=0.22, mass=1.15, color=Color.purple, label="B")
+
+reactor = sc.state(
+    domain.points(
+        220,
+        x=(-2.4, 2.4),
+        y=(-1.9, 1.9),
+        z=(-1.9, 1.9),
+        species=[sp_a, sp_b],
+        init_T=0.55,
+        solids=[cat_l, cat_r],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(
+                reactor,
+                mie=[
+                    force.mie(sp_a, 1.3),
+                    force.mie(sp_b, 1.1),
+                    force.mie(sp_a, sp_b, 2.8),
+                ],
+            ),
+            rule.force(reactor, gravity=(0.0, -0.45, 0.0)),
+        ),
+        rule.thermostat(reactor, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+t_now = reactor.measure("temperature")
+p_now = reactor.measure("pressure")
+
+v_chem.draw(
+    cat_l,
+    cat_r,
+    points(reactor, bonds=True),
+)
+
+v_cut.draw(
+    points(reactor, slice=("z", 0.0), bonds=True, portal_label="z=0 反应剖面"),
+    circle(at=(-sep, 0.0), r=0.58, fill=Color.amber, stroke=Color.amber, opacity=0.22, label="催化剂 A"),
+    circle(at=(sep, 0.0), r=0.58, fill=Color.amber, stroke=Color.amber, opacity=0.22, label="催化剂 B"),
+    tex(
+        tex=rf"T = {round(t_now.val, 2)},\; P = {round(p_now.val, 2)},\; d = {round(2.0 * sep, 2)}",
+        at=(0.0, 1.62),
+        color=Color.amber,
+    ),
+)

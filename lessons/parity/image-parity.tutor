@@ -1,0 +1,8 @@
+md("# 图片渲染对齐测试")
+sc = scene()
+v = sc.view(title="图片画框与比例对齐", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(rect(at=(-4.8, -2.4), w=4.4, h=3.2, stroke=Color.blue, fill=Fill.light, opacity=0.25))
+v.draw(text(text="4:3 图像占位框", at=(-2.6, -0.8), color=Color.blue, size=Size.sm))
+v.draw(rect(at=(0.6, -2.4), w=4.4, h=4.4, stroke=Color.teal, fill=Fill.light, opacity=0.25))
+v.draw(text(text="1:1 正方图像框", at=(2.8, -0.2), color=Color.teal, size=Size.sm))

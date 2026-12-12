@@ -1,0 +1,518 @@
+# 1. 课题与第 1 节：路程 vs 位移，标量 vs 向量，符号 A⃗ 与 A（V2 D2 完整还原）
+vec_topic = md("# 1.5 向量的表示、相加与数乘")
+md("前面，我们练习了怎样记录测量结果，怎样计算和保留精度。现在试着用这些工具描述一次运动：只告诉别人你走了多少米，他就能找到你吗？").say()
+
+md("## 1. 路程与位移：向东 90 m 再向北 50 m")
+md("标量：大小与单位；向量：还需方向")
+md(r"$$\span{vec}{\vec A}\text{：位移向量}\qquad\span{size}{A}\text{：位移大小}$$")
+
+sc_s1 = scene()
+s1 = sc_s1.view(
+    title="1. 路程与位移（可拖动终点）",
+    x=(-25, 118),
+    y=(-48, 112),
+    axes=True,
+    x_label="东 / +x",
+    y_label="北 / +y",
+    unit="m",
+    step=20,
+)
+step, ex, ny = sc_s1.input('start'), sc_s1.input(90.0), sc_s1.input(50.0)
+show_east = step != "start"
+show_north = step == "north" or step == "disp"
+show_disp = step == "disp"
+tx = ex if show_east else 0.0
+ty = ny if show_north else 0.0
+
+s1.draw(segment(
+    a=(0, ny),
+    b=(ex, ny),
+    stroke=Color.slate,
+    weight=Weight.thin,
+    line_style=LineStyle.dashed,
+    opacity=0.85 if show_north else 0.0,
+))
+s1.draw(segment(
+    a=(ex, 0),
+    b=(ex, ny),
+    stroke=Color.slate,
+    weight=Weight.thin,
+    line_style=LineStyle.dashed,
+    opacity=0.85 if show_north else 0.0,
+))
+s1.draw(vector(
+    a=(0, 0),
+    b=(ex, 0),
+    stroke=Color.blue,
+    opacity=1.0 if show_east else 0.0,
+))
+s1.draw(vector(
+    a=(ex, 0),
+    b=(ex, ny),
+    stroke=Color.orange,
+    opacity=1.0 if show_north else 0.0,
+))
+s1.draw(vector(
+    a=(0, 0),
+    b=(ex, ny),
+    stroke=Color.purple,
+    weight=Weight.bold,
+    opacity=1.0 if show_disp else 0.0,
+))
+s1.draw(point(
+    at=(tx, ty),
+    size=Size.sm,
+    fill=Color.purple,
+    stroke=Color.white,
+    opacity=1.0 if show_east else 0.0,
+) \
+ .on_drag(vary(["ex", "ny"], min=10.0, max=110.0)))
+md("先看这段移动：横轴向东为正，纵轴向北为正，交点记作 [0|零]，先向东走 [90 m|九十米]，再向北走 [50 m|五十米]。").say().at("向东走", [
+    s1.to(step="east", duration=1000),
+]).at("向北走", [
+    s1.to(step="north", duration=1000),
+])
+
+md("沿着走过的路线累计，路程是 [140 m|一百四十米]。只听到这个数，别人能确定你现在的位置吗？").say()
+
+md("要说清位置怎样改变，就得从出发点看向现在的终点。起点到终点的这支箭头，同时记录变化的大小和方向。这个带方向的位置变化，叫位移。").say().at("这支箭头", [
+    s1.to(step="disp", duration=900),
+])
+
+md("位移大小是两点间直线距离，方向从起点指向终点；箭尾标起点，箭尖标终点（不是路程 [140 m|一百四十米]）。").say()
+
+md("长度、质量和速率只需大小与单位，这类量叫标量。位移还要带方向，是向量。图上箭头的长短表示大小，箭尖朝向表示方向。").say()
+
+md("写算式时，用带箭头的 [A⃗|向量 A] 表示这次位移的向量（含大小与方向）；只写不带箭头的 A 仅表示位移大小。").say()
+
+md("物理要描述位移和速度，还要分析几个力共同作用。它们都会遇到大小和方向的计算。学会向量，就有了一种进入物理世界的基本语言：用同一套规则描述变化、比较方向，求出共同的效果。").say()
+
+# =============================================================================
+# 2. 第 2 节：横竖分量 (90, 50) 与平移不变性
+# =============================================================================
+md("## 2. 分量表示与平移不变性")
+md(r"$$\vec A = \begin{pmatrix}\span{cx}{90}\\\span{cy}{50}\end{pmatrix}\,\mathrm m$$")
+md(r"$$(x_{\text{尖}}-x_{\text{尾}},\;y_{\text{尖}}-y_{\text{尾}})=(90,50)\,\mathrm m$$")
+
+sc_s2 = scene()
+s2 = sc_s2.view(
+    title="2. 分量表示与平移不变性（可拖动紫色向量平移）",
+    x=(-45, 130),
+    y=(-30, 88),
+    axes=True,
+    x_label="东 / +x",
+    y_label="北 / +y",
+    unit="m",
+    step=20,
+)
+tx, ty, show_x, show_y = sc_s2.input(0.0), sc_s2.input(0.0), sc_s2.input(False), sc_s2.input(False)
+
+s2.draw(vector(
+    a=(0, 0),
+    b=(90, 0),
+    stroke=Color.blue,
+    weight=Weight.thin,
+    label="90 m",
+    opacity=1.0 if show_x else 0.0,
+))
+s2.draw(vector(
+    a=(90, 0),
+    b=(90, 50),
+    stroke=Color.orange,
+    label="50 m",
+    opacity=1.0 if show_y else 0.0,
+))
+s2.draw(vector(
+    a=(tx, ty),
+    b=(tx + 90, ty + 50),
+    stroke=Color.purple,
+    weight=Weight.bold,
+    label="拖动平移",
+) \
+ .on_drag(vary(["tx", "ty"], min=-35.0, max=35.0)))
+s2.draw(point(
+    at=(tx, ty),
+    fill=Color.purple,
+    stroke=Color.white,
+    label=f"箭尾 ({round(tx)}, {round(ty)})",
+) \
+ .on_drag(vary(["tx", "ty"], min=-35.0, max=35.0)))
+s2.draw(point(
+    at=(tx + 90, ty + 50),
+    fill=Color.purple,
+    stroke=Color.white,
+    label=f"箭尖 ({round(tx + 90)}, {round(ty + 50)})",
+) \
+ .on_drag(vary(["tx", "ty"], min=-35.0, max=35.0)))
+md("同一个终点可用两个分量描述：先向东 [90 m|九十米]，再向北 [50 m|五十米]，记作 [(90, 50) m|横九十、纵五十米]。").say().at("向东", [
+    s2.to(show_x=True, duration=700),
+]).at("向北", [
+    s2.to(show_y=True, duration=700),
+])
+
+md("把箭头平移后两端位置改变，但两端之差仍为向东 [90 m|九十米]、向北 [50 m|五十米]。").say().at("平移", [
+    s2.to(tx=-25.0, ty=20.0, duration=1400),
+])
+
+md("你可以暂停拖动端点，检查箭头的长短、朝向和两个分量。移动的是表示位移的箭头，不是把实际的出发地点搬走。").say()
+
+# 2.1 子追问
+md("### 为什么平移箭头不改变这个向量？")
+
+sc_qa_shift = scene()
+qa_shift = sc_qa_shift.view(
+    title="平移不变性对比（可拖动紫色向量重合对比）",
+    x=(-18, 108),
+    y=(-12, 80),
+    axes=False,
+)
+shifted = sc_qa_shift.input(True)
+qa_shift.draw(vector(a=(0, 0), b=(90, 50), stroke=Color.gray, weight=Weight.bold, label="原向量"))
+ox, oy = (-5.0, 18.0) if shifted else (0.0, 0.0)
+qa_shift.draw(vector(a=(ox, oy), b=(ox + 90, oy + 50), stroke=Color.purple, weight=Weight.bold, label="平移后") \
+ .on_drag(between([{"shifted": shifted} | {"shifted": False}, {"shifted": shifted} | {"shifted": True}])))
+md("因为向量只关心终点相对起点变化了多少，平移既没有拉长它，也没有转动它，所以仍是同一个向量。").say()
+
+# =============================================================================
+# 3. 第 3 节：比例尺作图
+# =============================================================================
+md("## 3. 比例尺作图：箭头应该画多长？")
+md("比例尺切换：1 cm = 20 m → 30 m（图长 4.5 cm → 3.0 cm）")
+
+sc_s3 = scene()
+s3 = sc_s3.view(
+    title="3. 比例尺作图（可拖动箭头尖端切换比例尺）",
+    x=(-0.5, 6.5),
+    y=(-2.2, 2.6),
+    axes=False,
+)
+scale = sc_s3.input('20m')
+cm_len = 4.5 if scale == "20m" else 3.0
+s3.draw(segment(a=(0, 0.3), b=(6, 0.3), stroke=Color.gray, weight=Weight.bold))
+for i in range(7):
+    s3.draw(segment(a=(i, 0.3), b=(i, 0.1), key=i, stroke=Color.gray))
+    s3.draw(text(text=str(i), at=(i, -0.35), key=i, fill=Color.gray, size=Size.sm))
+s3.draw(vector(a=(0, 0.3), b=(cm_len, 0.3), stroke=Color.blue, weight=Weight.bold))
+s3.draw(point(
+    at=(cm_len, 0.3),
+    fill=Color.blue,
+    stroke=Color.white,
+    label=f"{cm_len} cm",
+) \
+ .on_drag(between([{"scale": scale} | {"scale": "20m"}, {"scale": scale} | {"scale": "30m"}])))
+s3.draw(text(text=f"图上长 {cm_len} cm（表示向东 90 m）", at=(3.0, 1.7), fill=Color.blue))
+md("如果要把向东 [90 m|九十米] 的位移画在纸上，箭头应该画多长？").say()
+md("按比例尺 [1 cm = 20 m|一厘米代表二十米]：[90 ÷ 20 = 4.5 cm|九十除以二十等于四点五厘米]，图上画 [4.5 cm|四点五厘米]。").say()
+md("如果改成 [1 cm = 30 m|一厘米代表三十米]，现在箭头应该画几厘米长？").say()
+md("[90 ÷ 30 = 3 cm|九十除以三十等于三厘米]，箭头缩短到 [3 cm|三厘米]，表示的仍是向东 [90 m|九十米]；读长度必须核对比例尺。").say().at("缩短到", [
+    s3.to(scale="30m", duration=1500),
+])
+
+# =============================================================================
+# 4. 第 4 节：相反方向与一维相加（+11 与 −3）
+# =============================================================================
+md("## 4. 相反方向相加：+11 与 −3")
+md(r"$$11 + (\span{rev}{-3}) = +8$$")
+
+sc_s4 = scene()
+s4 = sc_s4.view(
+    title="4. 相反方向相加（可拖动橙色 −3 箭头平移到 +11 末端）",
+    x=(-2.5, 13),
+    y=(-2.2, 3.2),
+    axes=False,
+)
+stage = sc_s4.input('init')
+s4.draw(segment(a=(-2, 0), b=(12, 0), stroke=Color.gray, weight=Weight.bold))
+for n in range(-2, 13, 2):
+    s4.draw(segment(a=(n, -0.15), b=(n, 0.15), key=n, stroke=Color.gray))
+    s4.draw(text(text=str(n), at=(n, -0.48), key=n, fill=Color.gray, size=Size.sm))
+
+s4.draw(vector(a=(0, 0.75), b=(11, 0.75), stroke=Color.blue, weight=Weight.bold, label="+11"))
+
+neg_tail = (3.0, 1.7) if stage == "init" else (11.0, 1.65)
+neg_tip = (0.0, 1.7) if stage == "init" else (8.0, 1.65)
+s4.draw(vector(a=neg_tail, b=neg_tip, stroke=Color.orange, weight=Weight.bold, label="−3（拖动）") \
+ .on_drag(between([
+     {"stage": stage} | {"stage": "init"},
+     {"stage": stage} | {"stage": "shifted"},
+     {"stage": stage} | {"stage": "result"},
+ ])))
+
+s4.draw(vector(
+    a=(0, -1.05),
+    b=(8, -1.05),
+    stroke=Color.purple,
+    weight=Weight.bold,
+    label="+8",
+    opacity=1.0 if stage == "result" else 0.0,
+))
+md("同轴相反方向：向右 [11|十一] 记作 [+11|正十一]，向左 [3|三] 记作 [−3|负三]（负号只表示方向，大小仍为 [3|三]）。").say()
+md("相加时，把第二支箭头平移到第一支的末端。移动的是位置，长度和朝向保持不变。最后的合向量，从最初起点指向最后终点。").say().at("平移到", [
+    s4.to(stage="shifted", duration=1400),
+]).at("合向量", [
+    s4.to(stage="result", duration=700),
+])
+md("沿数轴看：[11 + (−3) = +8|十一加负三等于正八]，合向量从起点指向 [+8|正八]。").say()
+
+# =============================================================================
+# 5. 第 5 节：小车拉力与首尾相接合力
+# =============================================================================
+md("## 5. 首尾相接与小车合力")
+md("同向等大拉力叠加：合力长度为单力的 2 倍")
+
+sc_s5 = scene()
+s5 = sc_s5.view(
+    title="5. 首尾相接与小车合力（抓住橙色「乙」箭头往右拖到甲箭尖）",
+    x=(-1.8, 5.2),
+    y=(-1.6, 3.6),
+    axes=False,
+)
+mode = sc_s5.input('origin')
+s5.draw(rect(at=(-1.15, -0.32), w=1.1, h=0.65, fill=Color.gray, stroke=Color.gray, label="小车"))
+s5.draw(circle(at=(-0.94, -0.45), r=0.14, stroke=Color.gray, fill=Color.gray))
+s5.draw(circle(at=(-0.26, -0.45), r=0.14, stroke=Color.gray, fill=Color.gray))
+s5.draw(circle(at=(-0.94, 0.45), r=0.14, stroke=Color.gray, fill=Color.gray))
+s5.draw(circle(at=(-0.26, 0.45), r=0.14, stroke=Color.gray, fill=Color.gray))
+
+s5.draw(vector(a=(0, 0), b=(2.0, 0), stroke=Color.blue, weight=Weight.bold, label="甲"))
+fb_a = (0.0, 0.0) if mode == "origin" else (2.0, 0.0)
+fb_b = (0.0, 2.0) if mode == "origin" else ((2.0, 2.0) if mode == "tip_to_tail" else (4.0, 0.0))
+s5.draw(vector(a=fb_a, b=fb_b, stroke=Color.orange, weight=Weight.bold, label="乙（拖动）") \
+ .on_drag(between([
+     {"mode": mode} | {"mode": "origin"},
+     {"mode": mode} | {"mode": "tip_to_tail"},
+     {"mode": mode} | {"mode": "parallel"},
+ ])))
+
+res_tip = (2.0, 2.0) if mode != "parallel" else (4.0, 0.0)
+s5.draw(vector(
+    a=(0, 0),
+    b=res_tip,
+    stroke=Color.purple,
+    weight=Weight.bold,
+    label="合力",
+    opacity=0.0 if mode == "origin" else 1.0,
+))
+md("向量加法也能计算拉力。甲向右拉小车，乙向上拉，两股拉力同时作用。力也可以按箭头的规则相加：在图上平移乙的箭头，把箭尾接到甲的箭尖，大小和方向保持不变。").say().at("平移", [
+    s5.expect(mode="tip_to_tail", prompt="抓住橙色「乙」箭头拖到蓝色「甲」箭尖完成首尾相接"),
+])
+md("从共同起点连到最后的箭尖，得到朝右上方的斜箭头。它表示这两股拉力的共同作用，叫作合力。这里的箭头表示力，不能把它当作小车已经走过的路线。").say()
+md("如果乙也改成向右拉，两股同向、等大的拉力，就能用一支长度加倍的箭头表示。向量相加和把向量乘二，在这里联系起来了。").say().at("改成向右拉", [
+    s5.to(mode="parallel", duration=1300),
+])
+
+# =============================================================================
+# 6. 第 6 节：先东后北 = 先北后东，分量分别相加
+# =============================================================================
+md("## 6. 分量重组：先东后北 = 先北后东")
+md(r"$$\begin{pmatrix}90\\0\end{pmatrix}+\begin{pmatrix}0\\50\end{pmatrix}=\begin{pmatrix}\span{sumx}{90}\\\span{sumy}{50}\end{pmatrix}\,\mathrm m$$")
+
+sc_s6 = scene()
+s6 = sc_s6.view(
+    title="6. 分量重组与矩阵加法（拖动蓝/橙箭头交换顺序）",
+    x=(-30, 125),
+    y=(-25, 85),
+    axes=True,
+    x_label="东 / +x",
+    y_label="北 / +y",
+    unit="m",
+    step=20,
+)
+order, show_r = sc_s6.input('en'), sc_s6.input(False)
+is_ne = order == "ne"
+s6.draw(segment(a=(0, 0), b=(90, 0), stroke=Color.gray, weight=Weight.bold))
+s6.draw(segment(a=(90, 0), b=(90, 50), stroke=Color.gray, weight=Weight.bold))
+s6.draw(point(at=(0, 0), size=Size.sm, fill=Color.gray))
+s6.draw(point(at=(90, 50), fill=Color.gray, label="终点"))
+
+ea, eb = ((0, 50), (90, 50)) if is_ne else ((0, 0), (90, 0))
+na, nb = ((0, 0), (0, 50)) if is_ne else ((90, 0), (90, 50))
+s6.draw(vector(a=ea, b=eb, stroke=Color.blue, weight=Weight.bold, label="90 m") \
+ .on_drag(between([{"order": order, "show_r": show_r} | {"order": "en"}, {"order": order, "show_r": show_r} | {"order": "ne"}])))
+s6.draw(vector(a=na, b=nb, stroke=Color.orange, weight=Weight.bold, label="50 m") \
+ .on_drag(between([{"order": order, "show_r": show_r} | {"order": "en"}, {"order": order, "show_r": show_r} | {"order": "ne"}])))
+s6.draw(vector(
+    a=(0, 0),
+    b=(90, 50),
+    stroke=Color.purple,
+    weight=Weight.bold,
+    label="合位移",
+    opacity=1.0 if show_r else 0.0,
+))
+md("这两步移动还能换个顺序。先向东再向北，和先向北再向东，终点会不会改变？保持每段的长度和方向，只换先后。").say().at("只换先后", [
+    s6.to(order="ne", duration=1400),
+])
+md("交换顺序后仍达同一终点：横向 [90 + 0 = 90 m|九十加零等于九十米]，竖向 [0 + 50 = 50 m|零加五十等于五十米]。").say().at("同一终点", [
+    s6.to(show_r=True, duration=600),
+])
+md("以后两支斜箭头相加，也可以先拆成横竖移动，再把同方向的移动放在一起。计算式里的横分量相加、竖分量相加，就是这件事的数字写法。").say()
+
+# =============================================================================
+# 7. 第 7 节：向量数乘（×2、×1/3、×(-1.8)、×0 零向量）
+# =============================================================================
+md("## 7. 向量数乘：缩放、反向与零向量")
+md(r"$$c\begin{pmatrix}90\\50\end{pmatrix}=\begin{pmatrix}\span{sx}{90c}\\\span{sy}{50c}\end{pmatrix}\,\mathrm m$$")
+md("零向量：大小为 0，无确定方向")
+
+sc_s7 = scene()
+s7 = sc_s7.view(
+    title="7. 向量数乘与零向量（拖动紫色箭尖连续缩放）",
+    x=(-210, 210),
+    y=(-130, 130),
+    axes=True,
+    x_label="东 / +x",
+    y_label="北 / +y",
+    unit="m",
+    step=50,
+)
+c = sc_s7.input(1.0)
+sx, sy = 90.0 * c, 50.0 * c
+s7.draw(vector(a=(0, 0), b=(90, 50), stroke=Color.gray, weight=Weight.bold, label="原向量"))
+s7.draw(vector(a=(0, 0), b=(sx, sy), stroke=Color.purple, weight=Weight.bold))
+s7.draw(point(
+    at=(sx, sy),
+    size=Size.lg,
+    fill=Color.purple,
+    stroke=Color.white,
+    label=f"c={round(c, 2)} ({round(sx, 1)}, {round(sy, 1)})",
+) \
+ .on_drag(vary("c", min=-2.0, max=2.5)))
+md("加法是把移动接起来。乘一个数，则是一起缩放这次移动。淡色箭头保留原来的大小和方向，把彩色箭头乘二，会怎样？").say()
+md("乘 [2|二]：方向不变、长度翻倍，分量变为 [(180, 100) m|一百八十、一百米]。").say().at("翻倍", [
+    s7.to(c=2.0, duration=1200),
+])
+md("乘 [1/3|三分之一]：方向不变、长度缩成 [1/3|三分之一]，分量约为 [(30, 16.7) m|三十、十六点七米]。").say().at("三分之一", [
+    s7.to(c=0.333, duration=1100),
+])
+md("乘 [−1.8|负一点八]：负号使方向相反、长度放大 [1.8|一点八] 倍，分量为负，箭头指向西南。").say().at("负一点八", [
+    s7.to(c=-1.8, duration=1300),
+])
+md("乘零时两个分量都为零，箭头缩到起点。这叫零向量，没有确定方向。").say().at("乘零时", [
+    s7.to(c=0.0, duration=1000),
+])
+
+# =============================================================================
+# 8. 第 8 节：尺子与量角器测量读数（约 103 m，东偏北 29°）
+# =============================================================================
+md("## 8. 测量读数：约 103 m，东偏北 29°")
+md("图解结果：约 103 m，东偏北 29°")
+
+sc_s8 = scene()
+s8 = sc_s8.view(
+    title="8. 尺规与量角器读数",
+    x=(-30, 125),
+    y=(-30, 85),
+    axes=True,
+    x_label="东 / +x",
+    y_label="北 / +y",
+    unit="m",
+    step=20,
+)
+tool = sc_s8.input('raw')
+show_ruler = tool == "ruler"
+show_prot = tool == "protractor" or tool == "angle"
+show_ang = tool == "angle"
+
+s8.draw(segment(a=(0, 0), b=(90, 0), stroke=Color.gray, weight=Weight.bold))
+s8.draw(segment(a=(90, 0), b=(90, 50), stroke=Color.gray, weight=Weight.bold))
+s8.draw(vector(a=(0, 0), b=(90, 50), stroke=Color.purple, weight=Weight.bold))
+
+m_ang_rad = atan(50.0 / 90.0)
+m_cos = cos(m_ang_rad)
+m_sin = sin(m_ang_rad)
+
+# 毫米刻度尺（可拖动在 无工具 ↔ 尺子 ↔ 量角器 ↔ 读出角度 间切换）
+r_op = 1.0 if show_ruler else 0.0
+s8.draw(segment(
+    a=(3 * m_sin, -3 * m_cos),
+    b=(120 * m_cos + 3 * m_sin, 120 * m_sin - 3 * m_cos),
+    stroke=Color.gray,
+    weight=Weight.bold,
+    opacity=r_op,
+).on_drag(between([
+    {"tool": tool} | {"tool": "raw"},
+    {"tool": tool} | {"tool": "ruler"},
+    {"tool": tool} | {"tool": "protractor"},
+    {"tool": tool} | {"tool": "angle"},
+])))
+for k in range(0, 61, 5):
+    dist_m = k * 2
+    off_d = -3 if k > 0 else 0
+    off_u = -8 if k % 10 == 0 else -5.5
+    s8.draw(segment(
+        a=(dist_m * m_cos - off_d * m_sin, dist_m * m_sin + off_d * m_cos),
+        b=(dist_m * m_cos - off_u * m_sin, dist_m * m_sin + off_u * m_cos),
+        key=k,
+        stroke=Color.gray,
+        opacity=r_op,
+    ))
+for mm_step in [51, 52, 53, 54, 56, 57, 58, 59]:
+    dist_mm = mm_step * 2
+    s8.draw(segment(
+        a=(dist_mm * m_cos + 3 * m_sin, dist_mm * m_sin - 3 * m_cos),
+        b=(dist_mm * m_cos + 4.8 * m_sin, dist_mm * m_sin - 4.8 * m_cos),
+        key=mm_step,
+        stroke=Color.gray,
+        weight=Weight.thin,
+        opacity=r_op,
+    ))
+for cm in range(7):
+    dm = cm * 20
+    s8.draw(text(text=str(cm), at=(dm * m_cos + 10 * m_sin, dm * m_sin - 10 * m_cos), key=cm, fill=Color.gray, size=Size.sm, opacity=r_op))
+s8.draw(text(text="cm", at=(123 * m_cos + 10 * m_sin, 123 * m_sin - 10 * m_cos), fill=Color.gray, size=Size.sm, opacity=r_op))
+
+# 量角器弧与细刻度
+p_op = 1.0 if show_prot else 0.0
+s8.draw(arc(at=(0, 0), r=43, start=0, end=pi / 2, stroke=Color.gray, opacity=p_op))
+for deg_step in range(0, 91, 10):
+    arad = deg_step * pi / 180.0
+    s8.draw(segment(
+        a=(43 * cos(arad), 43 * sin(arad)),
+        b=(46.5 * cos(arad), 46.5 * sin(arad)),
+        key=deg_step,
+        stroke=Color.gray,
+        opacity=p_op,
+    ))
+for deg_fine in range(20, 41, 1):
+    arad_f = deg_fine * pi / 180.0
+    s8.draw(segment(
+        a=(43 * cos(arad_f), 43 * sin(arad_f)),
+        b=(45.0 * cos(arad_f), 45.0 * sin(arad_f)),
+        key=deg_fine,
+        stroke=Color.gray,
+        weight=Weight.thin,
+        opacity=p_op,
+    ))
+for deg_lbl in [0, 20, 30, 40, 60, 90]:
+    lbl_deg_pos = 18.5 if deg_lbl == 20 else (33.5 if deg_lbl == 30 else (41.5 if deg_lbl == 40 else deg_lbl))
+    lbl_rad = 55.5 if (deg_lbl == 20 or deg_lbl == 30 or deg_lbl == 40) else 53
+    arad_l = lbl_deg_pos * pi / 180.0
+    s8.draw(text(text=str(deg_lbl) + "°", at=(lbl_rad * cos(arad_l), lbl_rad * sin(arad_l)), key=deg_lbl, fill=Color.gray, size=Size.sm, opacity=p_op))
+
+# 29° 读数扇形与标注
+a_op = 1.0 if show_ang else 0.0
+s8.draw(arc(
+    at=(0, 0),
+    r=22,
+    start=0,
+    end=m_ang_rad,
+    sector=True,
+    fill=Color.green,
+    stroke=Color.green,
+    opacity=0.45 * a_op,
+))
+s8.draw(text(text="29°", at=(28, 8), fill=Color.green, opacity=a_op))
+md("用尺子和量角器读出合箭头的大小与方向（比例尺 [1 cm = 20 m|一厘米代表二十米]）。").say()
+md("先放好尺子。把零刻度移到箭尾，再让尺边沿着箭头的方向。注意，要从零刻度读到箭尖，不能从尺子的外边缘开始。").say().at("先放好尺子", [
+    s8.to(tool="ruler", duration=500),
+])
+md("每小格 [0.1 cm|零点一厘米]，箭尖在 [5.1 cm|五点一厘米] 与 [5.2 cm|五点二厘米] 中间附近，你会估读成多少 [cm|厘米]？").say()
+md("估读约 [5.15 cm|五点一五厘米]（最后一位 [5|五] 为估读）；[5.15 × 20 m ≈ 103 m|五点一五乘二十米约等于一百零三米]。").say()
+md("大小已经读出，再量方向。把量角器中心移到箭尾，零度线对齐向东。这样，我们读的是从向东转向箭头的角度。").say().at("量角器", [
+    s8.to(tool="protractor", duration=500),
+])
+md("斜箭头比 [30°|三十度] 少约 [1°|一度]，读作约 [29°|二十九度]；方向为东偏北 [29°|二十九度]。").say().at("二十九度", [
+    s8.to(tool="angle", duration=600),
+])
+md("图解合位移：大小约 [103 m|一百零三米]，方向东偏北 [29°|二十九度]。").say()
+md("首尾相接告诉我们怎样找到总效果。下一步反过来：一支斜箭头，能不能用水平和竖直两个方向表达？这个问题会把图解和计算连接起来。").say()

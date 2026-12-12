@@ -1,0 +1,23 @@
+{
+  "extends": "./.nsh/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "nsh": [
+        "./.nsh/types/nsh/index.d.ts"
+      ],
+      "nsh/*": [
+        "./.nsh/types/nsh/*.d.ts"
+      ],
+      "*": [
+        "./.nsh/types/*.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "App.tsx",
+    "App.test.tsx",
+    "apps/**/*.ts",
+    "apps/**/*.tsx"
+  ],
+  "exclude": ["apps/studio/web/**/*.ts"]
+}

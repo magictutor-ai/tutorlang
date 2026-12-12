@@ -1,0 +1,41 @@
+# V2 编译式同作用域直写标杆课：勾股定理割补拼图（纯 Rust D2 内核驱动）
+md("# 勾股定理（D2 亲手割补）")
+md("在边长为 a + b 的大正方形里，放进 4 个全等直角三角形。先试着拖动底边黑点改变 a、b 比例，再抓住绿色三角形往里拖！").say()
+
+s1 = md("## 1. 亲手割补：面积守恒证明")
+sc1 = scene()
+v1 = sc1.view(title="割补证明画板（拖动绿色三角形或底边黑点）", x=(-0.8, 5.8), y=(-0.8, 5.8), axes=False)
+layout, a = sc1.input("c2"), sc1.input(2.0)
+
+b = 5.0 - a
+L = a + b
+is_split = layout == "a2_b2"
+
+v1.draw(rect(at=(0, 0), w=L, h=L, stroke=Color.gray, fill=Color.white, from_corner=True))
+v1.draw(polygon(pts=[(a, 0), (L, a), (b, L), (0, b)], fill=Color.purple, stroke=Color.purple, label="c²", opacity=0.0 if is_split else 0.85))
+v1.draw(rect(at=(0, b), w=a, h=a, fill=Color.blue, stroke=Color.blue, label="a²", opacity=0.85 if is_split else 0.0, from_corner=True))
+v1.draw(rect(at=(a, 0), w=b, h=b, fill=Color.orange, stroke=Color.orange, label="b²", opacity=0.85 if is_split else 0.0, from_corner=True))
+
+poses = [(0, 0, 0), (L, 0, 90), (L, L, 180), (0, L, 270)] if not is_split else [(0, 0, 0), (a, b, 180), (a, L, 270), (L, b, 90)]
+for i, (x, y, deg) in enumerate(poses):
+    v1.draw(polygon(pts=[(0, 0), (a, 0), (0, b)], key=i, at=(x, y), rot=deg, fill=Color.green, stroke=Color.white) \
+      .on_drag(between([{"layout": "c2", "a": a}, {"layout": "a2_b2", "a": a}])))
+
+divider = point(at=(a, 0), fill=Color.black, stroke=Color.white, label=f"a={round(a, 1)}, b={round(b, 1)}") \
+            .on_drag(vary("a", min=1.2, max=3.8))
+v1.draw(divider)
+
+live_eq = tex(tex=r"a^2 + b^2 = c^2" if is_split else r"S_{\text{空}} = c^2", at=(2.5, 5.45), size=Size.lg) \
+            .on_drag(between([{"layout": "c2", "a": a}, {"layout": "a2_b2", "a": a}]))
+v1.draw(live_eq)
+
+md("在边长为 a + b 的大正方形里，放进 4 个全等直角三角形，中间留出的空白面积恰好是 c²。").say()
+md("无论直角边 a 和 b 怎么变化，大框面积和 4 个三角形的面积关系始终成立。").say().at("怎么变化", [
+    v1.to(a=3.3, duration=1400),
+])
+md("现在轮到你：抓住任意一块绿色三角形往里拖，把 4 块两两拼成长方形！").say().at("往里拖", [
+    v1.expect(layout="a2_b2", prompt="抓住任意一块绿色三角形往里拖，拼出 a² + b²"),
+])
+md("大框没变，4 个三角形也没变，剩下的空白面积从 c² 变成了 a² + b²，所以 a² + b² = c²！").say().at("所以", [
+    v1.to(a=2.0, duration=1000),
+])

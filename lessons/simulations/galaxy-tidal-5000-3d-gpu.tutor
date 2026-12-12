@@ -1,0 +1,84 @@
+# 天体物理（Phase 3：5,000 星实时 3D Metal GPU 瓦片多体引力 + 零拷贝 HDR 软光斑）：三维旋涡星系与伴星潮汐扰动
+
+md(r"""
+# 三维旋涡星系与伴星潮汐吸积盘（5,000 星实时 3D GPU）
+
+本课全程运行在 **统一 Metal GPU 3D 粒子求解器**（`256 宽共享内存瓦片 O(N²) 3D 万有引力 + 短程软核排斥`），并**零拷贝直连** `Math3DGpu` 3D 软光斑 HDR 管线：
+- **一和涌现**：只需调用标准 `domain.points(5000, z=(-2.2, 2.2), solids=[solid(bh, mass=5.5), solid(companion, mass=2.2)])` + `rule.force(..., grav_const=g_val)`，引擎以轴对称开普勒旋转盘初始化 5,000 颗恒星（不预设任何手画旋臂），由伴星潮汐引力与星尘自引力实时撕扯并涌现出三维潮汐臂与星桥；
+- **三维互动**：拖拽左侧 3D 视口旋转到侧视角度观察盘面三维厚度与翘曲；在右侧俯视操控图直接**拖动青色伴星**或调节**伴星倾角高度 $z$**，观察倾斜掠过的伴星如何撕扯出三维潮汐星桥！
+""")
+
+sc = scene(title="Phase 3 实时 3D GPU 万有引力：5,000 星旋涡星系与三维潮汐扰动")
+g_val = sc.input(1.15, min=0.3, max=2.4, step=0.1, ui=slider("引力耦合常数 G"))
+sat_z = sc.input(0.55, min=-1.8, max=1.8, step=0.1, ui=slider("伴星倾角高度 z (kly)"))
+sat_x = sc.input(2.45, min=-3.6, max=3.6)
+sat_y = sc.input(0.75, min=-3.6, max=3.6)
+
+v3 = sc.view(
+    title="3D Metal GPU 5,000 星旋涡星系（零拷贝 HDR 软光斑 · 拖拽旋转视角）",
+    x=(-4.2, 4.2),
+    y=(-4.2, 4.2),
+    z=(-2.4, 2.4),
+    axes=False,
+    box3d=False,
+    xy_plane3d=False,
+    bg=rgb(3, 5, 12),
+    camera=(28.0, 26.0),
+)
+v2 = sc.view(
+    title="2D (x, y) 银盘俯视操控图：拖动青色伴星贴近主星系激发三维潮汐臂",
+    x=(-4.2, 4.2),
+    y=(-4.2, 4.2),
+    axes=True,
+    x_label="x (kly)",
+    y_label="y (kly)",
+    bg=rgb(5, 8, 18),
+)
+
+bh = sphere(at=(0.0, 0.0, 0.0), r=0.42, color=rgb(12, 16, 28), fill=rgb(10, 12, 22))
+companion = sphere(at=(sat_x, sat_y, sat_z), r=0.28, color=Color.teal, fill=Color.teal)
+
+core_sp = species(sigma=0.062, mass=0.9, color=rgb(138, 206, 255), label="core")
+arm_sp = species(sigma=0.058, mass=1.1, color=rgb(255, 178, 86), label="arm")
+
+galaxy = sc.state(
+    domain.points(
+        5000,
+        x=(-4.0, 4.0),
+        y=(-4.0, 4.0),
+        z=(-2.2, 2.2),
+        species=[core_sp, arm_sp],
+        init_T=0.06,
+        solids=[solid(bh, mass=5.5), solid(companion, mass=2.2)],
+    ),
+)
+
+sc.evolve(
+    plan.group(
+        rule.force(galaxy, mie=[force.mie(core_sp, 0.02), force.mie(arm_sp, 0.02)]),
+        rule.force(galaxy, grav_const=g_val),
+    ),
+    dt=1.25 / 60.0,
+)
+
+v3.draw(
+    bh,
+    companion,
+    points(galaxy, opacity=0.92),
+)
+
+dist = round((sat_x * sat_x + sat_y * sat_y + sat_z * sat_z) ** 0.5, 2)
+v2.draw(
+    circle(at=(0.0, 0.0), r=1.5, fill=Fill.none, stroke=Color.blue, line_style=LineStyle.dotted, opacity=0.35),
+    circle(at=(0.0, 0.0), r=2.8, fill=Fill.none, stroke=Color.amber, line_style=LineStyle.dotted, opacity=0.35),
+    circle(at=(0.0, 0.0), r=3.8, fill=Fill.none, stroke=Color.slate, line_style=LineStyle.dashed, opacity=0.25),
+    segment(a=(0.0, 0.0), b=(sat_x, sat_y), color=Color.teal, line_style=LineStyle.dashed, opacity=0.65),
+    point(at=(0.0, 0.0), fill=rgb(15, 18, 32), stroke=Color.amber, size=Size.lg, label="银心"),
+    point(at=(sat_x, sat_y), fill=Color.teal, stroke=Color.white, size=Size.lg, label="伴星")
+      .on_drag(vary(["sat_x", "sat_y"])),
+    tex(
+        tex=rf"N = 5000,\; G = {round(g_val, 2)},\; r = {dist}\,\text{{kly}},\; z = {round(sat_z, 2)}",
+        at=(-3.75, 4.65),
+        color=Color.amber,
+    ),
+)

@@ -1,0 +1,8 @@
+md("# 3D 圆锥曲线与空间曲线对齐测试")
+sc = scene()
+v = sc.view(title="3D 圆与空间螺旋线对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+v.draw(circle(at=(0, 0, 0), r=3.0, normal=(0, 0, 1), stroke=Color.blue, weight=Weight.bold, fill=Fill.light))
+v.draw(circle(at=(0, 0, 1.5), r=2.0, normal=(1, 0, 1), stroke=Color.red, weight=Weight.normal, fill=Fill.none))
+helix = [(2.2 * cos(i * 0.22), 2.2 * sin(i * 0.22), -2.5 + i * 0.1) for i in range(52)]
+v.draw(polyline(pts=helix, stroke=Color.purple, weight=Weight.bold, label="螺旋线"))

@@ -1,0 +1,76 @@
+# 决定 2 标杆课：GPU 多力叠加涌现——正负离子库仑自组装食盐晶体（零 preset / 零 interaction）
+
+md(r"""
+# 化学与凝聚态物理：正负离子自组装食盐晶体（GPU 并行多力叠加）
+
+不写任何模式菜单，仅声明两种离子的固有属性（**电荷 `q`、离子直径 `sigma`、短程势阱 `force.mie`**）与宇宙静电常数 **`force.coulomb(ke_val)`**：
+- 异号离子（$\text{Na}^+$ 紫、$\text{Cl}^-$ 绿）在长程库仑吸引下相互靠近；
+- 靠太近时，短程体积排斥力自动顶住，阻止坍缩；
+- 600 颗离子自动路由至 **Metal GPU（256 宽共享内存瓦片长程库仑 + 3×3 空间哈希短程力）** 并行求解，降温即可观察规则交替排列的离子晶体自然涌现！
+""")
+
+sc = scene(title="GPU 多力叠加：Na⁺ / Cl⁻ 离子晶体自组装与微观键合显微镜")
+temp = sc.input(0.32, min=0.08, max=2.20, step=0.04, ui=slider("温度 T"))
+ke_val = sc.input(2.2, min=0.0, max=4.5, step=0.1, ui=slider("静电强度 k_e"))
+fx = sc.input(0.0, min=-2.4, max=2.4)
+fy = sc.input(-0.4, min=-1.4, max=1.4)
+
+v_macro = sc.view(
+    title="宏观离子腔室（600 粒子 GPU Tiled 库仑 + 短程排斥；拖动取景框扫描晶格）",
+    x=(-3.6, 3.6),
+    y=(-2.4, 2.4),
+    axes=False,
+)
+v_micro = sc.view(
+    title="微观晶格键合显微镜（points 实时放大）",
+    x=(-1.2, 1.2),
+    y=(-0.9, 0.9),
+    axes=False,
+)
+
+na = species(sigma=0.13, mass=1.0, q=1.0, color=Color.purple, label="Na+")
+cl = species(sigma=0.16, mass=1.5, q=-1.0, color=Color.teal, label="Cl-")
+
+ions = sc.state(
+    domain.points(
+        600,
+        x=(-3.6, 3.6),
+        y=(-2.4, 2.4),
+        species=[na, cl],
+        init_T=0.32,
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(ions, mie=[force.mie(na, 0.35), force.mie(cl, 0.35)]),
+            rule.force(ions, coulomb=ke_val),
+        ),
+        rule.thermostat(ions, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+v_macro.draw(
+    rect(at=(0.0, 0.0), w=7.2, h=4.8, fill=Fill.none, stroke=Color.slate, weight=Weight.bold, opacity=0.6),
+    points(ions, portal_label="600 离子 · GPU"),
+    circle(
+        at=(fx, fy),
+        r=0.95,
+        fill=Fill.none,
+        stroke=Color.amber,
+        weight=Weight.bold,
+        line_style=LineStyle.dashed,
+        label="显微镜视野",
+    ).on_drag(vary(["fx", "fy"])),
+    tex(
+        tex=rf"T = {round(temp, 2)},\quad k_e = {round(ke_val, 1)}",
+        at=(1.65, 2.02),
+        color=Color.purple,
+    ),
+)
+
+v_micro.draw(
+    points(ions, bonds=True, focus=(fx, fy), radius=1.2),
+)

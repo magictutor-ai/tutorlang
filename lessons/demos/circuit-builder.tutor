@@ -1,0 +1,124 @@
+# MagicTutor 物理教具：可拆装电路图（串联 ↔ 并联拓扑重构 × 旋转开关 × 滑动变阻器）
+# 纯交互教具（无旁白），综合验证 Group + Polyline + dashed Rect + drop_target + with_floating + between + vary
+
+sc = scene(title="物理实验：可拆装串并联电路")
+topo, closed, rp, has_r3 = sc.input("series"), sc.input(True), sc.input(6.0), sc.input(False)
+v = sc.view(x=(0, 18), y=(0, 10), axes=False)
+
+r_bulb = 6.0
+r3_ohm = 6.0
+v_src = 12.0
+r_load_raw = (r_bulb + r_bulb) if topo == "series" else (r_bulb / 2.0)
+r_load = (r_load_raw * r3_ohm) / (r_load_raw + r3_ohm) if has_r3 else r_load_raw
+r_total = r_load + rp
+i_total = (v_src / r_total) if closed else 0.0
+i_bulb = (i_total * (r3_ohm / (r_bulb * 2.0 + r3_ohm)) if has_r3 else i_total) if topo == "series" else (i_total * (r3_ohm / (r_bulb * 0.5 + r3_ohm)) * 0.5 if has_r3 else i_total * 0.5)
+p_bulb = i_bulb * i_bulb * r_bulb
+
+wire_col = Color.blue if closed else Color.gray
+wire_weight = Weight.bold if closed else Weight.normal
+topo_txt = "串联 (L1 — L2)" if topo == "series" else "并联 (L1 ∥ L2)"
+r3_txt = " + 并联电阻 R3" if has_r3 else ""
+
+# 串联 / 并联两个投放槽位（dashed Rect）
+slot_series = rect(at=(9.2, 6.7), w=2.2, h=1.8, rx=0.25, fill=Color.blue, stroke=Color.blue, line_style=LineStyle.dashed)
+slot_parallel = rect(at=(6.9, 4.3), w=2.2, h=1.8, rx=0.25, fill=Color.blue, stroke=Color.blue, line_style=LineStyle.dashed)
+
+# 12V 直流电源
+bat = group(
+    segment(a=(-0.55, 0.35), b=(0.55, 0.35), stroke=Color.black, weight=Weight.bold),
+    segment(a=(-0.3, -0.35), b=(0.3, -0.35), stroke=Color.black, weight=Weight.bold),
+    text(text="12V", at=(-1.1, 0.0), fill=Color.gray),
+    at=(2.0, 5.0),
+)
+
+# 固定灯泡 L1
+l1 = circle(at=(5.8, 7.6), r=0.72, fill=Color.orange if closed else Color.white, stroke=Color.black, label="L1")
+
+# 可拖拽重构拓扑的灯泡 L2（drop_target + floating + drop_transition）
+l2_x = 10.3 if topo == "series" else 8.0
+l2_y = 7.6 if topo == "series" else 5.2
+l2 = circle(
+    at=(l2_x, l2_y),
+    r=0.75,
+    fill=Color.orange if closed else Color.white,
+    stroke=Color.blue,
+    label="拖我 L2",
+).on_drag(
+    closest([
+        drop_target(slot_series, {"topo": "series", "closed": closed, "rp": rp, "has_r3": has_r3}),
+        drop_target(slot_parallel, {"topo": "parallel", "closed": closed, "rp": rp, "has_r3": has_r3}),
+        {"topo": "series", "closed": closed, "rp": rp, "has_r3": has_r3},
+        {"topo": "parallel", "closed": closed, "rp": rp, "has_r3": has_r3},
+    ]).floating(ghost=0.35).drop_transition(0.22)
+)
+
+# 可掰动旋转单刀开关（Group 旋转 + between）
+sw_lever = group(
+    segment(a=(0.0, 0.0), b=(1.75, 0.0), stroke=Color.red, weight=Weight.bold),
+    circle(at=(1.7, 0.0), r=0.28, fill=Color.red, stroke=Color.white),
+    at=(0.0, 0.0),
+    rot=0.0 if closed else 38.0,
+).on_drag(
+    between([
+        {"topo": topo, "closed": False, "rp": rp, "has_r3": has_r3},
+        {"topo": topo, "closed": True, "rp": rp, "has_r3": has_r3},
+    ]).drop_transition(0.18)
+)
+sw_base = group(
+    circle(at=(0.0, 0.0), r=0.14, fill=Color.black),
+    circle(at=(1.8, 0.0), r=0.14, fill=Color.black),
+    sw_lever,
+    at=(3.6, 2.2),
+)
+
+# 连续滑动变阻器 Rp（vary）
+knob_x = 6.4 + (rp - 2.0) / 18.0 * 4.8
+knob = circle(at=(knob_x, 2.8), r=0.34, fill=Color.blue, stroke=Color.white).on_drag(vary("rp", min=2.0, max=20.0))
+
+# 右侧元件库：拖出并联电阻 R3（switch_to_state_and_follow 元件库拖出克隆 + 并联拓扑接入）
+r3_palette = rect(at=(14.85, 5.7), w=2.2, h=1.0, rx=0.18, fill=Color.teal, stroke=Color.teal, opacity=0.28, label="R3 6Ω").on_drag(
+    switch_to_state_and_follow({"topo": topo, "closed": closed, "rp": rp, "has_r3": True})
+)
+
+v.draw(
+    text(text=f"{topo_txt}{r3_txt}   I总 = {int(i_total * 100) / 100.0} A   单灯功率 = {int(p_bulb * 100) / 100.0} W", at=(8.2, 9.2), fill=Color.black),
+    # 主回路与并联支路导线（Polyline）
+    polyline(pts=[(2.0, 6.0), (2.0, 7.6), (5.0, 7.6)], stroke=wire_col, weight=wire_weight),
+    polyline(pts=[(6.6, 7.6), (13.6, 7.6), (13.6, 2.2), (11.2, 2.2)], stroke=wire_col, weight=wire_weight),
+    polyline(pts=[(2.0, 4.0), (2.0, 2.2), (3.6, 2.2)], stroke=wire_col, weight=wire_weight),
+    polyline(pts=[(5.4, 2.2), (6.4, 2.2)], stroke=wire_col, weight=wire_weight),
+    polyline(
+        pts=[(4.2, 7.6), (4.2, 5.2), (11.8, 5.2), (11.8, 7.6)],
+        stroke=wire_col if topo == "parallel" else Color.gray,
+        weight=wire_weight if topo == "parallel" else Weight.thin,
+        line_style=LineStyle.solid if topo == "parallel" else LineStyle.dashed,
+    ),
+    slot_series,
+    text(text="串联槽位", at=(10.3, 8.75), size=Size.sm, fill=Color.gray),
+    slot_parallel,
+    text(text="并联支路槽位", at=(8.0, 3.85), size=Size.sm, fill=Color.gray),
+    bat,
+    l1,
+    l2,
+    sw_base,
+    text(text="开关：闭合" if closed else "开关：断开", at=(4.5, 1.3), size=Size.sm, fill=Color.gray),
+    rect(at=(6.4, 1.85), w=4.8, h=0.7, rx=0.15, fill=Color.gray, stroke=Color.gray),
+    text(text=f"滑动变阻器 Rp = {int(rp * 10) / 10.0} Ω", at=(8.8, 1.25), size=Size.sm, fill=Color.gray),
+    knob,
+    rect(at=(14.4, 4.6), w=3.1, h=3.4, rx=0.25, fill=Color.slate, stroke=Color.gray, opacity=0.12),
+    text(text="元件库", at=(15.95, 7.65), size=Size.sm, fill=Color.gray),
+    r3_palette,
+    text(text="拖出接入并联", at=(15.95, 5.15), size=Size.sm, fill=Color.teal),
+)
+
+if has_r3:
+    v.draw(
+        polyline(pts=[(11.8, 7.6), (11.8, 3.7), (13.6, 3.7), (13.6, 7.6)], stroke=wire_col, weight=wire_weight),
+        rect(at=(11.95, 3.3), w=1.5, h=0.8, rx=0.14, fill=Color.teal, stroke=Color.teal, opacity=0.35, label="R3").emerge_from(r3_palette).on_drag(
+            closest([
+                fixed({"topo": topo, "closed": closed, "rp": rp, "has_r3": True}),
+                fixed({"topo": topo, "closed": closed, "rp": rp, "has_r3": False}).when_pointer(min_x=14.2),
+            ]).floating(ghost=0.35).drop_transition(0.2)
+        ),
+    )

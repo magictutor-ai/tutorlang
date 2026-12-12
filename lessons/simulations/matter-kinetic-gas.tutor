@@ -1,0 +1,70 @@
+# M2 标杆课 2：分子动理论教学档（单分子追踪 + 选择透过半透膜 + 实时压强计）
+
+md(r"""
+# 热学与渗透压：分子动理论与选择透过半透膜
+
+中央绿色虚框为 **选择透过半透膜**（`membrane(mem_wall, allow=[water])`）：初始位于左室的蓝色小分子（水）可自由穿透膜壁扩散至右室，初始位于右室的橙红色大分子（溶质）被半透膜截留在右室。高亮的金色粒子实时绘出布朗运动轨迹，右图同步记录理想气体状态方程下的壁面压强 $P(t)$。
+""")
+
+sc = scene(title="分子动理论、半透膜渗透与壁面压强")
+temp = sc.input(1.6, min=0.3, max=4.0, step=0.1, ui=slider("温度 T"))
+
+v_gas = sc.view(title="双室分子腔室（含选择透过半透膜）", x=(-3.8, 3.8), y=(-2.4, 2.4), axes=False)
+v_p = sc.view(title="实时理想气体压强 P(t)", x=(0.0, 6.0), y=(0.0, 14.0), axes=True, x_label="t", y_label="P")
+
+chamber_box = rect(at=(0.0, 0.0), w=7.6, h=4.8, fill=Fill.none, stroke=Color.slate, weight=Weight.bold, opacity=0.65)
+left_zone = rect(at=(-1.9, 0.0), w=3.2, h=4.2, fill=Fill.light, stroke=Color.blue, opacity=0.18)
+right_zone = rect(at=(1.9, 0.0), w=3.2, h=4.2, fill=Fill.light, stroke=Color.amber, opacity=0.18)
+mem_wall = rect(
+    at=(0.0, 0.0), w=0.16, h=4.8,
+    fill=Fill.light, stroke=Color.green, weight=Weight.bold, line_style=LineStyle.dashed, opacity=0.75, label="半透膜",
+)
+
+water = species(sigma=0.14, mass=1.0, color=Color.blue, label="water")
+solute = species(sigma=0.24, mass=2.4, color=Color.red, label="solute")
+
+gas = sc.state(
+    domain.points(
+        88,
+        x=(-3.8, 3.8),
+        y=(-2.4, 2.4),
+        species=[water, solute],
+        init_T=1.6,
+        init=[
+            seed(left_zone, water, phase="gas"),
+            seed(right_zone, solute, phase="gas"),
+        ],
+        membranes=[membrane(mem_wall, allow=[water])],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.force(gas, mie=[force.mie(water, 0.4), force.mie(solute, 0.4)]),
+        rule.thermostat(gas, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+p_gauge = gas.measure("pressure", history=160)
+
+v_gas.draw(
+    chamber_box,
+    left_zone,
+    right_zone,
+    mem_wall,
+    points(gas, track_first=True, portal_label="×10⁻⁸ 抽样 · 分子运动教学模型"),
+    segment(a=(-2.4, 2.05), b=(2.4, 2.05), stroke=Color.slate, weight=Weight.thin),
+    point(
+        at=(-2.4 + (temp - 0.3) / 3.7 * 4.8, 2.05),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.md,
+        label=rf"T = {round(temp, 1)}",
+    ).on_drag(vary("temp", min=0.3, max=4.0)),
+)
+
+v_p.draw(
+    polyline(pts=p_gauge.pts, color=Color.blue, weight=Weight.bold),
+    tex(tex=rf"P = {round(p_gauge.val, 2)}", at=(4.1, 11.8), color=Color.blue),
+)

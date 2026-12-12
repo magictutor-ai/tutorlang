@@ -1,0 +1,7 @@
+md("# 3D 平面、多边形与多面体对齐测试")
+sc = scene()
+v = sc.view(title="3D 平面与多面体对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+v.draw(plane(pts=[(0, 0, 0), (1, 0, 0), (0, 1, 0)], fill=Color.teal, opacity=0.22))
+v.draw(box(at=(-2.0, -1.5, 0.0), size=2.2, fill=Color.green, stroke=Color.green, opacity=0.35, label="立方体"))
+v.draw(polygon(pts=[(1.2, -1.5, 0.5), (3.5, -1.5, 0.5), (3.5, 1.5, 2.0), (1.2, 1.5, 2.0)], stroke=Color.blue, fill=Color.blue, opacity=0.28, label="空间四边形"))

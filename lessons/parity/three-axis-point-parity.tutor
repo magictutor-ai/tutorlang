@@ -1,0 +1,23 @@
+md("# 3D 坐标系、裁剪盒与点标签对齐测试")
+sc = scene()
+v = sc.view(title="3D 坐标系与空间点对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+ax = sc.input(2.5)
+by = sc.input(2.5)
+cz = sc.input(2.5)
+px, py = sc.input(2.0), sc.input(2.0)
+
+v.draw(point(at=(0, 0, 0), fill=Color.slate, size=Size.md, label="O"))
+v.draw(point(at=(ax, 0, 0), fill=Color.red, size=Size.lg, label=f"A({round(ax, 1)},0,0)").on_drag(
+    vary("ax", min=-4.5, max=4.5)
+))
+v.draw(point(at=(0, by, 0), fill=Color.green, size=Size.lg, label=f"B(0,{round(by, 1)},0)").on_drag(
+    vary("by", min=-4.5, max=4.5)
+))
+v.draw(point(at=(0, 0, cz), fill=Color.blue, size=Size.lg, label=f"C(0,0,{round(cz, 1)})").on_drag(
+    vary("cz", min=-4.5, max=4.5)
+))
+v.draw(point(at=(px, py, 2.0), fill=Color.orange, size=Size.lg, label=f"P({round(px, 1)},{round(py, 1)},2)").on_drag(
+    vary(["px", "py"], min=-4.5, max=4.5)
+))
+v.draw(segment(a=(px, py, 0.0), b=(px, py, 2.0), stroke=Color.gray, line_style=LineStyle.dashed))

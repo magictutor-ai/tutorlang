@@ -1,0 +1,97 @@
+# 3D+2D 跨学科示例 6（概率与数理统计）：二元正态联合密度曲面与条件分布切片
+
+md(r"""
+# 概率统计：二元正态联合密度与条件分布切片
+
+标准二元正态分布 $(X, Y)$ 具有相关系数 $\rho$，当观测到 $X = x_0$ 时，条件分布仍为正态分布：
+$$Y \mid (X = x_0) \sim \mathcal{N}\!\left(\rho x_0,\; 1 - \rho^2\right)$$
+- 拖动相关系数 $\rho$，观察 3D 联合概率密度钟面如何从圆对称拉伸为斜脊；
+- 拖动条件切片 $x_0$，对比右侧 2D 图中**条件分布**（蓝色实线）相对于**边缘分布**（灰色虚线）的均值偏移 $\mu = \rho x_0$ 与标准差收缩 $\sigma = \sqrt{1 - \rho^2}$！
+""")
+
+sc = scene(title="二元正态分布 3D 联合密度与 2D 条件分布切片")
+rho = sc.input(0.72, min=-0.85, max=0.85, step=0.05, ui=slider("相关系数 ρ"))
+x_cond = sc.input(1.1, min=-2.0, max=2.0, step=0.05, ui=slider("观测条件 x₀"))
+
+v3 = sc.view(
+    title="3D 联合概率密度曲面 f(x, y) 与切片 x = x₀",
+    x=(-2.6, 2.6), y=(-2.6, 2.6), z=(0.0, 0.32),
+    box3d=True,
+    xy_plane3d=True,
+)
+v2 = sc.view(
+    title="2D 条件概率密度 f(y | X = x₀) vs 边缘分布",
+    x=(-3.0, 3.0), y=(-0.05, 0.92),
+    axes=True,
+    x_label="y",
+    y_label="密度",
+)
+
+s_det = sqrt(1.0 - rho * rho)
+norm_2d = 1.0 / (2.0 * pi * s_det)
+
+def joint_pdf(x, y):
+    q = (x * x - 2.0 * rho * x * y + y * y) / (1.0 - rho * rho)
+    return norm_2d * exp(-0.5 * q)
+
+# 3D 联合密度曲面（写数学真值，引擎自动进入 3D 函数图比例，保留真实 Z 刻度！）
+v3.draw(surface(
+    fn=joint_pdf,
+    x=(-2.4, 2.4),
+    y=(-2.4, 2.4),
+    steps=(30, 30),
+    cmap="viridis",
+    opacity=0.88,
+))
+
+# 3D 切片平面 x = x_cond 与联合密度截线
+v3.draw(polygon(
+    pts=[(x_cond, -2.4, 0.0), (x_cond, 2.4, 0.0), (x_cond, 2.4, 0.28), (x_cond, -2.4, 0.28)],
+    fill=Color.amber,
+    stroke=Color.amber,
+    opacity=0.18,
+))
+v3.draw(curve(
+    fn=lambda y: (x_cond, y, joint_pdf(x_cond, y) + 0.004),
+    t=(-2.4, 2.4),
+    steps=80,
+    color=Color.red,
+    weight=Weight.bold,
+))
+v3.draw(sphere(
+    at=(x_cond, rho * x_cond, joint_pdf(x_cond, rho * x_cond) + 0.01),
+    r=0.13,
+    color=Color.red,
+    fill=Color.red,
+    label="x₀",
+).on_drag(vary("x_cond", min=-2.0, max=2.0)))
+
+# 右侧 2D：条件密度（蓝）与无条件标准正态边缘密度（灰虚线）
+mu_c = rho * x_cond
+sig_c = s_det
+
+def cond_pdf(y):
+    u = (y - mu_c) / sig_c
+    return exp(-0.5 * u * u) / (sqrt(2.0 * pi) * sig_c)
+
+def marg_pdf(y):
+    return exp(-0.5 * y * y) / sqrt(2.0 * pi)
+
+v2.draw(fill_between(
+    upper=cond_pdf,
+    lower=lambda y: 0.0,
+    x=(-2.9, 2.9),
+    steps=90,
+    color=Color.blue,
+    opacity=0.20,
+))
+v2.draw(plot(fn=marg_pdf, x=(-2.9, 2.9), color=Color.slate, line_style=LineStyle.dashed, weight=Weight.normal, label="边缘 f(y)"))
+v2.draw(plot(fn=cond_pdf, x=(-2.9, 2.9), color=Color.blue, weight=Weight.bold, label="条件 f(y|x₀)"))
+peak_c = cond_pdf(mu_c)
+v2.draw(segment(a=(mu_c, 0.0), b=(mu_c, peak_c), stroke=Color.red, line_style=LineStyle.dotted, weight=Weight.bold))
+v2.draw(point(at=(mu_c, peak_c), fill=Color.red, stroke=Color.white, size=Size.md, label="μ=ρx₀"))
+v2.draw(tex(
+    tex=rf"\mu = {round(mu_c, 2)},\; \sigma = {round(sig_c, 2)}",
+    at=(0.0, 0.82),
+    color=Color.blue,
+))

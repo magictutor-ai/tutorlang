@@ -1,0 +1,94 @@
+# 解锁场景 1（任意复杂微分方程 + 有状态声明式 Dragology）：混沌双摆实验室
+
+md(r"""
+# 混沌力学：可边演边拖的双摆与相空间轨迹
+
+双摆由两根铰接轻杆构成，满足高度非线性的欧拉–拉格朗日耦合微分方程：
+- 零硬编码模型：直接用 `sc.state(domain.scalar())` + `rule.rate` 声明完整拉格朗日耦合加速度，编译为纯 Rust f64 自适应 RK45 实时积分；
+- **有状态声明式 Dragology**：直接抓住左侧**橙色上摆球**或**红色下摆球**拖到任意高位再松手，双摆立即从新姿态继续混沌翻滚；右侧实时追踪环面相空间 $(\theta_1, \theta_2)$ 轨迹！
+""")
+
+sc = scene(title="混沌力学：双摆拉格朗日方程与可拖拽实时演化")
+m2_ratio = sc.input(1.0, min=0.4, max=2.5, step=0.1, ui=slider("下球质量比 m₂/m₁"))
+damp = sc.input(0.05, min=0.0, max=0.5, step=0.01, ui=slider("铰链阻尼 b"))
+
+v_pend = sc.view(
+    title="双摆实验室（直接拖动橙球或红球，松手即进入混沌演化）",
+    x=(-3.4, 3.4),
+    y=(-3.4, 2.8),
+    axes=False,
+)
+v_phase = sc.view(
+    title="双摆构型相平面 (θ₁, θ₂)（拖动红点注入任意双角）",
+    x=(-6.5, 6.5),
+    y=(-6.5, 6.5),
+    axes=True,
+    x_label="θ₁ (rad)",
+    y_label="θ₂ (rad)",
+)
+
+L1 = 1.45
+L2 = 1.35
+
+# 直接声明双摆完整欧拉-拉格朗日方程（零内置菜单、零字符串方程）
+dp = sc.state(domain.scalar(), th1=1.65, th2=2.20, w1=0.0, w2=0.0)
+
+def dp_rate(s):
+    dth = s.th1 - s.th2
+    sd = np.sin(dth)
+    cd = np.cos(dth)
+    denom = 2.0 + m2_ratio - m2_ratio * np.cos(2.0 * dth)
+    dw1 = (
+        -9.81 * (2.0 + m2_ratio) * np.sin(s.th1)
+        - m2_ratio * 9.81 * np.sin(s.th1 - 2.0 * s.th2)
+        - 2.0 * sd * m2_ratio * (s.w2 * s.w2 * L2 + s.w1 * s.w1 * L1 * cd)
+    ) / (L1 * denom) - damp * s.w1
+    dw2 = (
+        2.0
+        * sd
+        * (
+            s.w1 * s.w1 * L1 * (1.0 + m2_ratio)
+            + 9.81 * (1.0 + m2_ratio) * np.cos(s.th1)
+            + s.w2 * s.w2 * L2 * m2_ratio * cd
+        )
+    ) / (L2 * denom) - damp * s.w2
+    return {"th1": s.w1, "th2": s.w2, "w1": dw1, "w2": dw2}
+
+sc.evolve(rule.rate(dp, dp_rate, integrator="rk45"), dt=1.0 / 60.0)
+tip_trail = dp.measure(
+    lambda s: -L1 * np.cos(s.th1) - L2 * np.cos(s.th2),
+    vs=lambda s: L1 * np.sin(s.th1) + L2 * np.sin(s.th2),
+    history=320,
+)
+ang_phase = dp.measure(dp.th2, vs=dp.th1, history=420)
+
+# 左图：双摆实时几何 + 下摆尖混沌尾迹 + 可直接拖拽的双摆球
+x1 = L1 * sin(dp.th1)
+y1 = -L1 * cos(dp.th1)
+x2 = x1 + L2 * sin(dp.th2)
+y2 = y1 - L2 * cos(dp.th2)
+
+v_pend.draw(
+    polyline(pts=tip_trail.pts, color=Color.teal, weight=Weight.normal, opacity=0.65),
+    segment(a=(-1.1, 0.0), b=(1.1, 0.0), color=Color.slate, weight=Weight.bold),
+    segment(a=(0.0, 0.0), b=(x1, y1), color=Color.blue, weight=Weight.bold),
+    segment(a=(x1, y1), b=(x2, y2), color=Color.purple, weight=Weight.bold),
+    point(at=(0.0, 0.0), fill=Color.slate, stroke=Color.white, size=Size.sm),
+    point(at=(x1, y1), fill=Color.orange, stroke=Color.white, size=Size.md, label="m₁")
+      .on_drag(vary(dp.th1, min=-3.14, max=3.14)),
+    point(at=(x2, y2), fill=Color.red, stroke=Color.white, size=Size.lg, label="m₂")
+      .on_drag(vary(dp.th2, min=-3.14, max=3.14)),
+    tex(
+        tex=rf"\theta_1 = {round(dp.th1, 2)},\;\theta_2 = {round(dp.th2, 2)},\;m_2/m_1 = {round(m2_ratio, 1)}",
+        at=(0.0, 2.35),
+        color=Color.purple,
+    ),
+)
+
+# 右图：构型空间 (θ1, θ2) 实时轨迹 + 可拖拽双角状态点
+v_phase.draw(
+    polyline(pts=ang_phase.pts, color=Color.purple, weight=Weight.bold, label="相轨线"),
+    point(at=(0.0, 0.0), fill=Color.amber, stroke=Color.white, size=Size.sm, label="静止点"),
+    point(at=(dp.th1, dp.th2), fill=Color.red, stroke=Color.white, size=Size.lg, label="(θ₁, θ₂)")
+      .on_drag(vary([dp.th1, dp.th2])),
+)

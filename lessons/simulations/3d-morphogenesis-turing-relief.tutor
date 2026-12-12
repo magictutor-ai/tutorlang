@@ -1,0 +1,83 @@
+# 3D 示例 10（发育生物学 / 形态发生学）：三维 Gray-Scott 图灵斑图浮雕与 (F, k) 相图导航
+
+md(r"""
+# 发育生物学：三维图灵形态发生浮雕
+
+左侧 3D 视口以 `sc.state(domain.grid)` + `surface(chem.v, ...)` 将 Gray–Scott 反应–扩散浓度场实时抬升为三维 PBR 形态浮雕地形（展示动物皮毛条纹、珊瑚分叉与细胞分裂等自组织形态发生过程）；右侧为经典的 $(F, k)$ 动力学相图：
+- 在右侧 $(F, k)$ 相图上直接拖动金色控制点，横跨**细胞分裂（Mitosis）**、**珊瑚迷宫（Coral）**、**螺旋波（Waves）**与**豹纹斑点（Spots）**相区；
+- 旋转左侧三维浮雕，观察局部抑制–激活浓度峰谷的三维拓扑起伏。
+""")
+
+sc = scene(title="三维图灵形态发生浮雕与 (F, k) 相图")
+feed = sc.input(0.037, min=0.014, max=0.072, step=0.001, ui=slider("进料率 F"))
+kill = sc.input(0.060, min=0.046, max=0.068, step=0.001, ui=slider("衰变率 k"))
+
+v_rd = sc.view(
+    title="三维反应–扩散浓度浮雕（可拖拽旋转 / 显微镜）",
+    x=(-3.0, 3.0), y=(-3.0, 3.0), z=(-1.2, 1.8),
+    box3d=True,
+)
+v_fk = sc.view(
+    title="(F, k) 形态相图（拖动金色控制点切换斑图）",
+    x=(0.012, 0.076), y=(0.044, 0.070),
+    axes=True,
+    x_label="进料率 F",
+    y_label="衰变率 k",
+)
+
+seed = box(
+    at=(0.0, 0.0, 0.0),
+    size=(0.65, 0.65, 0.3),
+    fill=Color.purple,
+    opacity=0.16,
+)
+
+chem = sc.state(
+    domain.grid(
+        (128, 128),
+        x=(-3.0, 3.0),
+        y=(-3.0, 3.0),
+        edges="clamp",
+        solids=[solid(seed, u=0.5, v=0.25)],
+    ),
+    u=1.0,
+    v=lambda c: np.where(np.hypot(c.x, c.y) < 0.65, 0.25 + 0.04 * c.noise(11), 0.0),
+    bounds={"u": (0.0, 1.0), "v": (0.0, 1.0)},
+)
+
+def gray_scott(s):
+    uvv = s.u * s.v * s.v
+    return {
+        "u": 0.16 * s.u.lap() - uvv + feed * (1.0 - s.u),
+        "v": 0.08 * s.v.lap() + uvv - (feed + kill) * s.v,
+    }
+
+sc.evolve(rule.rate(chem, gray_scott, substeps=8), dt=1.0)
+
+v_rd.draw(
+    surface(chem.v, scale=1.4, cmap="magma", range=(0.0, 0.55)),
+    seed,
+)
+
+# 经典 Gray-Scott 相区地标
+v_fk.draw(
+    point(at=(0.029, 0.057), fill=Color.blue, size=Size.sm, label="迷宫"),
+    point(at=(0.037, 0.060), fill=Color.teal, size=Size.sm, label="珊瑚"),
+    point(at=(0.022, 0.051), fill=Color.purple, size=Size.sm, label="脉冲"),
+    point(at=(0.054, 0.062), fill=Color.green, size=Size.sm, label="分裂"),
+    point(
+        at=(feed, kill),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.lg,
+        label="当前 (F, k)",
+    ).on_drag(
+        vary("feed", min=0.014, max=0.072),
+        vary("kill", min=0.046, max=0.068),
+    ),
+    tex(
+        tex=rf"F = {round(feed, 3)},\quad k = {round(kill, 3)}",
+        at=(0.044, 0.0675),
+        color=Color.amber,
+    ),
+)

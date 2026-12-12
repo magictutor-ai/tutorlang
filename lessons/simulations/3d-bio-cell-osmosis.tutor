@@ -1,0 +1,74 @@
+# 3D 示例 2（细胞生物学 / 膜转运）：三维半透膜选择性渗透与实时二维剖面
+
+md(r"""
+# 细胞生物学：三维半透膜与选择性渗透
+
+模拟细胞膜对溶剂（蓝色水分子）与大分子溶质（橙色溶质）的选择性透过：`membrane(mem_wall, allow=[water])` 允许水分子自由穿过三维半透膜，同时完全截留溶质分子：
+- 拖动青色半透膜改变左右两侧渗透室容积，观察两侧分子密度重新达到动态平衡；
+- 右侧 `points(cell, slice=("z", 0.0))` 实时截取 $z=0$ 截面，清晰分辨水分子穿膜与溶质被挡在右侧。
+""")
+
+sc = scene(title="三维细胞半透膜选择性渗透")
+mx = sc.input(0.0, min=-1.1, max=1.1, step=0.1, ui=slider("半透膜位置 x"))
+temp = sc.input(1.6, min=0.4, max=3.5, step=0.1, ui=slider("温度 T"))
+
+v_cell = sc.view(
+    title="三维渗透腔室（可拖拽半透膜与旋转视角）",
+    x=(-2.4, 2.4), y=(-1.7, 1.7), z=(-1.7, 1.7),
+    box3d=True,
+)
+v_cut = sc.view(
+    title="z = 0 跨维剖面（蓝=水分子可透过，橙=溶质被截留）",
+    x=(-2.4, 2.4), y=(-1.7, 1.7),
+    axes=True,
+)
+
+left_zone = box(at=(-1.25, 0.0, 0.0), size=(2.0, 3.1, 3.1), fill=Fill.none, opacity=0.0)
+right_zone = box(at=(1.25, 0.0, 0.0), size=(2.0, 3.1, 3.1), fill=Fill.none, opacity=0.0)
+mem_wall = box(
+    at=(mx, 0.0, 0.0),
+    size=(0.14, 3.3, 3.3),
+    fill=Color.teal,
+    opacity=0.34,
+    label="半透膜",
+).on_drag(vary("mx", min=-1.1, max=1.1))
+
+water = species(sigma=0.14, mass=1.0, color=Color.blue, label="water")
+solute = species(sigma=0.24, mass=2.4, color=Color.orange, label="solute")
+
+cell = sc.state(
+    domain.points(
+        200,
+        x=(-2.4, 2.4),
+        y=(-1.7, 1.7),
+        z=(-1.7, 1.7),
+        species=[water, solute],
+        init_T=1.6,
+        membranes=[membrane(mem_wall, allow=[water])],
+        init=[
+            seed(left_zone, water, phase="gas"),
+            seed(right_zone, solute, phase="gas"),
+        ],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        rule.force(cell, mie=[force.mie(water, 0.2), force.mie(solute, 0.2)]),
+        rule.thermostat(cell, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+p_osm = cell.measure("pressure")
+
+v_cell.draw(
+    mem_wall,
+    points(cell),
+)
+
+v_cut.draw(
+    points(cell, slice=("z", 0.0), portal_label="z=0 透视"),
+    rect(at=(mx, 0.0), w=0.14, h=3.3, fill=Color.teal, stroke=Color.teal, opacity=0.35, label="半透膜"),
+    tex(tex=rf"P = {round(p_osm.val, 2)},\; T = {round(temp, 1)}", at=(0.0, 1.48), color=Color.teal),
+)

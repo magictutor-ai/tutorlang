@@ -1,0 +1,16 @@
+# 旋转体与截面联动演示（2D + 3D 统一范式）
+
+sc = scene()
+x = sc.input(2.0)
+
+v2 = sc.view(title="二维截面", x=(0, 4), y=(-3, 3), axes=True)
+v3 = sc.view(title="三维旋转体", x=(0, 4), y=(-3, 3), z=(-3, 3), axes=True)
+
+r = 0.5 * x + 0.5
+v2.draw(polyline(pts=[(t * 0.2, 0.5 * (t * 0.2) + 0.5) for t in range(21)], stroke=Color.blue))
+v2.draw(segment(a=(x, 0), b=(x, r), stroke=Color.red, weight=Weight.bold))
+v2.draw(point(at=(x, 0), fill=Color.red, stroke=Color.white, label="x").on_drag(vary("x", min=0.4, max=3.6)))
+
+v3.draw(circle(at=(x, 0, 0), r=r, normal=(1, 0, 0), fill=Color.red, stroke=Color.red))
+v3.draw(cylinder(a=(0, 0, 0), b=(4, 0, 0), r=0.5, fill=Color.blue, opacity=0.35))
+v3.draw(point(at=(x, 0, 0), size=Size.sm, fill=Color.red, label="截面圆心").on_drag(vary("x", min=0.4, max=3.6)))

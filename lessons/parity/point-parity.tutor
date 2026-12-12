@@ -1,0 +1,11 @@
+md("# 圆点样式对齐测试")
+sc = scene()
+v = sc.view(title="圆点样式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+
+v.draw(point(at=(-4.5, 2.2), fill=Color.blue, size=Size.sm, point_style=PointStyle.point, label="sm 实心"))
+v.draw(point(at=(-1.5, 2.2), fill=Color.green, size=Size.md, point_style=PointStyle.point, label="md 实心"))
+v.draw(point(at=(1.5, 2.2), fill=Color.red, size=Size.lg, point_style=PointStyle.point, label="lg 实心"))
+v.draw(point(at=(4.2, 2.2), color=Color.purple, size=Size.lg, point_style=PointStyle.open, fill=Fill.none, label="空心"))
+v.draw(point(at=(-3.0, -1.6), color=Color.orange, size=Size.lg, point_style=PointStyle.cross, label="叉号"))
+v.draw(point(at=(0.5, -1.6), color=wavelength(520), size=Size.lg, label="520nm 绿光"))
+v.draw(point(at=(3.6, -1.6), color=rgb(30, 120, 220), size=Size.lg, label="RGB 蓝"))

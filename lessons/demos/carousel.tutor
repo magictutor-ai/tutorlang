@@ -1,0 +1,37 @@
+# 交互演示：Carousel（卡片轮播景深插值）
+# 纯交互教具（无旁白），演示多状态 between 驱动整组卡片位置、缩放与透明度联动
+
+sc = scene(title="Dragology：卡片轮播（Carousel）")
+active = sc.input(1)
+v = sc.view(x=(0, 16), y=(0, 9), axes=False)
+
+cards = [
+    ("01", "几何直观", Color.blue, Color.blue),
+    ("02", "物理实验", Color.orange, Color.orange),
+    ("03", "分子结构", Color.green, Color.green),
+    ("04", "函数图像", Color.purple, Color.purple),
+]
+
+v.draw(text(text=f"左右拖动卡片切换轮播焦点（当前：第 {active + 1} / 4 张）", at=(8.0, 8.2), fill=Color.gray))
+
+for i in range(4):
+    num, title, scol, fcol = cards[i]
+    rel = i - active
+    cx = 8.0 + rel * 3.8
+    sc_val = 1.15 if rel == 0 else (0.85 if abs(rel) == 1 else 0.65)
+    op_val = 1.0 if rel == 0 else (0.72 if abs(rel) == 1 else 0.35)
+    card = group(
+        rect(at=(-1.6, -2.0), w=3.2, h=4.0, rx=0.28, fill=fcol, stroke=scol),
+        text(text=num, at=(0.0, 0.7), size=Size.lg, fill=Color.black),
+        text(text=title, at=(0.0, -0.6), fill=Color.gray),
+        at=(cx, 4.3),
+        scale=sc_val,
+        opacity=op_val,
+        key=i,
+    ).on_drag(
+        between(
+            [{"active": 0}, {"active": 1}, {"active": 2}, {"active": 3}],
+            sharpness=1.4,
+        ).drop_transition(0.24)
+    )
+    v.draw(card)

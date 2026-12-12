@@ -1,0 +1,50 @@
+# M1 定量标杆课 2：风洞卡门涡街与实时阻力/升力测量（`fluid_2d` + `surface_wrench`）
+
+md(r"""
+# 风洞受力测量：卡门涡街与实时阻力・升力
+
+拖动流场中的 **圆柱障碍物** 或调节 **运动黏度 $\nu$**，实时观察尾流涡街形态与右侧受力监测曲线的变化。
+""")
+
+sc = scene(title="风洞实时阻力与升力测量")
+ox, oy = sc.input(2.6), sc.input(0.0)
+nu = sc.input(0.002, min=0.0005, max=0.025, step=0.0005, ui=slider("运动黏度 ν"))
+
+v_flow = sc.view(title="风洞流场（拖动圆柱观察尾涡与实时阻/升力）", x=(0, 10), y=(-2.6, 2.6), axes=True)
+v_force = sc.view(title="实时阻力 F_D 与升力 F_L 历程", x=(0, 6), y=(-3.0, 5.0), axes=True, x_label="t (s)", y_label="F")
+
+rock = circle(at=(ox, oy), r=0.54, fill=Color.slate, stroke=Color.blue, label="圆柱") \
+    .on_drag(vary("ox", min=1.3, max=7.5), vary("oy", min=-1.5, max=1.5))
+
+water = sc.state(
+    domain.grid((96, 52), x=(0.0, 10.0), y=(-2.6, 2.6), edges="clamp"),
+    vel=(1.5, 0.0),
+    p=unknown(0.0),
+)
+
+sc.evolve(
+    fluid_2d(
+        water,
+        nu=nu,
+        vorticity=2.2,
+        iters=32,
+        boundaries=[inlet("xmin", velocity=(1.5, 0.0)), no_slip(rock)],
+    ),
+    dt=0.018,
+)
+
+fd = water.measure("drag", on=rock, reduce="surface_wrench", history=160)
+fl = water.measure("lift", on=rock, reduce="surface_wrench", history=160)
+
+v_flow.draw(
+    heatmap(water.speed, cmap="magma"),
+    arrows(water, step=6),
+    rock,
+    tex(tex=rf"F_D = {round(fd.val, 2)},\quad F_L = {round(fl.val, 2)}", at=(7.2, 2.05), color=Color.blue),
+)
+
+v_force.draw(
+    polyline(pts=fd.pts, color=Color.red, weight=Weight.bold),
+    polyline(pts=fl.pts, color=Color.blue, weight=Weight.normal),
+    tex(tex=rf"F_D = {round(fd.val, 2)},\quad F_L = {round(fl.val, 2)}", at=(3.6, 4.2), color=Color.slate),
+)

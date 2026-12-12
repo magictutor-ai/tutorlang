@@ -1,0 +1,10 @@
+md("# 参数不等式渲染对齐测试")
+sc = scene()
+v = sc.view(title="参数不等式区域对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+r_in, r_out = sc.input(1.4), sc.input(3.0)
+
+# 环形区域 r_in <= r <= r_out
+v.draw(circle(at=(0, 0), r=r_out, stroke=Color.blue, fill=Color.blue, opacity=0.2, label=f"R = {round(r_out, 1)}"))
+v.draw(circle(at=(0, 0), r=r_in, stroke=Color.red, line_style=LineStyle.dashed, fill=Color.white, opacity=0.95, label=f"r = {round(r_in, 1)}"))
+v.draw(point(at=(r_out, 0), fill=Color.blue, size=Size.lg).on_drag(vary("r_out", min=2.0, max=3.6)))
+v.draw(point(at=(r_in, 0), fill=Color.red, size=Size.lg).on_drag(vary("r_in", min=0.6, max=1.9)))

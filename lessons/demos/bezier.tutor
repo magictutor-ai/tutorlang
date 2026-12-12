@@ -1,0 +1,40 @@
+# 交互演示：Cubic Bezier（三次贝塞尔曲线控制点）
+# 纯交互教具（无旁白），演示 2D 连续参数 vary(["x", "y"]) 与实时采样 Polyline 曲线联动
+
+sc = scene(title="Dragology：三次贝塞尔曲线（Cubic Bezier）")
+v = sc.view(x=(0, 14), y=(0, 9), axes=False)
+x0, y0, x1, y1, x2, y2, x3, y3 = sc.input(2.0), sc.input(2.0), sc.input(4.0), sc.input(7.2), sc.input(10.0), sc.input(7.2), sc.input(12.0), sc.input(2.0)
+
+v.draw(text(text="拖动 4 个控制点实时调整三次贝塞尔曲线形状", at=(7.0, 8.3), fill=Color.gray))
+
+# 控制多边形虚线手柄
+v.draw(segment(a=(x0, y0), b=(x1, y1), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+v.draw(segment(a=(x1, y1), b=(x2, y2), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+v.draw(segment(a=(x2, y2), b=(x3, y3), stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed))
+
+# 24 段实时采样三次贝塞尔曲线
+ts = [i / 24.0 for i in range(25)]
+pts = [
+    (
+        (1.0 - t) * (1.0 - t) * (1.0 - t) * x0
+        + 3.0 * (1.0 - t) * (1.0 - t) * t * x1
+        + 3.0 * (1.0 - t) * t * t * x2
+        + t * t * t * x3,
+        (1.0 - t) * (1.0 - t) * (1.0 - t) * y0
+        + 3.0 * (1.0 - t) * (1.0 - t) * t * y1
+        + 3.0 * (1.0 - t) * t * t * y2
+        + t * t * t * y3,
+    )
+    for t in ts
+]
+v.draw(polyline(pts=pts, stroke=Color.blue, weight=Weight.bold))
+
+# 4 个可自由拖拽的控制点
+p0 = circle(at=(x0, y0), r=0.42, fill=Color.black, stroke=Color.white, label="P0").on_drag(vary(["x0", "y0"], min=0.5, max=13.5))
+v.draw(p0)
+p1 = circle(at=(x1, y1), r=0.42, fill=Color.orange, stroke=Color.white, label="P1").on_drag(vary(["x1", "y1"], min=0.5, max=13.5))
+v.draw(p1)
+p2 = circle(at=(x2, y2), r=0.42, fill=Color.orange, stroke=Color.white, label="P2").on_drag(vary(["x2", "y2"], min=0.5, max=13.5))
+v.draw(p2)
+p3 = circle(at=(x3, y3), r=0.42, fill=Color.black, stroke=Color.white, label="P3").on_drag(vary(["x3", "y3"], min=0.5, max=13.5))
+v.draw(p3)

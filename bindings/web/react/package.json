@@ -1,0 +1,13 @@
+{
+  "name": "@tutorlang/react",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/TutorPlayer.tsx",
+  "types": "./src/TutorPlayer.tsx",
+  "dependencies": {
+    "@tutorlang/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

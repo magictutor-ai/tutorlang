@@ -1,0 +1,26 @@
+[package]
+name = "tutorlang-starlark"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+wasm-js = ["dep:getrandom", "getrandom/wasm_js"]
+
+[dependencies]
+allocative = "0.3.6"
+anyhow.workspace = true
+ndarray.workspace = true
+nalgebra.workspace = true
+rustfft.workspace = true
+serde.workspace = true
+starlark.workspace = true
+starlark_syntax.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", optional = true }

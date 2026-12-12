@@ -1,0 +1,87 @@
+# M4 标杆课 1：同源多视口微观窗口（4096 粒子 GPU 空间哈希实时晶格键合 + 局部坐标程序化障碍表层晶格）
+
+md(r"""
+# 宏微观同源投影：晶格键合演化与表层原子
+
+右侧微观视窗通过 `v_micro.draw(points(chamber, bonds=True, lattice=True))` **零拷贝复用**左侧 4096 粒子 GPU 相变世界（不重复求解、不阻塞回读）：
+- 拖动温度 $T$：低温下盐晶原子间呈现规则六方晶格键合，升温后键合实时断裂并溶入液态水；
+- 拖动绿色固体探棒进入微镜视野：探棒表层自动生成**局部坐标系程序化晶格**，平移时严格刚体随动、绝不“游泳”。
+""")
+
+sc = scene(title="同源微观视窗：相变晶格键合与表层原子")
+temp = sc.input(0.55, min=0.12, max=2.20, step=0.05, ui=slider("温度 T"))
+rx = sc.input(1.65, min=-2.6, max=2.8, step=0.05)
+ry = sc.input(-0.55, min=-1.8, max=1.4, step=0.05)
+
+v_box = sc.view(title="宏观相变腔室（GPU 4096 粒子）", x=(-4.0, 4.0), y=(-2.6, 2.6), axes=False)
+v_micro = sc.view(title="同源微观视窗（实时 GPU 键合 + 表层晶格）", x=(0.7, 3.3), y=(-2.35, -0.15), axes=False)
+
+# 宏观容器与区域填充模具
+box_frame = rect(at=(0.0, 0.0), w=8.0, h=5.2, fill=Fill.none, stroke=Color.slate, weight=Weight.bold, opacity=0.65)
+water_zone = rect(at=(-1.3, -0.75), w=4.8, h=3.0, fill=Fill.light, stroke=Color.blue, opacity=0.18)
+salt_zone = rect(at=(2.15, -1.2), w=2.2, h=2.1, fill=Fill.light, stroke=Color.amber, opacity=0.22)
+
+# 可拖动固体探棒（用于验证局部坐标表层晶格刚体随动零游泳）
+probe_rod = circle(
+    at=(rx, ry), r=0.46,
+    fill=Color.slate, stroke=Color.teal, weight=Weight.bold, opacity=0.45, label="探棒",
+).on_drag(vary("rx", min=-2.6, max=2.8), vary("ry", min=-1.8, max=1.4))
+
+water = species(sigma=0.068, mass=1.0, color=Color.blue, label="water")
+salt = species(sigma=0.078, mass=1.8, color=Color.amber, label="salt")
+
+chamber = sc.state(
+    domain.points(
+        4096,
+        x=(-4.0, 4.0),
+        y=(-2.6, 2.6),
+        species=[water, salt],
+        init_T=0.55,
+        solids=[probe_rod],
+        init=[
+            seed(water_zone, water, phase="liquid"),
+            seed(salt_zone, salt, phase="crystal"),
+        ],
+    ),
+)
+
+sc.evolve(
+    plan.split(
+        plan.group(
+            rule.force(
+                chamber,
+                mie=[
+                    force.mie(water, 1.0),
+                    force.mie(salt, 2.6),
+                    force.mie(water, salt, 0.85),
+                ],
+            ),
+            rule.force(chamber, gravity=(0.0, -1.6)),
+        ),
+        rule.thermostat(chamber, T=temp),
+    ),
+    dt=1.0 / 60.0,
+)
+
+v_box.draw(
+    box_frame,
+    water_zone,
+    salt_zone,
+    points(chamber, portal_label="×10⁻⁷ 总览"),
+    probe_rod,
+    rect(
+        at=(2.0, -1.25), w=2.6, h=2.2,
+        fill=Fill.none, stroke=Color.amber, weight=Weight.bold, line_style=LineStyle.dashed, label="微镜取景框",
+    ),
+    segment(a=(-0.2, 2.2), b=(3.4, 2.2), stroke=Color.slate, weight=Weight.thin),
+    point(
+        at=(-0.2 + (temp - 0.12) / 2.08 * 3.6, 2.2),
+        fill=Color.red, stroke=Color.white, size=Size.md, label=rf"T = {round(temp, 2)}",
+    ).on_drag(vary("temp", min=0.12, max=2.20)),
+)
+
+# 副视口零拷贝同源投影 + GPU 近邻键合（不叠任何非物理假晶格动画）
+v_micro.draw(
+    points(chamber, bonds=True, portal_label="×10⁻⁷ 晶格键合"),
+    circle(at=(rx, ry), r=0.46, fill=Fill.none, stroke=Color.teal, weight=Weight.bold, opacity=0.7),
+)

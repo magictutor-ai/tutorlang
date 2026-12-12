@@ -1,0 +1,78 @@
+# 刚体标杆课 2：曲柄滑块压缩气体（多体铰链+滑槽机构 × 粒子气体双向耦合与单面测压 P-V 回路）
+
+md(r"""
+# 热机与连杆机构：曲柄滑块周期性压缩气体与 $P\text{-}V$ 循环
+
+曲柄由 `joint.pin(..., motor=rpm)` 驱动匀速旋转，通过连杆驱动活塞沿 `joint.slider` 往复运动，周期性压缩右侧封闭气室中的分子气体。
+右侧实时绘出右气室体积 $V$ 与活塞右壁面（`+x`）冲量压强 $P$ 构成的闭合 $P\text{-}V$ 功图。
+""")
+
+sc = scene(title="曲柄滑块压缩气体")
+rpm  = sc.input(1.5, min=0.0, max=4.0, step=0.1, ui=slider("马达转速"))
+temp = sc.input(0.8, min=0.2, max=2.5, step=0.05, ui=slider("缸壁温度 T"))
+
+v_sim = sc.view(title="曲柄气缸", x=(-2.5, 6.5), y=(-2.5, 2.5))
+v_pv  = sc.view(title="P-V 功图", x=(0.0, 12.0), y=(0.0, 40.0), x_label="V", y_label="P")
+
+# 曲柄半径 0.7、连杆长 2.1，活塞中心行程严格在 [2.3, 3.7] ⊂ 气缸域 [2.0, 6.0] 内
+piston_w = 0.28
+crank  = body(rect(w=1.4, h=0.16), at=(0.0, 0.0), mass=1.0)
+rod    = body(rect(w=2.1, h=0.12), at=(1.75, 0.0), mass=0.8)
+piston = body(rect(w=piston_w, h=2.4), at=(3.0, 0.0), mass=2.0)
+
+mech = sc.state(domain.bodies([crank, rod, piston]))
+
+# 仅在活塞右侧气室 [3.14, 6.0] 内初始化气体，避免活塞两侧同时有气体
+air = species(sigma=0.07, mass=1.0, color=Color.teal)
+gas = sc.state(
+    domain.points(
+        400,
+        x=(2.0, 6.0),
+        y=(-1.2, 1.2),
+        spawn_x=(3.18, 5.92),
+        spawn_y=(-1.12, 1.12),
+        species=[air],
+        init_T=0.8,
+    ),
+)
+
+hit = rule.contact(gas, mech[piston], restitution=1.0)
+sc.evolve(
+    plan.split(
+        rule.force(gas, gravity=(0.0, 0.0)),
+        rule.thermostat(gas, T=temp),
+        hit,
+        rule.rigid_dynamics(
+            mech,
+            joints=[
+                joint.pin(crank, at=(0.0, 0.0), motor=rpm),
+                joint.pin(crank, rod, at=(0.7, 0.0)),
+                joint.pin(rod, piston, at=(2.8, 0.0)),
+                joint.slider(piston, axis=(1.0, 0.0)),
+            ],
+            substeps=4,
+        ),
+    ),
+    dt=1.0 / 60.0,
+)
+
+# 右气室几何体积扣减活塞半宽 0.14；仅测量活塞右侧面 (+x) 冲量压强
+vol = 2.4 * (6.0 - mech[piston].x - 0.5 * piston_w)
+p = hit.measure(
+    "pressure",
+    side="+x",
+    reduce="impulse_pressure",
+    window=0.25,
+    vs=lambda b: 2.4 * (6.0 - b[piston].x - 0.5 * piston_w),
+    history=240,
+)
+
+v_sim.draw(
+    rect(at=(4.0, 0.0), w=4.0, h=2.4, fill=Fill.none, stroke=Color.slate, weight=Weight.bold),
+    points(gas),
+    bodies(mech, fill=Color.blue).on_drag(),
+)
+v_pv.draw(
+    polyline(pts=p.pts, color=Color.teal, weight=Weight.bold),
+    point(at=(vol, p.val), color=Color.amber),
+)

@@ -1,0 +1,69 @@
+# 图状态标杆课 3：网络 SIR 离散随机传染病传播（`sc.state(domain.graph)` + `rule.step` + `n.rand()`）
+
+md(r"""
+# 流行病动力学：社交网络上的离散随机 SIR 传播
+
+每个节点处于易感（$S=0$）、感染（$I=1$）或康复（$R=2$）三态之一。
+每步通过 `n.sum(lambda nb, e: nb.infected)` 统计受感染邻居数 $k_I$，以概率 $1 - (1 - \beta)^{k_I}$ 发生传播，感染者以康复率 $\gamma$ 转为免疫态。
+""")
+
+sc = scene(title="网络 SIR 传染病传播")
+beta = sc.input(0.28, min=0.02, max=0.75, step=0.02, ui=slider("传染率 β"))
+gamma = sc.input(0.08, min=0.02, max=0.40, step=0.01, ui=slider("康复率 γ"))
+
+v_net = sc.view(title="接触网络三态演化（蓝=S 橙=I 绿=R）", x=(-0.6, 5.6), y=(-0.6, 4.6), axes=False)
+v_sir = sc.view(title="感染与康复人数历程", x=(0.0, 120.0), y=(0.0, 32.0), x_label="step", y_label="人数")
+
+# 6 x 5 社区接触网（含斜向捷径边），中心节点 14 为初始 0 号感染源
+sir_nodes = [
+    node(
+        at=((idx % 6) * 1.0, (idx // 6) * 1.0),
+        state=1.0 if idx == 14 else 0.0,
+        infected=1.0 if idx == 14 else 0.0,
+        recovered=0.0,
+    )
+    for idx in range(30)
+]
+
+sir_edges = (
+    [edge(a=sir_nodes[row * 6 + col], b=sir_nodes[row * 6 + col + 1]) for row in range(5) for col in range(5)]
+    + [edge(a=sir_nodes[row * 6 + col], b=sir_nodes[(row + 1) * 6 + col]) for row in range(4) for col in range(6)]
+    + [
+        edge(a=sir_nodes[row * 6 + col], b=sir_nodes[(row + 1) * 6 + col + 1])
+        for row in range(4)
+        for col in range(5)
+        if (row + col) % 2 == 0
+    ]
+)
+
+sir = sc.state(domain.graph(nodes=sir_nodes, edges=sir_edges))
+
+def sir_step(n):
+    inf_nb = n.sum(lambda nb, e: nb.infected)
+    p_inf = 1.0 - (1.0 - beta) ** inf_nb
+    r1 = n.rand()
+    r2 = n.rand()
+    is_s = n.state < 0.5
+    is_i = (n.state >= 0.5) * (n.state < 1.5)
+    next_from_s = np.where(r1 < p_inf, 1.0, 0.0)
+    next_from_i = np.where(r2 < gamma, 2.0, 1.0)
+    next_state = np.where(is_s, next_from_s, np.where(is_i, next_from_i, 2.0))
+    return {
+        "state": next_state,
+        "infected": np.where((next_state >= 0.5) * (next_state < 1.5), 1.0, 0.0),
+        "recovered": np.where(next_state >= 1.5, 1.0, 0.0),
+    }
+
+sc.evolve(rule.step(sir, sir_step), dt=1.0)
+
+i_cnt = sir.measure(sir.infected, reduce="sum", history=240)
+r_cnt = sir.measure(sir.recovered, reduce="sum", history=240)
+
+v_net.draw(
+    edges(sir, color=sir.state, cmap="viridis", range=(0.0, 2.0), node_radius=0.22, width=1.5),
+)
+v_sir.draw(
+    polyline(pts=i_cnt.pts, color=Color.red, weight=Weight.bold),
+    polyline(pts=r_cnt.pts, color=Color.green, weight=Weight.bold),
+    tex(tex=rf"I = {round(i_cnt.val, 0)},\quad R = {round(r_cnt.val, 0)}", at=(85.0, 28.0), color=Color.red),
+)

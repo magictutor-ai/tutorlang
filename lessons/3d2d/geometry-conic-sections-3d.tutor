@@ -1,0 +1,105 @@
+# 3D+2D 跨学科示例 2（立体与解析几何）：圆锥曲线统一生成（圆 / 椭圆 / 抛物线 / 双曲线）
+
+md(r"""
+# 解析几何：三维对顶圆锥截面与四大圆锥曲线
+
+半顶角为 $45^\circ$ 的对顶圆锥 $x^2 + y^2 = z^2$ 被倾角为 $\theta$ 的平面 $z = h + x\tan\theta$ 截切，交线离心率严格满足 $e = \tan\theta$：
+- $\theta = 0^\circ$（$e = 0$）：**圆**；$0^\circ < \theta < 45^\circ$（$0 < e < 1$）：**椭圆**；
+- $\theta = 45^\circ$（$e = 1$）：**抛物线**；$\theta > 45^\circ$（$e > 1$）：**双曲线**（同时截上下两叶圆锥）。
+拖动倾角 $\theta$ 滑块，实时见证四种经典曲线在同一几何体中的连续统一演化！
+""")
+
+sc = scene(title="三维圆锥截面与二维本征圆锥曲线")
+tilt_deg = sc.input(28.0, min=0.0, max=64.0, step=1.0, ui=slider("截平面倾角 θ (°)"))
+z_off = sc.input(1.1, min=0.5, max=1.6, step=0.05, ui=slider("截距高度 h"))
+
+v3 = sc.view(
+    title="3D 对顶圆锥与倾斜截平面（可拖拽旋转）",
+    x=(-3.0, 3.0), y=(-3.0, 3.0), z=(-3.0, 3.0),
+    box3d=True,
+    camera=(-32, 22),
+)
+v2 = sc.view(
+    title="2D 截平面本征坐标系 (u, v) 中的标准交线",
+    x=(-3.2, 3.2), y=(-3.2, 3.2),
+    axes=True,
+    x_label="u",
+    y_label="v",
+)
+
+# 静态上下对顶圆锥（半顶角 45°，高 2.5，底面半径 2.5）
+v3.draw(cone(base=(0.0, 0.0, 2.5), apex=(0.0, 0.0, 0.0), r=2.5, color=Color.blue, fill=Color.blue, opacity=0.22))
+v3.draw(cone(base=(0.0, 0.0, -2.5), apex=(0.0, 0.0, 0.0), r=2.5, color=Color.teal, fill=Color.teal, opacity=0.20))
+v3.draw(segment(a=(0.0, 0.0, -2.6), b=(0.0, 0.0, 2.6), stroke=Color.slate, line_style=LineStyle.dashed))
+
+rad = tilt_deg * pi / 180.0
+ct = cos(rad)
+st = sin(rad)
+e_val = tan(rad)
+
+# 截平面网格片：点 = (u * cos θ, v, h + u * sin θ)
+ps = 2.4
+plane_pts = [
+    (-ps * ct, -ps, z_off - ps * st),
+    (ps * ct, -ps, z_off + ps * st),
+    (ps * ct, ps, z_off + ps * st),
+    (-ps * ct, ps, z_off - ps * st),
+]
+v3.draw(polygon(pts=plane_pts, fill=Color.amber, stroke=Color.amber, opacity=0.24))
+
+# 按角度解析采样截交线并分别映射到 3D 与 2D
+# 交线方程：(u cos θ)^2 + v^2 = (h + u sin θ)^2  =>  v^2 = (h + u sin θ)^2 - (u cos θ)^2
+def sample_conic_branches(c_t, s_t, h_val, is_3d):
+    segs = []
+    cur_u = []
+    cur_l = []
+    n_steps = 140
+    for i in range(n_steps + 1):
+        u = -2.8 + 5.6 * i / n_steps
+        x = u * c_t
+        z = h_val + u * s_t
+        v2_sq = z * z - x * x
+        if v2_sq >= 0.0 and abs(z) <= 2.48:
+            vv = sqrt(v2_sq)
+            if vv <= 2.85:
+                if is_3d:
+                    cur_u.append((x, vv, z))
+                    cur_l.append((x, -vv, z))
+                else:
+                    cur_u.append((u, vv))
+                    cur_l.append((u, -vv))
+                continue
+        if len(cur_u) >= 2:
+            cur_l_rev = [cur_l[len(cur_l) - 1 - k] for k in range(len(cur_l))]
+            loop = cur_u + cur_l_rev
+            if c_t > s_t + 0.02:
+                loop.append(cur_u[0])
+            segs.append(loop)
+        cur_u = []
+        cur_l = []
+    if len(cur_u) >= 2:
+        cur_l_rev = [cur_l[len(cur_l) - 1 - k] for k in range(len(cur_l))]
+        loop = cur_u + cur_l_rev
+        if c_t > s_t + 0.02:
+            loop.append(cur_u[0])
+        segs.append(loop)
+    return segs
+
+s2_list, s3_list = (
+    sample_conic_branches(ct, st, z_off, False),
+    sample_conic_branches(ct, st, z_off, True),
+)
+for idx in range(len(s3_list)):
+    v3.draw(polyline(pts=s3_list[idx], stroke=Color.red, weight=Weight.bold, key=f"c3_{idx}"))
+    v2.draw(polyline(pts=s2_list[idx], stroke=Color.red, weight=Weight.bold, key=f"c2_{idx}"))
+
+kind_tex = r"\text{圆}" if tilt_deg < 1.5 else (
+    r"\text{椭圆}" if tilt_deg < 44.0 else (
+        r"\text{抛物线}" if tilt_deg <= 46.0 else r"\text{双曲线}"
+    )
+)
+v2.draw(tex(
+    tex=rf"{kind_tex}:\; e = \tan\theta = {round(e_val, 2)}",
+    at=(0.0, 2.75),
+    color=Color.red,
+))

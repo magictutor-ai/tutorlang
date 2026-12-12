@@ -1,0 +1,22 @@
+md("# 交互控件样式对齐测试")
+sc = scene()
+v = sc.view(title="交互控件样式对齐测试", x=(-6, 6), y=(-4, 4), axes=False)
+val, ratio, checked = sc.input(3.5), sc.input(0.65), sc.input(True)
+
+# 滑块 1：速度 v
+v.draw(segment(a=(-4.6, 2.0), b=(4.6, 2.0), stroke=Color.gray, weight=Weight.bold))
+v.draw(segment(a=(-4.6, 2.0), b=(-4.6 + val * 0.92, 2.0), stroke=Color.blue, weight=Weight.bold))
+v.draw(point(at=(-4.6 + val * 0.92, 2.0), fill=Color.blue, size=Size.lg, label=f"速度 v = {round(val, 1)}") \
+    .on_drag(vary("val", min=0.0, max=10.0)))
+
+# 滑块 2：比例
+v.draw(segment(a=(-4.6, 0.2), b=(4.6, 0.2), stroke=Color.gray, weight=Weight.bold))
+v.draw(segment(a=(-4.6, 0.2), b=(-4.6 + ratio * 9.2, 0.2), stroke=Color.green, weight=Weight.bold))
+v.draw(point(at=(-4.6 + ratio * 9.2, 0.2), fill=Color.green, size=Size.lg, label=f"比例 = {int(ratio * 100)}%") \
+    .on_drag(vary("ratio", min=0.0, max=1.0)))
+
+# 切换开关
+sw_x = -2.2 if checked else -3.6
+v.draw(rect(at=(-4.2, -2.2), w=2.6, h=0.9, stroke=Color.slate, fill=Color.blue if checked else Color.gray, opacity=0.25))
+v.draw(point(at=(sw_x, -1.75), fill=Color.blue if checked else Color.slate, size=Size.lg, label="显示辅助线" if checked else "隐藏辅助线") \
+    .on_drag(between([{"val": val, "ratio": ratio, "checked": True}, {"val": val, "ratio": ratio, "checked": False}])))

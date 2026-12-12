@@ -1,0 +1,223 @@
+# 3D+2D 跨学科示例 11（广义相对论）：史瓦西黑洞零测地线、光子球与有效势垒联动
+
+md(r"""
+# 广义相对论：史瓦西黑洞、光子球与引力透镜
+
+质量为 $M$ 的史瓦西黑洞在史瓦西半径 $r_s = \frac{2GM}{c^2}$ 处形成事件视界，并在 $r_{\text{ph}} = 1.5\,r_s$ 处形成不稳定的**光子球**。光子沿零测地线满足精确有效势垒方程：
+$$\left(\frac{dr}{d\lambda}\right)^2 + V_{\text{eff}}(r) = \frac{1}{b^2},\qquad V_{\text{eff}}(r) = \frac{1}{r^2}\!\left(1 - \frac{r_s}{r}\right)$$
+- **拖动左侧或顶部瞄准距 $b$**：当 $b > b_{\text{crit}} = \frac{3\sqrt{3}}{2}r_s$ 时，光子能级 $1/b^2$ 低于有效势峰，撞上势垒后发生**引力透镜偏折**并逃逸；
+- 当 $b \le b_{\text{crit}}$ 时，光子越过 $r = 1.5\,r_s$ 势垒顶点，不可逆地**坠入事件视界**！
+""")
+
+sc = scene(title="广义相对论：3D 史瓦西黑洞零测地线与 2D 有效势垒")
+b_imp = sc.input(2.15, min=0.60, max=3.80, step=0.05, ui=slider("光子瞄准距 b"))
+rs = sc.input(0.76, min=0.45, max=1.05, step=0.04, ui=slider("史瓦西半径 r_s"))
+phase = sc.input(0.0, min=0.0, max=6.283185, play=True, period=4500)
+
+v3 = sc.view(
+    title="3D 史瓦西时空势阱、吸积盘与精确 RK4 零测地线",
+    x=(-4.6, 4.6), y=(-4.6, 4.6), z=(-2.8, 2.4),
+    box3d=True,
+)
+v2 = sc.view(
+    title="2D 广义相对论光子有效势垒 V_eff(r) 与能级 1/b²",
+    x=(0.0, 5.2), y=(0.0, 1.85),
+    axes=True,
+    x_label="径向距离 r",
+    y_label="V_eff / V_max",
+)
+
+# 临界参数：光子球 1.5 r_s、临界捕获瞄准距 b_crit = 1.5*sqrt(3)*r_s、ISCO = 3 r_s
+r_ph = 1.5 * rs
+r_isco = 3.0 * rs
+b_crit = 1.5 * sqrt(3.0) * rs
+v_peak = 4.0 / (27.0 * rs * rs)
+captured = b_imp <= b_crit
+
+# 1. 静态 Flamm 风格时空嵌入势阱（0 状态依赖，命中文缓存流畅旋转）
+def well_z(x, y):
+    return -2.25 / sqrt(x * x + y * y + 0.48) + 0.45
+
+v3.draw(surface(
+    fn=well_z,
+    x=(-4.2, 4.2),
+    y=(-4.2, 4.2),
+    steps=(38, 38),
+    color=Color.blue,
+    opacity=0.62,
+))
+
+# 2. 黑洞事件视界球 + 光子球（虚线）+ ISCO 稳定最内圆轨道（青虚线）
+bh_z = -0.35
+v3.draw(sphere(at=(0.0, 0.0, bh_z), r=rs, color=Color.black, fill=Color.black, label="视界 r_s"))
+v3.draw(circle(
+    at=(0.0, 0.0, bh_z),
+    r=r_ph,
+    normal=(0.0, 0.0, 1.0),
+    color=Color.amber,
+    fill=Fill.none,
+    line_style=LineStyle.dashed,
+    weight=Weight.normal,
+    label="光子球 1.5r_s",
+))
+v3.draw(circle(
+    at=(0.0, 0.0, bh_z),
+    r=r_isco,
+    normal=(0.0, 0.0, 1.0),
+    color=Color.teal,
+    fill=Fill.none,
+    line_style=LineStyle.dotted,
+    weight=Weight.thin,
+    opacity=0.75,
+))
+
+# 3. 倾斜相对论吸积盘多层光环 + 开普勒较差自转等离子体热点
+disk_n = (0.14, -0.24, 0.960)
+for r_mult, col_d, w_d, op_d in [
+    (2.15, Color.amber, Weight.bold, 0.92),
+    (2.65, Color.orange, Weight.bold, 0.85),
+    (3.25, Color.red, Weight.normal, 0.72),
+]:
+    v3.draw(circle(
+        at=(0.0, 0.0, bh_z),
+        r=r_mult * rs,
+        normal=disk_n,
+        color=col_d,
+        fill=Fill.none,
+        weight=w_d,
+        opacity=op_d,
+        key=f"disk_{r_mult}",
+    ))
+
+def disk_pos(radius, ang):
+    ca = cos(ang)
+    sa = sin(ang)
+    return (
+        radius * (0.990 * ca + 0.034 * sa),
+        radius * (0.970 * sa),
+        bh_z + radius * (-0.140 * ca + 0.240 * sa),
+    )
+
+v3.draw(sphere(at=disk_pos(2.15 * rs, 2.0 * phase), r=0.10, color=Color.amber, fill=Color.amber))
+v3.draw(sphere(at=disk_pos(2.15 * rs, 2.0 * phase + pi), r=0.09, color=Color.orange, fill=Color.orange))
+v3.draw(sphere(at=disk_pos(2.65 * rs, phase + 1.0), r=0.09, color=Color.orange, fill=Color.orange))
+v3.draw(sphere(at=disk_pos(3.25 * rs, phase + 3.6), r=0.08, color=Color.red, fill=Color.red))
+
+# 4. 精确史瓦西零测地线 RK4 积分器：d²r/dλ² = -(3/2) r_s L² r / r^5
+def trace_null_geodesic(b_val, r_s_val, z_lift):
+    px = -4.2
+    py = b_val
+    vx = 1.0
+    vy = 0.0
+    # 角动量 L = |x*vy - y*vx| = |b_val|
+    l2 = b_val * b_val
+    dt = 0.11
+    pts = []
+    min_r = 99.0
+    for _ in range(110):
+        r2 = px * px + py * py
+        r = sqrt(r2 + 1e-6)
+        if r < min_r:
+            min_r = r
+        pz = well_z(px, py) + z_lift
+        pts.append((px, py, pz))
+        if r <= r_s_val * 1.02 or px > 4.4 or abs(py) > 4.4 or px < -4.5:
+            break
+        # RK4 两步中点推进（精确保持光速与史瓦西角偏折）
+        def acc(x_p, y_p):
+            rr2 = x_p * x_p + y_p * y_p + 1e-6
+            rr5 = rr2 * rr2 * sqrt(rr2)
+            c = -1.5 * r_s_val * l2 / rr5
+            return (c * x_p, c * y_p)
+
+        a1x, a1y = acc(px, py)
+        k1vx = a1x
+        k1vy = a1y
+        mx = px + 0.5 * dt * vx
+        my = py + 0.5 * dt * vy
+        mvx = vx + 0.5 * dt * k1vx
+        mvy = vy + 0.5 * dt * k1vy
+        a2x, a2y = acc(mx, my)
+        px = px + dt * mvx
+        py = py + dt * mvy
+        vx = vx + dt * a2x
+        vy = vy + dt * a2y
+    return (pts, min_r)
+
+# 4a. 一束背景参考光线（同时展现远场弱偏折、近光子球大角度偏折与视界捕获）
+for bi in [-3.1, -2.05, -1.35, 1.35, 3.25]:
+    bg_res = trace_null_geodesic(bi, rs, 0.10)
+    bg_pts = bg_res[0]
+    bg_cap = abs(bi) <= b_crit
+    if len(bg_pts) >= 2:
+        v3.draw(polyline(
+            pts=bg_pts,
+            stroke=Color.red if bg_cap else Color.slate,
+            weight=Weight.thin,
+            opacity=0.45 if bg_cap else 0.55,
+            key=f"bg_{bi}",
+        ))
+
+# 4b. 可交互主探测光子束 + 飞行光子脉冲
+main_res = trace_null_geodesic(b_imp, rs, 0.14)
+main_pts = main_res[0]
+r_min_actual = main_res[1]
+main_col = Color.red if captured else Color.amber
+v3.draw(polyline(
+    pts=main_pts,
+    stroke=main_col,
+    weight=Weight.bold,
+    label="视界捕获" if captured else "引力透镜偏折",
+))
+
+p_idx = int((phase / 6.283185) * (len(main_pts) - 1)) if len(main_pts) > 1 else 0
+v3.draw(sphere(at=main_pts[p_idx], r=0.12, color=main_col, fill=main_col))
+z_src = well_z(-4.2, b_imp) + 0.16
+v3.draw(sphere(
+    at=(-4.2, b_imp, z_src),
+    r=0.16,
+    color=Color.amber,
+    fill=Color.amber,
+    label="调 b",
+).on_drag(vary("b_imp", min=0.60, max=3.80)))
+
+# 5. 右侧 2D：归一化广义相对论有效势垒 V_eff(r)/V_max 与当前光子能级 E = (b_crit / b)²
+def v_eff_norm(r):
+    if r <= rs:
+        return 0.0
+    return ((1.0 / (r * r)) * (1.0 - rs / r)) / v_peak
+
+e_level = min(1.78, (b_crit * b_crit) / (b_imp * b_imp))
+
+# 视界竖线 r = r_s 与光子球势垒峰 r = 1.5 r_s
+v2.draw(segment(a=(rs, 0.0), b=(rs, 1.80), stroke=Color.black, weight=Weight.bold, label="视界 r_s"))
+v2.draw(segment(a=(r_ph, 0.0), b=(r_ph, 1.0), stroke=Color.amber, line_style=LineStyle.dotted, weight=Weight.normal))
+v2.draw(plot(fn=v_eff_norm, x=(rs, 5.1), color=Color.blue, weight=Weight.bold, label="V_eff(r)"))
+v2.draw(point(at=(r_ph, 1.0), fill=Color.amber, stroke=Color.white, size=Size.md, label="光子球峰"))
+
+# 光子能量水平线 E = (b_crit / b)²（大于 1 越过势峰坠入视界，小于 1 在 r_min 处反弹）
+v2.draw(segment(
+    a=(rs if captured else min(r_min_actual, 5.0), e_level),
+    b=(5.1, e_level),
+    stroke=main_col,
+    line_style=LineStyle.dashed,
+    weight=Weight.bold,
+    label="1/b²",
+))
+if not captured and r_min_actual <= 5.0:
+    v2.draw(point(
+        at=(r_min_actual, e_level),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.lg,
+        label="近日点",
+    ))
+
+# 最近距离处的引力时间膨胀因子 dτ/dt = sqrt(1 - r_s / r_min)
+dilation = 0.0 if captured else sqrt(max(0.0, 1.0 - rs / max(r_min_actual, rs + 1e-4)))
+state_tex = r"\text{捕获}" if captured else rf"d\tau/dt={round(dilation, 2)}"
+v2.draw(tex(
+    tex=rf"b/b_c={round(b_imp / b_crit, 2)},\; {state_tex}",
+    at=(2.75, 1.66),
+    color=main_col,
+))

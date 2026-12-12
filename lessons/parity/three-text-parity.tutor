@@ -1,0 +1,9 @@
+md("# 3D 投影与三维文本对齐测试")
+sc = scene()
+v = sc.view(title="3D 空间文本对齐测试", x=(-5, 5), y=(-5, 5), z=(-5, 5), axes=True)
+
+v.draw(sphere(at=(0, 0, 0), r=1.6, fill=Color.teal, opacity=0.32))
+v.draw(point(at=(2.4, 0, 0), fill=Color.red, label="X 轴正方向"))
+v.draw(point(at=(0, 2.4, 0), fill=Color.green, label="Y 轴正方向"))
+v.draw(point(at=(0, 0, 2.4), fill=Color.blue, label="Z 轴正方向"))
+v.draw(text(text="空间中心 O", at=(0, 0, 2.8), color=Color.purple, size=Size.md))

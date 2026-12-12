@@ -1,0 +1,24 @@
+md("# 内联文本与内联表格渲染对齐测试")
+sc = scene()
+v = sc.view(title="内联文本与表格对齐测试", x=(-6, 6), y=(-4, 4), axes=False)
+
+v.draw(
+    text(text="主标题文本（lg）", at=(-4.8, 3.0), color=Color.black, size=Size.lg),
+    text(text="正文说明（md）与辅助注释（sm）", at=(-4.8, 2.0), color=Color.slate, size=Size.md),
+    tex(tex=r"\sum_{k=1}^{n} k = \frac{n(n+1)}{2}", at=(-4.8, 0.8), color=Color.blue, size=Size.lg),
+)
+
+# 3x3 数据网格表
+headers = ["x", "f(x)", "f'(x)"]
+rows = [["0", "1.00", "0.00"], ["1", "2.72", "2.72"], ["2", "7.39", "7.39"]]
+for c, h in enumerate(headers):
+    v.draw(
+        rect(at=(-4.5 + c * 3.0, -0.8), w=3.0, h=0.8, key=c, stroke=Color.slate, fill=Fill.light),
+        text(text=h, at=(-3.0 + c * 3.0, -0.4), key=100 + c, color=Color.black, size=Size.sm),
+    )
+for r_idx, row in enumerate(rows):
+    for c, cell in enumerate(row):
+        v.draw(
+            rect(at=(-4.5 + c * 3.0, -1.6 - r_idx * 0.8), w=3.0, h=0.8, key=20 + r_idx * 3 + c, stroke=Color.gray, fill=Fill.none),
+            text(text=cell, at=(-3.0 + c * 3.0, -1.2 - r_idx * 0.8), key=200 + r_idx * 3 + c, color=Color.slate, size=Size.sm),
+        )

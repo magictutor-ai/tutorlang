@@ -1,0 +1,75 @@
+# 有状态声明式 Dragology 标杆课：可边演边拖的阻尼单摆与相空间螺旋
+
+md(r"""
+# 经典力学：边演边拖的阻尼单摆与相空间轨迹
+
+单摆的非线性运动方程为：
+$$\dot{\theta} = \omega, \qquad \dot{\omega} = -\frac{g}{L}\sin\theta - b\,\omega$$
+- **左侧画板**：直接抓住**红色摆球**拖拽到任意角度再松手，摆球立即从新位置按真实物理规律继续摆动；
+- **右侧相平面**：直接拖动相空间中的**红色状态点 $(\theta, \omega)$** 注入任意初始角度与角速度，观察零阻尼封闭轨道与有阻尼螺旋收敛的切换！
+""")
+
+sc = scene(title="有状态声明式 Dragology：阻尼单摆与相空间实时耦合")
+L = sc.input(2.2, min=1.0, max=3.0, step=0.1, ui=slider("摆长 L (m)"))
+damp = sc.input(0.18, min=0.0, max=1.2, step=0.02, ui=slider("阻尼 b"))
+
+v_pend = sc.view(
+    title="阻尼单摆（直接抓取红球拖拽，松手即续演）",
+    x=(-3.5, 3.5),
+    y=(-3.6, 1.4),
+    axes=False,
+)
+v_phase = sc.view(
+    title="相平面 (θ, ω)（拖动红点直接注入角度与角速度）",
+    x=(-3.3, 3.3),
+    y=(-6.5, 6.5),
+    axes=True,
+    x_label="摆角 θ (rad)",
+    y_label="角速度 ω (rad/s)",
+)
+
+# 只声明微分方程法则，零动画代码；L / damp 实时作为参数捕获
+pend = sc.state(domain.scalar(), theta=1.45, omega=0.0)
+
+def pend_rate(s):
+    return {
+        "theta": s.omega,
+        "omega": -(9.81 / L) * np.sin(s.theta) - damp * s.omega,
+    }
+
+sc.evolve(rule.rate(pend, pend_rate, integrator="rk45"), dt=1.0 / 60.0)
+ph = pend.measure(pend.omega, vs=pend.theta, history=500)
+e_sig = pend.measure(
+    lambda s: 0.5 * L * L * s.omega * s.omega + 9.81 * L * (1.0 - np.cos(s.theta)),
+    history=200,
+)
+
+# 左图：悬挂支架、轨迹弧参考、摆杆、可拖拽红球与切向速度箭头
+bx = L * sin(pend.theta)
+by = -L * cos(pend.theta)
+vx = L * pend.omega * cos(pend.theta) * 0.22
+vy = L * pend.omega * sin(pend.theta) * 0.22
+
+v_pend.draw(
+    segment(a=(-1.4, 0.0), b=(1.4, 0.0), color=Color.slate, weight=Weight.bold),
+    segment(a=(0.0, 0.0), b=(0.0, -L - 0.35), color=Color.gray, line_style=LineStyle.dashed),
+    circle(at=(0.0, 0.0), r=L, stroke=Color.slate, line_style=LineStyle.dotted, opacity=0.35),
+    segment(a=(0.0, 0.0), b=(bx, by), color=Color.blue, weight=Weight.bold),
+    point(at=(0.0, 0.0), fill=Color.slate, stroke=Color.white, size=Size.sm),
+    vector(a=(bx, by), b=(bx + vx, by + vy), color=Color.orange, weight=Weight.bold, label="v"),
+    point(at=(bx, by), fill=Color.red, stroke=Color.white, size=Size.lg, label="摆球")
+      .on_drag(vary(pend.theta, min=-3.10, max=3.10)),
+    tex(
+        tex=rf"\theta = {round(pend.theta, 2)}\,\text{{rad}},\;\omega = {round(pend.omega, 2)},\;E = {round(e_sig.val, 1)}\,\text{{J}}",
+        at=(0.0, 0.92),
+        color=Color.blue,
+    ),
+)
+
+# 右图：相平面实时螺旋轨道与可拖拽状态点
+v_phase.draw(
+    polyline(pts=ph.pts, color=Color.purple, weight=Weight.bold, label="相轨线"),
+    point(at=(0.0, 0.0), fill=Color.amber, stroke=Color.white, size=Size.sm, label="稳定平衡"),
+    point(at=(pend.theta, pend.omega), fill=Color.red, stroke=Color.white, size=Size.lg, label="(θ, ω)")
+      .on_drag(vary([pend.theta, pend.omega])),
+)

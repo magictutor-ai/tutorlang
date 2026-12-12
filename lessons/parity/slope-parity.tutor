@@ -1,0 +1,10 @@
+md("# 斜率三角形对齐测试")
+sc = scene()
+v = sc.view(title="斜率三角形对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+k = sc.input(0.75)
+
+v.draw(segment(a=(-5.0, -5.0 * k), b=(5.0, 5.0 * k), stroke=Color.blue, weight=Weight.bold, label=f"y = {round(k, 2)}x"))
+v.draw(polygon(pts=[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0 * k)], stroke=Color.orange, fill=Color.orange, opacity=0.22))
+v.draw(segment(a=(0.0, 0.0), b=(2.0, 0.0), stroke=Color.slate, label="Δx = 2"))
+v.draw(segment(a=(2.0, 0.0), b=(2.0, 2.0 * k), stroke=Color.red, weight=Weight.bold, label=f"Δy = {round(2.0 * k, 2)}"))
+v.draw(point(at=(2.0, 2.0 * k), fill=Color.red, size=Size.lg).on_drag(vary("k", min=-1.4, max=1.4)))

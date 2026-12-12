@@ -1,0 +1,10 @@
+md("# 轨迹样式对齐测试")
+sc = scene()
+v = sc.view(title="轨迹样式对齐测试", x=(-6, 6), y=(-4, 4), axes=True)
+t = sc.input(1.2)
+
+locus_pts = [(3.4 * cos(i * 0.1), 2.2 * sin(2 * i * 0.1)) for i in range(64)]
+v.draw(polyline(pts=locus_pts, stroke=Color.purple, weight=Weight.normal, line_style=LineStyle.dashed, label="轨迹"))
+P = point(at=(3.4 * cos(t), 2.2 * sin(2 * t)), fill=Color.red, size=Size.lg, label="动点 P") \
+    .on_drag(vary("t", min=0.0, max=6.28))
+v.draw(P)

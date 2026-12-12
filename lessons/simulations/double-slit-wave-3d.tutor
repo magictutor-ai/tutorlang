@@ -1,0 +1,86 @@
+# 3D 标杆课 2：三维双缝干涉 PBR 波面高度场与右屏时间平均光强分布 I(y)
+
+md(r"""
+# 三维波动光学：双缝干涉波面与光强剖面
+
+左侧 3D 视口以 `sc.state(domain.grid)` + `rule.step` 求解二维波动方程，并通过 `surface(wave.u, ...)` 将波幅 $u(x,y)$ 实时投射为平滑法线 GGX PBR 三维波面，与半透明三维挡板、探测屏共享 Depth Peeling 深度缓冲：
+- 拖动双缝半间距 $d$：实时改变狭缝间距，观察三维波峰/波谷干涉条纹疏密与右侧光强分布曲线 $I(y)$ 同步演化；
+- 拖拽旋转三维视角：从俯视波纹图到侧视三维振幅起伏自由切换。
+""")
+
+sc = scene(title="三维双缝干涉波面与右屏光强分布")
+slit_gap = sc.input(0.90, min=0.48, max=1.60, step=0.05, ui=slider("双缝半间距 d"))
+
+v_wave = sc.view(
+    title="三维实时相干波面（可拖拽旋转）",
+    x=(-5.0, 5.0), y=(-3.0, 3.0), z=(-1.6, 1.6),
+    box3d=True,
+)
+v_scr = sc.view(
+    title="右屏时间平均光强分布 I(y)",
+    x=(0.0, 0.35), y=(-3.0, 3.0),
+    axes=True,
+    x_label="I(y)",
+    y_label="y",
+)
+
+slit_half_w = 0.34
+top_h = 3.0 - (slit_gap + slit_half_w)
+top_y = 0.5 * (3.0 + slit_gap + slit_half_w)
+mid_h = 2.0 * (slit_gap - slit_half_w)
+
+top_wall = box(at=(-1.2, top_y, 0.0), size=(0.24, top_h, 0.72), fill=Color.slate, opacity=0.80)
+mid_wall = box(at=(-1.2, 0.0, 0.0), size=(0.24, mid_h, 0.72), fill=Color.slate, opacity=0.80)
+bot_wall = box(at=(-1.2, -top_y, 0.0), size=(0.24, top_h, 0.72), fill=Color.slate, opacity=0.80)
+screen = box(at=(3.0, 0.0, 0.0), size=(0.08, 5.4, 0.85), fill=Color.amber, opacity=0.22)
+
+wave = sc.state(
+    domain.grid(
+        (140, 88),
+        x=(-5.0, 5.0),
+        y=(-3.0, 3.0),
+        solids=[
+            solid(top_wall, u=0.0, up=0.0),
+            solid(mid_wall, u=0.0, up=0.0),
+            solid(bot_wall, u=0.0, up=0.0),
+        ],
+    ),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def double_slit_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.001 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.19 * s.u.lap()) / (1.0 + damp)
+    is_src = (s.i >= 14.0) * (s.i <= 15.0) * (s.j >= 8.0) * (s.j <= s.ny - 9.0)
+    drive = 1.15 * np.sin(2.0 * pi * 2.2 * s.t)
+    return {
+        "u": np.where(is_src > 0.5, drive, un),
+        "up": s.u,
+    }
+
+sc.evolve(rule.step(wave, double_slit_step, substeps=4), dt=0.014)
+
+intensity = wave.measure("u*u", on=screen, reduce="profile", samples=96, ema=0.04, swap_xy=True)
+
+v_wave.draw(
+    surface(wave.u, scale=0.85, cmap="coolwarm", range=(-0.68, 0.68)),
+    top_wall,
+    mid_wall,
+    bot_wall,
+    point(
+        at=(-1.2, slit_gap, 0.55),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.md,
+        label="调缝距",
+    ).on_drag(vary("slit_gap", min=0.52, max=1.60)),
+    screen,
+)
+v_scr.draw(
+    polyline(pts=intensity.pts, color=Color.amber, weight=Weight.bold),
+    tex(tex=rf"I_{{\max}} = {round(intensity.val, 3)}", at=(0.18, 2.45), color=Color.amber),
+)

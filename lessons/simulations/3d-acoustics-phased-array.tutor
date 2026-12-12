@@ -1,0 +1,86 @@
+# 3D 示例 6（声学工程 / 相控阵波束成形）：三维三元相控声阵与远场声强方向图
+
+md(r"""
+# 声学工程：三维相控阵波束成形与声强方向图
+
+左侧 3D 视口在 $x=-3.0$ 处排布三颗等间距相干换能器，按相邻单元相位差 $\Delta\varphi$ 发射连续声波（高斯换能器驱动直接写在 `rule.step` 规则公式中）；声波干涉形成可电子偏转的三维主瓣波束，右侧实时显示探测阵列上的声强方向图 $I(y)$：
+- 在 3D 视口中上下拖动金色波束控制点改变相移 $\Delta\varphi$，无需转动硬件即可将主瓣声束电子扫描至任意方向；
+- 调节顶部频率 $f$，观察波长变短时主瓣收窄与旁瓣出现。
+""")
+
+sc = scene(title="三维相控阵波束成形与声强方向图")
+dphi = sc.input(0.75, min=-2.2, max=2.2, step=0.05, ui=slider("单元相移 Δφ"))
+freq = sc.input(2.2, min=1.2, max=3.4, step=0.1, ui=slider("声波频率 f"))
+
+v_ac = sc.view(
+    title="三维相控阵声压波面（可拖拽旋转 / 显微镜）",
+    x=(-3.8, 3.8), y=(-2.8, 2.8), z=(-1.6, 1.6),
+    box3d=True,
+)
+v_pat = sc.view(
+    title="右屏远场声强方向图 I(y)",
+    x=(0.0, 0.90), y=(-2.8, 2.8),
+    axes=True,
+    x_label="I(y)",
+    y_label="y",
+)
+
+screen = box(at=(3.2, 0.0, 0.0), size=(0.08, 5.2, 0.85), fill=Color.amber, opacity=0.22)
+
+ac = sc.state(
+    domain.grid((140, 100), x=(-3.8, 3.8), y=(-2.8, 2.8)),
+    u=0.0,
+    up=0.0,
+    edges={"u": 0.0, "up": 0.0},
+    bounds={"u": (-3.5, 3.5), "up": (-3.5, 3.5)},
+)
+
+def phased_array_step(s):
+    sponge = np.where(s.edist < 8.0, 0.20 * ((8.0 - s.edist) / 8.0) ** 2, 0.0)
+    damp = 0.001 + sponge
+    un = (2.0 * s.u - s.up * (1.0 - damp) + 0.19 * s.u.lap()) / (1.0 + damp)
+    r0 = (s.x + 3.0) ** 2 + (s.y + 0.95) ** 2
+    r1 = (s.x + 3.0) ** 2 + s.y ** 2
+    r2 = (s.x + 3.0) ** 2 + (s.y - 0.95) ** 2
+    w0 = np.exp(-r0 / 0.045)
+    w1 = np.exp(-r1 / 0.045)
+    w2 = np.exp(-r2 / 0.045)
+    drv = (
+        w0 * 1.4 * np.sin(2.0 * pi * freq * s.t - dphi)
+        + w1 * 1.4 * np.sin(2.0 * pi * freq * s.t)
+        + w2 * 1.4 * np.sin(2.0 * pi * freq * s.t + dphi)
+    )
+    a = np.clip(0.55 * (w0 + w1 + w2), 0.0, 0.85)
+    return {
+        "u": un * (1.0 - a) + drv * a,
+        "up": s.u,
+    }
+
+sc.evolve(rule.step(ac, phased_array_step, substeps=4), dt=0.014)
+
+beam = ac.measure("u*u", on=screen, reduce="profile", samples=96, ema=0.04, swap_xy=True)
+
+v_ac.draw(
+    surface(ac.u, scale=0.85, cmap="coolwarm", range=(-0.68, 0.68)),
+    # 左侧三颗相控换能器实体标记
+    sphere(at=(-3.0, -0.95, 0.0), r=0.16, fill=Color.teal, opacity=0.92),
+    sphere(at=(-3.0, 0.0, 0.0), r=0.16, fill=Color.teal, opacity=0.92, label="换能器阵"),
+    sphere(at=(-3.0, 0.95, 0.0), r=0.16, fill=Color.teal, opacity=0.92),
+    # 可拖拽的波束相移手柄
+    point(
+        at=(2.6, dphi, 0.55),
+        fill=Color.amber,
+        stroke=Color.white,
+        size=Size.lg,
+        label="波束相移",
+    ).on_drag(vary("dphi", min=-2.2, max=2.2)),
+    screen,
+)
+v_pat.draw(
+    polyline(pts=beam.pts, color=Color.teal, weight=Weight.bold),
+    tex(
+        tex=rf"\Delta\varphi = {round(dphi, 2)},\; I_{{\max}} = {round(beam.val, 3)}",
+        at=(0.50, 2.35),
+        color=Color.teal,
+    ),
+)

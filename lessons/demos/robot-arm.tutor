@@ -1,0 +1,41 @@
+# 交互演示：Robot Arm（二自由度机械臂逆运动学）
+# 纯交互教具（无旁白），演示两级嵌套 Group 旋转 + 2D vary(["a1", "a2"]) 拖末端自动反解双关节角
+
+sc = scene(title="Dragology：二连杆机械臂（Robot Arm IK）")
+a1, a2 = sc.input(55.0), sc.input(-45.0)
+v = sc.view(x=(-6, 6), y=(-2, 8), axes=False)
+
+# 末端执行器（直接 vary 两个关节角实现声明式逆运动学！）
+effector = group(
+    circle(at=(0.0, 0.0), r=0.38, fill=Color.red, stroke=Color.white),
+    at=(2.6, 0.0),
+).on_drag(vary(["a1", "a2"], min=-170.0, max=170.0))
+
+arm2 = group(
+    segment(a=(0.0, 0.0), b=(2.6, 0.0), stroke=Color.orange, weight=Weight.bold),
+    circle(at=(0.0, 0.0), r=0.24, fill=Color.blue, stroke=Color.white),
+    effector,
+    at=(3.0, 0.0),
+    rot=a2,
+)
+
+arm1 = group(
+    segment(a=(0.0, 0.0), b=(3.0, 0.0), stroke=Color.blue, weight=Weight.bold),
+    circle(at=(0.0, 0.0), r=0.28, fill=Color.black, stroke=Color.white),
+    arm2,
+    at=(0.0, 0.0),
+    rot=a1,
+)
+
+v.draw(
+    text(
+        text=f"拖动红色夹爪末端自动反解关节角：θ₁ = {int(a1)}°，θ₂ = {int(a2)}°",
+        at=(0.0, 7.2),
+        fill=Color.gray,
+    ),
+    # 底座与工作空间边界
+    segment(a=(-4.8, 0.0), b=(4.8, 0.0), stroke=Color.gray, weight=Weight.bold),
+    circle(at=(0.0, 0.0), r=5.6, stroke=Color.gray, weight=Weight.thin, line_style=LineStyle.dashed),
+    rect(at=(-0.7, -0.45), w=1.4, h=0.9, rx=0.2, fill=Color.gray, stroke=Color.black),
+    arm1,
+)
